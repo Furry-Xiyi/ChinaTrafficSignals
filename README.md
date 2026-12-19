@@ -1,2 +1,15 @@
-# ChinaTrafficSignals
-惜忆城建1：国标交通信号灯 | 惜忆城建 · 私有发行镜像
+# 惜忆城建1：国标交通信号灯
+
+机动车、非机动车、人行及公交信号灯、拼装灯杆和路口控制柜。
+
+## 下载与导入
+
+在 [Releases](../../releases/tag/v2026.1219.0) 下载 `ChinaTrafficSignals-2026.1219.0.mcaddon` 后，用 Minecraft 基岩版打开，导入资源包和行为包。请以存档内的说明书为准。发布附件是基岩版 Add-on，不包含场景地图、测试世界或整合包。
+
+- 版本：`2026.1219.0`
+- SHA-256：`5cabcb19fb2e4c6f02a71c9f80b6dca2561b2c6ca149eacaa650176e9f5c41c0`
+
+## 许可
+
+原创模组内容采用 GNU General Public License v3.0（GPL-3.0-only），详见 [LICENSE](LICENSE)。
+第三方素材仍遵循各自原许可，不因本仓库的许可而变更。详见 [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt)。
