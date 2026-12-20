@@ -4,10 +4,10 @@
 
 ## 下载与导入
 
-在 [Releases](../../releases/tag/v2026.1219.0) 下载 `ChinaTrafficSignals-2026.1219.0.mcaddon` 后，用 Minecraft 基岩版打开，导入资源包和行为包。请以存档内的说明书为准。发布附件是基岩版 Add-on，不包含场景地图、测试世界或整合包。
+在 [Releases](../../releases/tag/v2026.1219.50) 下载 `ChinaTrafficSignals-2026.1219.50.mcaddon` 后，用 Minecraft 基岩版打开，导入资源包和行为包。请以存档内的说明书为准。发布附件是基岩版 Add-on，不包含场景地图、测试世界或整合包。
 
-- 版本：`2026.1219.0`
-- SHA-256：`5cabcb19fb2e4c6f02a71c9f80b6dca2561b2c6ca149eacaa650176e9f5c41c0`
+- 版本：`2026.1219.50`
+- SHA-256：`24aeb7517c88a0b56a587640278c782f043c0adce900c3150fda111384b25048`
 
 ## 许可
 
