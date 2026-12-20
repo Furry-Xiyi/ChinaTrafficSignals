@@ -1,0 +1,1 @@
+{"format_version":"1.21.20","minecraft:recipe_shaped":{"description":{"identifier":"ct:black_signal_frame"},"tags":["crafting_table"],"pattern":["WWW","W W","WWW"],"key":{"W":{"item":"minecraft:black_concrete"}},"result":{"item":"ct:black_signal_frame","count":4},"unlock":[{"item":"minecraft:black_concrete"}]}}

@@ -1,0 +1,1 @@
+{"format_version":"1.26.60","minecraft:item":{"description":{"identifier":"ct:white_signal_frame","menu_category":{"category":"construction"}},"components":{"minecraft:max_stack_size":16,"minecraft:icon":"ct_white_signal_frame","minecraft:display_name":{"value":"item.ct:white_signal_frame.name"}}}}

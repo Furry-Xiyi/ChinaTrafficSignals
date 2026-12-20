@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "camera_round_fill_optics",
+    "metalness_emissive_roughness": "camera_round_fill_optics_on_mer",
+    "heightmap": "camera_round_fill_optics_height"
+  }
+}

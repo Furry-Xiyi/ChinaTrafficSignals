@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "traffic_camera_hardware",
+    "metalness_emissive_roughness": "traffic_camera_hardware_mer",
+    "heightmap": "traffic_camera_hardware_height"
+  }
+}

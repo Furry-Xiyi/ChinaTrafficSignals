@@ -1,0 +1,6 @@
+City 1 cabinet-door audio (all six open/close cues)
+Field recording: Cabinet_Door_Metal_Plastic_Open_Close.wav — LamaMakesMusic, Freesound, 3 October 2017.
+Source: https://freesound.org/people/LamaMakesMusic/sounds/403539/
+Public playback copy: https://cdn.freesound.org/previews/403/403539_3012788-hq.mp3
+License: CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/
+Adaptation: split opening and closing takes; trim ambient lead/tail, apply fades, scale levels, and slightly vary playback rate for cabinet size. No synthetic layers.

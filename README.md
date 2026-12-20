@@ -9,6 +9,14 @@
 - 版本：`2026.1219.50`
 - SHA-256：`24aeb7517c88a0b56a587640278c782f043c0adce900c3150fda111384b25048`
 
+## 源码
+
+2026.1220.1: [Behavior Pack](bp) / [Resource Pack](rp).
+
+- Bedrock: ZIP the contents of each folder separately, with its manifest.json at the root. Rename those two archives to .mcpack and bundle them together in a .mcaddon ZIP.
+- NetEase ZIP layout: keep bp/manifest.json and rp/manifest.json directly under the archive root. This layout does not certify client compatibility.
+
+
 ## 许可
 
 原创模组内容采用 GNU General Public License v3.0（GPL-3.0-only），详见 [LICENSE](LICENSE)。
