@@ -1,4 +1,4 @@
-import {getSignalDirection,isLamp,isMotorSignal} from './logic.js';
+import {getSignalDirection,isLamp,isMotorSignal,signalKind,TRAM_SIGNAL} from './logic.js';
 
 const faces=['north','south','east','west'];
 const turns=['left','right','uturn'];
@@ -12,12 +12,15 @@ export function recognizeSelection(entries){
  for(const face of faces)junction.set(face,{face,ids:[],through:[],turns:{left:[],right:[],uturn:[]}});
  const verified=new Set();
  for(const [id,lamp] of dedup){
-  if(!isMotorSignal(lamp?.type)||!junction.has(lamp.mountFacing))continue;
+  if(!lamp||!junction.has(lamp.mountFacing))continue;
+  const motor=isMotorSignal(lamp.type),kind=signalKind(lamp.type);
+  if(!motor&&!['ct:pedestrian','ct:bicycle','ct:motor_bus',TRAM_SIGNAL].includes(kind))continue;
+  verified.add(lamp.mountFacing);
+  if(!motor)continue;
   const approach=junction.get(lamp.mountFacing),glyph=getSignalDirection(lamp);
   if(glyph==='round'||glyph==='straight')approach.through.push(id);
   else if(turns.includes(glyph))approach.turns[glyph].push(id);
-  else continue;
-  verified.add(lamp.mountFacing);
+
  }
  const unresolved=[];
  for(const [id,lamp] of dedup){

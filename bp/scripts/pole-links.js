@@ -93,7 +93,15 @@ export function poleArmTaper(d,pos,links,profile){
    // Reject a short floating span whose other side is itself a free tip.
    if(previous.arm&&previous.links===(1<<outward))continue;
    if(!mid.arm||mid.links!==section.links)continue;
-   const tip=shape(tipOffset(midPos,outward));
+   const neckPos=tipOffset(midPos,outward),neck=shape(neckPos);
+   if(!neck?.arm||neck.links!==section.links)continue;
+   // Two free ends must not compete for the same cells.
+   let q=tipOffset(p,back),s=previous;
+   for(let j=1;j<3&&s?.arm&&s.links===section.links;j++){
+    q=tipOffset(q,back);s=shape(q);
+   }
+   if(!s||(s.arm&&s.links===(1<<outward)))continue;
+   const tip=shape(tipOffset(neckPos,outward));
    if(!tip)return -1;
    if(tip.arm&&tip.links===(1<<back))eligible.push(outward);
   }
@@ -109,10 +117,12 @@ export function poleArmTaper(d,pos,links,profile){
   for(const outward of sides){
    const p=tipOffset(pos,opposite(outward)),prev=shape(p);
    if(startDirection(p,prev)===outward)return variant('step',outward);
+   const begin=tipOffset(p,opposite(outward));
+   if(startDirection(begin,shape(begin))===outward)return variant('neck',outward);
   }
   return 'none';
  }
- const back=Math.log2(links),mid=tipOffset(pos,back),begin=tipOffset(mid,back);
+ const back=Math.log2(links),mid=tipOffset(pos,back),begin=tipOffset(tipOffset(mid,back),back);
  return startDirection(begin,shape(begin))===opposite(back)?'thin':'none';
 }
 export function poleState(d,pos,old,id){

@@ -525,3 +525,4 @@ ct.ui.lampPoweredOff=已关闭 · 不参与相位
 ct.ui.busSecondsTitle=公交优先时长
 ct.ui.switchMixed=%s：%s/%s 已开启
 ct.ui.cycleEnabled=运行
+itemGroup.name.xiyi_traffic_frames=灯边框

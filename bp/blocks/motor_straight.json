@@ -1,1 +1,1712 @@
-{"format_version":"1.26.0","minecraft:block":{"description":{"identifier":"ct:motor_straight","traits":{"minecraft:placement_direction":{"enabled_states":["minecraft:cardinal_direction"],"y_rotation_offset":180}},"states":{"ct:aspect":["red","yellow","green","dark","green_flash_off"],"ct:countdown_fitted":[true,false],"ct:arm_back_fit":["normal","start","mid","tip"],"ct:white_frame_removed":[false,true]}},"components":{"minecraft:geometry":{"identifier":"geometry.ct_motor","bone_visibility":{"body":true,"arm_foot_normal":"(q.block_state('ct:arm_back_fit') == 'normal') || (q.block_state('ct:arm_back_fit') == 'start')","arm_foot_mid":"q.block_state('ct:arm_back_fit') == 'mid'","arm_foot_tip":"q.block_state('ct:arm_back_fit') == 'tip'","trim_white_frame":"!q.block_state('ct:white_frame_removed')","trim_screw_tabs":true,"trim_frame_screw_heads":"!q.block_state('ct:white_frame_removed')"}},"minecraft:collision_box":[{"origin":[-4.77131938,0,-5.6],"size":[9.54263876,22.27173406,1.34044652]},{"origin":[-1.52006635,21.51572223,-5.6],"size":[3.0401327,0.17090693,5.04410024]},{"origin":[-1.52006635,12.01530754,-5.6],"size":[3.0401327,0.17090693,5.04410024]},{"origin":[-1.52006635,2.51489285,-5.6],"size":[3.0401327,0.17090693,5.04410024]}],"minecraft:selection_box":{"origin":[-4.77534072,0,-5.6],"size":[9.55068144,16,5.04761891]},"minecraft:material_instances":{"*":{"texture":"ct_motor_straight","render_method":"alpha_test","ambient_occlusion":0},"mount_origin":{"texture":"ct_mount_origin","render_method":"alpha_test","ambient_occlusion":0},"lens":{"texture":"ct_motor_straight","render_method":"alpha_test","ambient_occlusion":0},"fleet_shell":{"texture":"ct_fleet_shell_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_visor":{"texture":"ct_mounted_bicycle_smooth_visor","render_method":"alpha_test","ambient_occlusion":0},"fleet_screw":{"texture":"fleet_screw","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_forward":{"texture":"fleet_taper_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_reverse":{"texture":"fleet_taper_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_forward":{"texture":"fleet_taper_side_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_reverse":{"texture":"fleet_taper_side_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_bracket_brushed":{"texture":"fleet_bracket_brushed","render_method":"alpha_test","ambient_occlusion":0},"distance_lens":{"texture":"ct_motor_straight","render_method":"alpha_test","ambient_occlusion":0,"face_dimming":false},"fleet_cheek_dark":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_cheek_bus":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_housing_finish":{"texture":"fleet_black_powdercoat","render_method":"alpha_test","ambient_occlusion":0},"trim_white_frame":{"texture":"fleet_perimeter_white","render_method":"alpha_test","ambient_occlusion":0},"trim_screw_tabs":{"texture":"fleet_black_mounting_ear","render_method":"alpha_test","ambient_occlusion":0},"visor_tail_skin":{"texture":"fleet_visor_tail_dark","render_method":"alpha_test","ambient_occlusion":0},"trim_round_screw":{"texture":"trim_round_screw","render_method":"alpha_test","ambient_occlusion":0},"trim_hex_nut":{"texture":"trim_hex_nut","render_method":"alpha_test","ambient_occlusion":0},"fleet_socket_wall":{"texture":"fleet_socket_wall","render_method":"alpha_test","ambient_occlusion":0}},"minecraft:destructible_by_mining":{"seconds_to_destroy":1.2},"minecraft:destructible_by_explosion":{"explosion_resistance":6},"minecraft:light_dampening":0,"minecraft:loot":"loot_tables/blocks/motor_straight.json","minecraft:connection_rule":{"accepts_connections_from":"none"},"ct:mount_lamp":{},"ct:arm_fit":{},"minecraft:tick":{"interval_range":[5,5],"looping":true},"ct:lamp_idle":{}},"permutations":[{"condition":"q.block_state('minecraft:cardinal_direction') == 'north'","components":{"minecraft:transformation":{"rotation":[0,180,0]}}},{"condition":"q.block_state('minecraft:cardinal_direction') == 'east'","components":{"minecraft:transformation":{"rotation":[0,90,0]}}},{"condition":"q.block_state('minecraft:cardinal_direction') == 'south'","components":{"minecraft:transformation":{"rotation":[0,0,0]}}},{"condition":"q.block_state('minecraft:cardinal_direction') == 'west'","components":{"minecraft:transformation":{"rotation":[0,-90,0]}}},{"condition":"q.block_state('ct:aspect') == 'red'","components":{"minecraft:material_instances":{"*":{"texture":"ct_motor_straight","render_method":"alpha_test","ambient_occlusion":0},"mount_origin":{"texture":"ct_mount_origin","render_method":"alpha_test","ambient_occlusion":0},"lens":{"texture":"ct_motor_straight","render_method":"alpha_test","ambient_occlusion":0},"fleet_shell":{"texture":"ct_fleet_shell_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_visor":{"texture":"ct_mounted_bicycle_smooth_visor","render_method":"alpha_test","ambient_occlusion":0},"fleet_screw":{"texture":"fleet_screw","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_forward":{"texture":"fleet_taper_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_reverse":{"texture":"fleet_taper_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_forward":{"texture":"fleet_taper_side_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_reverse":{"texture":"fleet_taper_side_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_bracket_brushed":{"texture":"fleet_bracket_brushed","render_method":"alpha_test","ambient_occlusion":0},"distance_lens":{"texture":"ct_motor_straight","render_method":"alpha_test","ambient_occlusion":0,"face_dimming":false},"fleet_cheek_dark":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_cheek_bus":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_housing_finish":{"texture":"fleet_black_powdercoat","render_method":"alpha_test","ambient_occlusion":0},"trim_white_frame":{"texture":"fleet_perimeter_white","render_method":"alpha_test","ambient_occlusion":0},"trim_screw_tabs":{"texture":"fleet_black_mounting_ear","render_method":"alpha_test","ambient_occlusion":0},"visor_tail_skin":{"texture":"fleet_visor_tail_dark","render_method":"alpha_test","ambient_occlusion":0},"trim_round_screw":{"texture":"trim_round_screw","render_method":"alpha_test","ambient_occlusion":0},"trim_hex_nut":{"texture":"trim_hex_nut","render_method":"alpha_test","ambient_occlusion":0},"fleet_socket_wall":{"texture":"fleet_socket_wall","render_method":"alpha_test","ambient_occlusion":0}},"minecraft:light_emission":4}},{"condition":"q.block_state('ct:aspect') == 'yellow'","components":{"minecraft:material_instances":{"*":{"texture":"ct_motor_straight_yellow","render_method":"alpha_test","ambient_occlusion":0},"mount_origin":{"texture":"ct_mount_origin","render_method":"alpha_test","ambient_occlusion":0},"lens":{"texture":"ct_motor_straight_yellow","render_method":"alpha_test","ambient_occlusion":0},"fleet_shell":{"texture":"ct_fleet_shell_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_visor":{"texture":"ct_mounted_bicycle_smooth_visor","render_method":"alpha_test","ambient_occlusion":0},"fleet_screw":{"texture":"fleet_screw","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_forward":{"texture":"fleet_taper_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_reverse":{"texture":"fleet_taper_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_forward":{"texture":"fleet_taper_side_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_reverse":{"texture":"fleet_taper_side_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_bracket_brushed":{"texture":"fleet_bracket_brushed","render_method":"alpha_test","ambient_occlusion":0},"distance_lens":{"texture":"ct_motor_straight_yellow","render_method":"alpha_test","ambient_occlusion":0,"face_dimming":false},"fleet_cheek_dark":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_cheek_bus":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_housing_finish":{"texture":"fleet_black_powdercoat","render_method":"alpha_test","ambient_occlusion":0},"trim_white_frame":{"texture":"fleet_perimeter_white","render_method":"alpha_test","ambient_occlusion":0},"trim_screw_tabs":{"texture":"fleet_black_mounting_ear","render_method":"alpha_test","ambient_occlusion":0},"visor_tail_skin":{"texture":"fleet_visor_tail_dark","render_method":"alpha_test","ambient_occlusion":0},"trim_round_screw":{"texture":"trim_round_screw","render_method":"alpha_test","ambient_occlusion":0},"trim_hex_nut":{"texture":"trim_hex_nut","render_method":"alpha_test","ambient_occlusion":0},"fleet_socket_wall":{"texture":"fleet_socket_wall","render_method":"alpha_test","ambient_occlusion":0}},"minecraft:light_emission":4}},{"condition":"q.block_state('ct:aspect') == 'green'","components":{"minecraft:material_instances":{"*":{"texture":"ct_motor_straight_green","render_method":"alpha_test","ambient_occlusion":0},"mount_origin":{"texture":"ct_mount_origin","render_method":"alpha_test","ambient_occlusion":0},"lens":{"texture":"ct_motor_straight_green","render_method":"alpha_test","ambient_occlusion":0},"fleet_shell":{"texture":"ct_fleet_shell_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_visor":{"texture":"ct_mounted_bicycle_smooth_visor","render_method":"alpha_test","ambient_occlusion":0},"fleet_screw":{"texture":"fleet_screw","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_forward":{"texture":"fleet_taper_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_reverse":{"texture":"fleet_taper_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_forward":{"texture":"fleet_taper_side_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_reverse":{"texture":"fleet_taper_side_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_bracket_brushed":{"texture":"fleet_bracket_brushed","render_method":"alpha_test","ambient_occlusion":0},"distance_lens":{"texture":"ct_motor_straight_green","render_method":"alpha_test","ambient_occlusion":0,"face_dimming":false},"fleet_cheek_dark":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_cheek_bus":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_housing_finish":{"texture":"fleet_black_powdercoat","render_method":"alpha_test","ambient_occlusion":0},"trim_white_frame":{"texture":"fleet_perimeter_white","render_method":"alpha_test","ambient_occlusion":0},"trim_screw_tabs":{"texture":"fleet_black_mounting_ear","render_method":"alpha_test","ambient_occlusion":0},"visor_tail_skin":{"texture":"fleet_visor_tail_dark","render_method":"alpha_test","ambient_occlusion":0},"trim_round_screw":{"texture":"trim_round_screw","render_method":"alpha_test","ambient_occlusion":0},"trim_hex_nut":{"texture":"trim_hex_nut","render_method":"alpha_test","ambient_occlusion":0},"fleet_socket_wall":{"texture":"fleet_socket_wall","render_method":"alpha_test","ambient_occlusion":0}},"minecraft:light_emission":4}},{"condition":"q.block_state('ct:aspect') == 'dark'","components":{"minecraft:material_instances":{"*":{"texture":"ct_motor_straight_dark","render_method":"alpha_test","ambient_occlusion":0},"mount_origin":{"texture":"ct_mount_origin","render_method":"alpha_test","ambient_occlusion":0},"lens":{"texture":"ct_motor_straight_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_shell":{"texture":"ct_fleet_shell_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_visor":{"texture":"ct_mounted_bicycle_smooth_visor","render_method":"alpha_test","ambient_occlusion":0},"fleet_screw":{"texture":"fleet_screw","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_forward":{"texture":"fleet_taper_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_reverse":{"texture":"fleet_taper_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_forward":{"texture":"fleet_taper_side_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_reverse":{"texture":"fleet_taper_side_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_bracket_brushed":{"texture":"fleet_bracket_brushed","render_method":"alpha_test","ambient_occlusion":0},"distance_lens":{"texture":"ct_motor_straight_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_cheek_dark":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_cheek_bus":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_housing_finish":{"texture":"fleet_black_powdercoat","render_method":"alpha_test","ambient_occlusion":0},"trim_white_frame":{"texture":"fleet_perimeter_white","render_method":"alpha_test","ambient_occlusion":0},"trim_screw_tabs":{"texture":"fleet_black_mounting_ear","render_method":"alpha_test","ambient_occlusion":0},"visor_tail_skin":{"texture":"fleet_visor_tail_dark","render_method":"alpha_test","ambient_occlusion":0},"trim_round_screw":{"texture":"trim_round_screw","render_method":"alpha_test","ambient_occlusion":0},"trim_hex_nut":{"texture":"trim_hex_nut","render_method":"alpha_test","ambient_occlusion":0},"fleet_socket_wall":{"texture":"fleet_socket_wall","render_method":"alpha_test","ambient_occlusion":0}},"minecraft:light_emission":0}},{"condition":"q.block_state('ct:aspect') == 'green_flash_off'","components":{"minecraft:material_instances":{"*":{"texture":"ct_motor_straight_green_flash_off","render_method":"alpha_test","ambient_occlusion":0},"mount_origin":{"texture":"ct_mount_origin","render_method":"alpha_test","ambient_occlusion":0},"lens":{"texture":"ct_motor_straight_green_flash_off","render_method":"alpha_test","ambient_occlusion":0},"fleet_shell":{"texture":"ct_fleet_shell_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_visor":{"texture":"ct_mounted_bicycle_smooth_visor","render_method":"alpha_test","ambient_occlusion":0},"fleet_screw":{"texture":"fleet_screw","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_forward":{"texture":"fleet_taper_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_reverse":{"texture":"fleet_taper_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_forward":{"texture":"fleet_taper_side_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_reverse":{"texture":"fleet_taper_side_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_bracket_brushed":{"texture":"fleet_bracket_brushed","render_method":"alpha_test","ambient_occlusion":0},"distance_lens":{"texture":"ct_motor_straight_green_flash_off","render_method":"alpha_test","ambient_occlusion":0},"fleet_cheek_dark":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_cheek_bus":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_housing_finish":{"texture":"fleet_black_powdercoat","render_method":"alpha_test","ambient_occlusion":0},"trim_white_frame":{"texture":"fleet_perimeter_white","render_method":"alpha_test","ambient_occlusion":0},"trim_screw_tabs":{"texture":"fleet_black_mounting_ear","render_method":"alpha_test","ambient_occlusion":0},"visor_tail_skin":{"texture":"fleet_visor_tail_dark","render_method":"alpha_test","ambient_occlusion":0},"trim_round_screw":{"texture":"trim_round_screw","render_method":"alpha_test","ambient_occlusion":0},"trim_hex_nut":{"texture":"trim_hex_nut","render_method":"alpha_test","ambient_occlusion":0},"fleet_socket_wall":{"texture":"fleet_socket_wall","render_method":"alpha_test","ambient_occlusion":0}},"minecraft:light_emission":2}},{"condition":"q.block_state('ct:countdown_fitted') == false","components":{"minecraft:geometry":{"identifier":"geometry.ct_motor_no_digits","bone_visibility":{"body":true,"arm_foot_normal":"(q.block_state('ct:arm_back_fit') == 'normal') || (q.block_state('ct:arm_back_fit') == 'start')","arm_foot_mid":"q.block_state('ct:arm_back_fit') == 'mid'","arm_foot_tip":"q.block_state('ct:arm_back_fit') == 'tip'","trim_white_frame":"!q.block_state('ct:white_frame_removed')","trim_screw_tabs":true,"trim_frame_screw_heads":"!q.block_state('ct:white_frame_removed')"}},"minecraft:material_instances":{"*":{"texture":"ct_motor_straight","render_method":"alpha_test","ambient_occlusion":0},"mount_origin":{"texture":"ct_mount_origin","render_method":"alpha_test","ambient_occlusion":0},"lens":{"texture":"ct_motor_straight","render_method":"alpha_test","ambient_occlusion":0},"countdown_free_lens":{"texture":"traffic_signal_motor_straight_without_countdown","render_method":"alpha_test","ambient_occlusion":0},"fleet_shell":{"texture":"ct_fleet_shell_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_visor":{"texture":"ct_mounted_bicycle_smooth_visor","render_method":"alpha_test","ambient_occlusion":0},"fleet_screw":{"texture":"fleet_screw","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_forward":{"texture":"fleet_taper_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_reverse":{"texture":"fleet_taper_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_forward":{"texture":"fleet_taper_side_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_reverse":{"texture":"fleet_taper_side_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_bracket_brushed":{"texture":"fleet_bracket_brushed","render_method":"alpha_test","ambient_occlusion":0},"distance_lens":{"texture":"ct_motor_straight","render_method":"alpha_test","ambient_occlusion":0,"face_dimming":false},"distance_lens_free":{"texture":"traffic_signal_motor_straight_without_countdown","render_method":"alpha_test","ambient_occlusion":0,"face_dimming":false},"fleet_cheek_dark":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_cheek_bus":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_housing_finish":{"texture":"fleet_black_powdercoat","render_method":"alpha_test","ambient_occlusion":0},"trim_white_frame":{"texture":"fleet_perimeter_white","render_method":"alpha_test","ambient_occlusion":0},"trim_screw_tabs":{"texture":"fleet_black_mounting_ear","render_method":"alpha_test","ambient_occlusion":0},"visor_tail_skin":{"texture":"fleet_visor_tail_dark","render_method":"alpha_test","ambient_occlusion":0},"trim_round_screw":{"texture":"trim_round_screw","render_method":"alpha_test","ambient_occlusion":0},"trim_hex_nut":{"texture":"trim_hex_nut","render_method":"alpha_test","ambient_occlusion":0},"fleet_socket_wall":{"texture":"fleet_socket_wall","render_method":"alpha_test","ambient_occlusion":0}}}},{"condition":"q.block_state('ct:countdown_fitted') == false && (q.block_state('ct:aspect') == 'red')","components":{"minecraft:material_instances":{"*":{"texture":"ct_motor_straight","render_method":"alpha_test","ambient_occlusion":0},"mount_origin":{"texture":"ct_mount_origin","render_method":"alpha_test","ambient_occlusion":0},"lens":{"texture":"ct_motor_straight","render_method":"alpha_test","ambient_occlusion":0},"countdown_free_lens":{"texture":"traffic_signal_motor_straight_without_countdown","render_method":"alpha_test","ambient_occlusion":0},"fleet_shell":{"texture":"ct_fleet_shell_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_visor":{"texture":"ct_mounted_bicycle_smooth_visor","render_method":"alpha_test","ambient_occlusion":0},"fleet_screw":{"texture":"fleet_screw","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_forward":{"texture":"fleet_taper_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_reverse":{"texture":"fleet_taper_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_forward":{"texture":"fleet_taper_side_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_reverse":{"texture":"fleet_taper_side_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_bracket_brushed":{"texture":"fleet_bracket_brushed","render_method":"alpha_test","ambient_occlusion":0},"distance_lens":{"texture":"ct_motor_straight","render_method":"alpha_test","ambient_occlusion":0,"face_dimming":false},"distance_lens_free":{"texture":"traffic_signal_motor_straight_without_countdown","render_method":"alpha_test","ambient_occlusion":0,"face_dimming":false},"fleet_cheek_dark":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_cheek_bus":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_housing_finish":{"texture":"fleet_black_powdercoat","render_method":"alpha_test","ambient_occlusion":0},"trim_white_frame":{"texture":"fleet_perimeter_white","render_method":"alpha_test","ambient_occlusion":0},"trim_screw_tabs":{"texture":"fleet_black_mounting_ear","render_method":"alpha_test","ambient_occlusion":0},"visor_tail_skin":{"texture":"fleet_visor_tail_dark","render_method":"alpha_test","ambient_occlusion":0},"trim_round_screw":{"texture":"trim_round_screw","render_method":"alpha_test","ambient_occlusion":0},"trim_hex_nut":{"texture":"trim_hex_nut","render_method":"alpha_test","ambient_occlusion":0},"fleet_socket_wall":{"texture":"fleet_socket_wall","render_method":"alpha_test","ambient_occlusion":0}}}},{"condition":"q.block_state('ct:countdown_fitted') == false && (q.block_state('ct:aspect') == 'yellow')","components":{"minecraft:material_instances":{"*":{"texture":"ct_motor_straight_yellow","render_method":"alpha_test","ambient_occlusion":0},"mount_origin":{"texture":"ct_mount_origin","render_method":"alpha_test","ambient_occlusion":0},"lens":{"texture":"ct_motor_straight_yellow","render_method":"alpha_test","ambient_occlusion":0},"countdown_free_lens":{"texture":"traffic_signal_motor_straight_yellow_without_countdown","render_method":"alpha_test","ambient_occlusion":0},"fleet_shell":{"texture":"ct_fleet_shell_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_visor":{"texture":"ct_mounted_bicycle_smooth_visor","render_method":"alpha_test","ambient_occlusion":0},"fleet_screw":{"texture":"fleet_screw","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_forward":{"texture":"fleet_taper_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_reverse":{"texture":"fleet_taper_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_forward":{"texture":"fleet_taper_side_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_reverse":{"texture":"fleet_taper_side_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_bracket_brushed":{"texture":"fleet_bracket_brushed","render_method":"alpha_test","ambient_occlusion":0},"distance_lens":{"texture":"ct_motor_straight_yellow","render_method":"alpha_test","ambient_occlusion":0,"face_dimming":false},"distance_lens_free":{"texture":"traffic_signal_motor_straight_yellow_without_countdown","render_method":"alpha_test","ambient_occlusion":0,"face_dimming":false},"fleet_cheek_dark":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_cheek_bus":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_housing_finish":{"texture":"fleet_black_powdercoat","render_method":"alpha_test","ambient_occlusion":0},"trim_white_frame":{"texture":"fleet_perimeter_white","render_method":"alpha_test","ambient_occlusion":0},"trim_screw_tabs":{"texture":"fleet_black_mounting_ear","render_method":"alpha_test","ambient_occlusion":0},"visor_tail_skin":{"texture":"fleet_visor_tail_dark","render_method":"alpha_test","ambient_occlusion":0},"trim_round_screw":{"texture":"trim_round_screw","render_method":"alpha_test","ambient_occlusion":0},"trim_hex_nut":{"texture":"trim_hex_nut","render_method":"alpha_test","ambient_occlusion":0},"fleet_socket_wall":{"texture":"fleet_socket_wall","render_method":"alpha_test","ambient_occlusion":0}}}},{"condition":"q.block_state('ct:countdown_fitted') == false && (q.block_state('ct:aspect') == 'green')","components":{"minecraft:material_instances":{"*":{"texture":"ct_motor_straight_green","render_method":"alpha_test","ambient_occlusion":0},"mount_origin":{"texture":"ct_mount_origin","render_method":"alpha_test","ambient_occlusion":0},"lens":{"texture":"ct_motor_straight_green","render_method":"alpha_test","ambient_occlusion":0},"countdown_free_lens":{"texture":"traffic_signal_motor_straight_without_countdown","render_method":"alpha_test","ambient_occlusion":0},"fleet_shell":{"texture":"ct_fleet_shell_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_visor":{"texture":"ct_mounted_bicycle_smooth_visor","render_method":"alpha_test","ambient_occlusion":0},"fleet_screw":{"texture":"fleet_screw","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_forward":{"texture":"fleet_taper_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_reverse":{"texture":"fleet_taper_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_forward":{"texture":"fleet_taper_side_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_reverse":{"texture":"fleet_taper_side_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_bracket_brushed":{"texture":"fleet_bracket_brushed","render_method":"alpha_test","ambient_occlusion":0},"distance_lens":{"texture":"ct_motor_straight_green","render_method":"alpha_test","ambient_occlusion":0,"face_dimming":false},"distance_lens_free":{"texture":"traffic_signal_motor_straight_without_countdown","render_method":"alpha_test","ambient_occlusion":0,"face_dimming":false},"fleet_cheek_dark":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_cheek_bus":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_housing_finish":{"texture":"fleet_black_powdercoat","render_method":"alpha_test","ambient_occlusion":0},"trim_white_frame":{"texture":"fleet_perimeter_white","render_method":"alpha_test","ambient_occlusion":0},"trim_screw_tabs":{"texture":"fleet_black_mounting_ear","render_method":"alpha_test","ambient_occlusion":0},"visor_tail_skin":{"texture":"fleet_visor_tail_dark","render_method":"alpha_test","ambient_occlusion":0},"trim_round_screw":{"texture":"trim_round_screw","render_method":"alpha_test","ambient_occlusion":0},"trim_hex_nut":{"texture":"trim_hex_nut","render_method":"alpha_test","ambient_occlusion":0},"fleet_socket_wall":{"texture":"fleet_socket_wall","render_method":"alpha_test","ambient_occlusion":0}}}},{"condition":"q.block_state('ct:countdown_fitted') == false && (q.block_state('ct:aspect') == 'dark')","components":{"minecraft:material_instances":{"*":{"texture":"ct_motor_straight_dark","render_method":"alpha_test","ambient_occlusion":0},"mount_origin":{"texture":"ct_mount_origin","render_method":"alpha_test","ambient_occlusion":0},"lens":{"texture":"ct_motor_straight_dark","render_method":"alpha_test","ambient_occlusion":0},"countdown_free_lens":{"texture":"traffic_signal_motor_straight_without_countdown","render_method":"alpha_test","ambient_occlusion":0},"fleet_shell":{"texture":"ct_fleet_shell_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_visor":{"texture":"ct_mounted_bicycle_smooth_visor","render_method":"alpha_test","ambient_occlusion":0},"fleet_screw":{"texture":"fleet_screw","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_forward":{"texture":"fleet_taper_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_reverse":{"texture":"fleet_taper_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_forward":{"texture":"fleet_taper_side_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_reverse":{"texture":"fleet_taper_side_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_bracket_brushed":{"texture":"fleet_bracket_brushed","render_method":"alpha_test","ambient_occlusion":0},"distance_lens":{"texture":"ct_motor_straight_dark","render_method":"alpha_test","ambient_occlusion":0},"distance_lens_free":{"texture":"traffic_signal_motor_straight_without_countdown","render_method":"alpha_test","ambient_occlusion":0,"face_dimming":false},"fleet_cheek_dark":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_cheek_bus":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_housing_finish":{"texture":"fleet_black_powdercoat","render_method":"alpha_test","ambient_occlusion":0},"trim_white_frame":{"texture":"fleet_perimeter_white","render_method":"alpha_test","ambient_occlusion":0},"trim_screw_tabs":{"texture":"fleet_black_mounting_ear","render_method":"alpha_test","ambient_occlusion":0},"visor_tail_skin":{"texture":"fleet_visor_tail_dark","render_method":"alpha_test","ambient_occlusion":0},"trim_round_screw":{"texture":"trim_round_screw","render_method":"alpha_test","ambient_occlusion":0},"trim_hex_nut":{"texture":"trim_hex_nut","render_method":"alpha_test","ambient_occlusion":0},"fleet_socket_wall":{"texture":"fleet_socket_wall","render_method":"alpha_test","ambient_occlusion":0}}}},{"condition":"q.block_state('ct:countdown_fitted') == false && (q.block_state('ct:aspect') == 'green_flash_off')","components":{"minecraft:material_instances":{"*":{"texture":"ct_motor_straight_green_flash_off","render_method":"alpha_test","ambient_occlusion":0},"mount_origin":{"texture":"ct_mount_origin","render_method":"alpha_test","ambient_occlusion":0},"lens":{"texture":"ct_motor_straight_green_flash_off","render_method":"alpha_test","ambient_occlusion":0},"countdown_free_lens":{"texture":"traffic_signal_motor_straight_without_countdown","render_method":"alpha_test","ambient_occlusion":0},"fleet_shell":{"texture":"ct_fleet_shell_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_visor":{"texture":"ct_mounted_bicycle_smooth_visor","render_method":"alpha_test","ambient_occlusion":0},"fleet_screw":{"texture":"fleet_screw","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_forward":{"texture":"fleet_taper_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_reverse":{"texture":"fleet_taper_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_forward":{"texture":"fleet_taper_side_forward","render_method":"alpha_test","ambient_occlusion":0},"fleet_taper_side_reverse":{"texture":"fleet_taper_side_reverse","render_method":"alpha_test","ambient_occlusion":0},"fleet_bracket_brushed":{"texture":"fleet_bracket_brushed","render_method":"alpha_test","ambient_occlusion":0},"distance_lens":{"texture":"ct_motor_straight_green_flash_off","render_method":"alpha_test","ambient_occlusion":0},"distance_lens_free":{"texture":"traffic_signal_motor_straight_without_countdown","render_method":"alpha_test","ambient_occlusion":0,"face_dimming":false},"fleet_cheek_dark":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_cheek_bus":{"texture":"fleet_cheek_dark","render_method":"alpha_test","ambient_occlusion":0},"fleet_housing_finish":{"texture":"fleet_black_powdercoat","render_method":"alpha_test","ambient_occlusion":0},"trim_white_frame":{"texture":"fleet_perimeter_white","render_method":"alpha_test","ambient_occlusion":0},"trim_screw_tabs":{"texture":"fleet_black_mounting_ear","render_method":"alpha_test","ambient_occlusion":0},"visor_tail_skin":{"texture":"fleet_visor_tail_dark","render_method":"alpha_test","ambient_occlusion":0},"trim_round_screw":{"texture":"trim_round_screw","render_method":"alpha_test","ambient_occlusion":0},"trim_hex_nut":{"texture":"trim_hex_nut","render_method":"alpha_test","ambient_occlusion":0},"fleet_socket_wall":{"texture":"fleet_socket_wall","render_method":"alpha_test","ambient_occlusion":0}}}}]}}
+{
+  "format_version": "1.26.0",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ct:motor_straight",
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      },
+      "states": {
+        "ct:aspect": [
+          "dark",
+          "red",
+          "yellow",
+          "green",
+          "green_flash_off"
+        ],
+        "ct:countdown_fitted": [
+          true,
+          false
+        ],
+        "ct:arm_back_fit": [
+          "normal",
+          "start",
+          "mid",
+          "tip",
+          "upright"
+        ],
+        "ct:white_frame_removed": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.ct_motor",
+        "bone_visibility": {
+          "body": true,
+          "arm_foot_normal": "(q.block_state('ct:arm_back_fit') == 'normal') || (q.block_state('ct:arm_back_fit') == 'start')",
+          "arm_foot_mid": "q.block_state('ct:arm_back_fit') == 'mid'",
+          "arm_foot_tip": "q.block_state('ct:arm_back_fit') == 'tip'",
+          "trim_white_frame": "!q.block_state('ct:white_frame_removed')",
+          "trim_screw_tabs": true,
+          "trim_frame_screw_heads": "!q.block_state('ct:white_frame_removed')"
+        }
+      },
+      "minecraft:collision_box": [
+        {
+          "origin": [
+            -4.77131938,
+            0,
+            -5.6
+          ],
+          "size": [
+            9.54263876,
+            22.27173406,
+            1.34044652
+          ]
+        },
+        {
+          "origin": [
+            -1.52006635,
+            21.51572223,
+            -5.6
+          ],
+          "size": [
+            3.0401327,
+            0.17090693,
+            5.04410024
+          ]
+        },
+        {
+          "origin": [
+            -1.52006635,
+            12.01530754,
+            -5.6
+          ],
+          "size": [
+            3.0401327,
+            0.17090693,
+            5.04410024
+          ]
+        },
+        {
+          "origin": [
+            -1.52006635,
+            2.51489285,
+            -5.6
+          ],
+          "size": [
+            3.0401327,
+            0.17090693,
+            5.04410024
+          ]
+        }
+      ],
+      "minecraft:selection_box": {
+        "origin": [
+          -4.77534072,
+          0,
+          -5.6
+        ],
+        "size": [
+          9.55068144,
+          16,
+          5.04761891
+        ]
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ct_motor_straight_dark",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "mount_origin": {
+          "texture": "ct_mount_origin",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "lens": {
+          "texture": "ct_motor_straight_dark",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "fleet_shell": {
+          "texture": "ct_fleet_shell_dark",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "fleet_visor": {
+          "texture": "ct_mounted_bicycle_smooth_visor",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "fleet_screw": {
+          "texture": "fleet_screw",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "fleet_taper_forward": {
+          "texture": "fleet_taper_forward",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "fleet_taper_reverse": {
+          "texture": "fleet_taper_reverse",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "fleet_taper_side_forward": {
+          "texture": "fleet_taper_side_forward",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "fleet_taper_side_reverse": {
+          "texture": "fleet_taper_side_reverse",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "fleet_bracket_brushed": {
+          "texture": "fleet_bracket_brushed",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "distance_lens": {
+          "texture": "ct_motor_straight_dark",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "fleet_cheek_dark": {
+          "texture": "fleet_cheek_dark",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "fleet_cheek_bus": {
+          "texture": "fleet_cheek_dark",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "fleet_housing_finish": {
+          "texture": "fleet_black_powdercoat",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "trim_white_frame": {
+          "texture": "fleet_perimeter_white",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "trim_screw_tabs": {
+          "texture": "fleet_black_mounting_ear",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "visor_tail_skin": {
+          "texture": "fleet_visor_tail_dark",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "trim_round_screw": {
+          "texture": "trim_round_screw",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "trim_hex_nut": {
+          "texture": "trim_hex_nut",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "fleet_socket_wall": {
+          "texture": "fleet_socket_wall",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1.2
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:loot": "loot_tables/blocks/motor_straight.json",
+      "minecraft:connection_rule": {
+        "accepts_connections_from": "none"
+      },
+      "ct:mount_lamp": {},
+      "ct:arm_fit": {},
+      "minecraft:tick": {
+        "interval_range": [
+          5,
+          5
+        ],
+        "looping": true
+      },
+      "ct:lamp_idle": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('ct:arm_back_fit') == 'upright'",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.ct_motor_upright_fit",
+            "bone_visibility": {
+              "body": true,
+              "arm_foot_normal": "((q.block_state('ct:arm_back_fit') == 'normal') || (q.block_state('ct:arm_back_fit') == 'start')) || (q.block_state('ct:arm_back_fit') == 'upright')",
+              "arm_foot_mid": "q.block_state('ct:arm_back_fit') == 'mid'",
+              "arm_foot_tip": "q.block_state('ct:arm_back_fit') == 'tip'",
+              "trim_white_frame": "!q.block_state('ct:white_frame_removed')",
+              "trim_screw_tabs": true,
+              "trim_frame_screw_heads": "!q.block_state('ct:white_frame_removed')"
+            }
+          },
+          "minecraft:collision_box": [
+            {
+              "origin": [
+                -4.77131938,
+                0,
+                -4.4
+              ],
+              "size": [
+                9.54263876,
+                22.27173406,
+                1.34044652
+              ]
+            },
+            {
+              "origin": [
+                -1.52006635,
+                21.51572223,
+                -4.4
+              ],
+              "size": [
+                3.0401327,
+                0.17090693,
+                5.04410024
+              ]
+            },
+            {
+              "origin": [
+                -1.52006635,
+                12.01530754,
+                -4.4
+              ],
+              "size": [
+                3.0401327,
+                0.17090693,
+                5.04410024
+              ]
+            },
+            {
+              "origin": [
+                -1.52006635,
+                2.51489285,
+                -4.4
+              ],
+              "size": [
+                3.0401327,
+                0.17090693,
+                5.04410024
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -4.77534072,
+              0,
+              -4.4
+            ],
+            "size": [
+              9.55068144,
+              16,
+              5.04761891
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ct:aspect') == 'red'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ct_motor_straight",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "mount_origin": {
+              "texture": "ct_mount_origin",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "lens": {
+              "texture": "ct_motor_straight",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_shell": {
+              "texture": "ct_fleet_shell_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_visor": {
+              "texture": "ct_mounted_bicycle_smooth_visor",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_screw": {
+              "texture": "fleet_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_forward": {
+              "texture": "fleet_taper_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_reverse": {
+              "texture": "fleet_taper_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_forward": {
+              "texture": "fleet_taper_side_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_reverse": {
+              "texture": "fleet_taper_side_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_bracket_brushed": {
+              "texture": "fleet_bracket_brushed",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "distance_lens": {
+              "texture": "ct_motor_straight",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0,
+              "face_dimming": false
+            },
+            "fleet_cheek_dark": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_cheek_bus": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_housing_finish": {
+              "texture": "fleet_black_powdercoat",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_white_frame": {
+              "texture": "fleet_perimeter_white",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_screw_tabs": {
+              "texture": "fleet_black_mounting_ear",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "visor_tail_skin": {
+              "texture": "fleet_visor_tail_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_round_screw": {
+              "texture": "trim_round_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_hex_nut": {
+              "texture": "trim_hex_nut",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_socket_wall": {
+              "texture": "fleet_socket_wall",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            }
+          },
+          "minecraft:light_emission": 10
+        }
+      },
+      {
+        "condition": "q.block_state('ct:aspect') == 'yellow'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ct_motor_straight_yellow",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "mount_origin": {
+              "texture": "ct_mount_origin",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "lens": {
+              "texture": "ct_motor_straight_yellow",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_shell": {
+              "texture": "ct_fleet_shell_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_visor": {
+              "texture": "ct_mounted_bicycle_smooth_visor",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_screw": {
+              "texture": "fleet_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_forward": {
+              "texture": "fleet_taper_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_reverse": {
+              "texture": "fleet_taper_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_forward": {
+              "texture": "fleet_taper_side_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_reverse": {
+              "texture": "fleet_taper_side_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_bracket_brushed": {
+              "texture": "fleet_bracket_brushed",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "distance_lens": {
+              "texture": "ct_motor_straight_yellow",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0,
+              "face_dimming": false
+            },
+            "fleet_cheek_dark": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_cheek_bus": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_housing_finish": {
+              "texture": "fleet_black_powdercoat",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_white_frame": {
+              "texture": "fleet_perimeter_white",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_screw_tabs": {
+              "texture": "fleet_black_mounting_ear",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "visor_tail_skin": {
+              "texture": "fleet_visor_tail_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_round_screw": {
+              "texture": "trim_round_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_hex_nut": {
+              "texture": "trim_hex_nut",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_socket_wall": {
+              "texture": "fleet_socket_wall",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            }
+          },
+          "minecraft:light_emission": 10
+        }
+      },
+      {
+        "condition": "q.block_state('ct:aspect') == 'green'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ct_motor_straight_green",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "mount_origin": {
+              "texture": "ct_mount_origin",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "lens": {
+              "texture": "ct_motor_straight_green",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_shell": {
+              "texture": "ct_fleet_shell_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_visor": {
+              "texture": "ct_mounted_bicycle_smooth_visor",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_screw": {
+              "texture": "fleet_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_forward": {
+              "texture": "fleet_taper_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_reverse": {
+              "texture": "fleet_taper_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_forward": {
+              "texture": "fleet_taper_side_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_reverse": {
+              "texture": "fleet_taper_side_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_bracket_brushed": {
+              "texture": "fleet_bracket_brushed",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "distance_lens": {
+              "texture": "ct_motor_straight_green",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0,
+              "face_dimming": false
+            },
+            "fleet_cheek_dark": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_cheek_bus": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_housing_finish": {
+              "texture": "fleet_black_powdercoat",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_white_frame": {
+              "texture": "fleet_perimeter_white",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_screw_tabs": {
+              "texture": "fleet_black_mounting_ear",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "visor_tail_skin": {
+              "texture": "fleet_visor_tail_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_round_screw": {
+              "texture": "trim_round_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_hex_nut": {
+              "texture": "trim_hex_nut",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_socket_wall": {
+              "texture": "fleet_socket_wall",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            }
+          },
+          "minecraft:light_emission": 10
+        }
+      },
+      {
+        "condition": "q.block_state('ct:aspect') == 'dark'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ct_motor_straight_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "mount_origin": {
+              "texture": "ct_mount_origin",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "lens": {
+              "texture": "ct_motor_straight_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_shell": {
+              "texture": "ct_fleet_shell_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_visor": {
+              "texture": "ct_mounted_bicycle_smooth_visor",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_screw": {
+              "texture": "fleet_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_forward": {
+              "texture": "fleet_taper_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_reverse": {
+              "texture": "fleet_taper_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_forward": {
+              "texture": "fleet_taper_side_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_reverse": {
+              "texture": "fleet_taper_side_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_bracket_brushed": {
+              "texture": "fleet_bracket_brushed",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "distance_lens": {
+              "texture": "ct_motor_straight_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_cheek_dark": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_cheek_bus": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_housing_finish": {
+              "texture": "fleet_black_powdercoat",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_white_frame": {
+              "texture": "fleet_perimeter_white",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_screw_tabs": {
+              "texture": "fleet_black_mounting_ear",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "visor_tail_skin": {
+              "texture": "fleet_visor_tail_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_round_screw": {
+              "texture": "trim_round_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_hex_nut": {
+              "texture": "trim_hex_nut",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_socket_wall": {
+              "texture": "fleet_socket_wall",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            }
+          },
+          "minecraft:light_emission": 0
+        }
+      },
+      {
+        "condition": "q.block_state('ct:aspect') == 'green_flash_off'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ct_motor_straight_green_flash_off",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "mount_origin": {
+              "texture": "ct_mount_origin",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "lens": {
+              "texture": "ct_motor_straight_green_flash_off",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_shell": {
+              "texture": "ct_fleet_shell_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_visor": {
+              "texture": "ct_mounted_bicycle_smooth_visor",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_screw": {
+              "texture": "fleet_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_forward": {
+              "texture": "fleet_taper_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_reverse": {
+              "texture": "fleet_taper_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_forward": {
+              "texture": "fleet_taper_side_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_reverse": {
+              "texture": "fleet_taper_side_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_bracket_brushed": {
+              "texture": "fleet_bracket_brushed",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "distance_lens": {
+              "texture": "ct_motor_straight_green_flash_off",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_cheek_dark": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_cheek_bus": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_housing_finish": {
+              "texture": "fleet_black_powdercoat",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_white_frame": {
+              "texture": "fleet_perimeter_white",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_screw_tabs": {
+              "texture": "fleet_black_mounting_ear",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "visor_tail_skin": {
+              "texture": "fleet_visor_tail_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_round_screw": {
+              "texture": "trim_round_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_hex_nut": {
+              "texture": "trim_hex_nut",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_socket_wall": {
+              "texture": "fleet_socket_wall",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            }
+          },
+          "minecraft:light_emission": 0
+        }
+      },
+      {
+        "condition": "q.block_state('ct:countdown_fitted') == false",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.ct_motor_no_digits",
+            "bone_visibility": {
+              "body": true,
+              "arm_foot_normal": "(q.block_state('ct:arm_back_fit') == 'normal') || (q.block_state('ct:arm_back_fit') == 'start')",
+              "arm_foot_mid": "q.block_state('ct:arm_back_fit') == 'mid'",
+              "arm_foot_tip": "q.block_state('ct:arm_back_fit') == 'tip'",
+              "trim_white_frame": "!q.block_state('ct:white_frame_removed')",
+              "trim_screw_tabs": true,
+              "trim_frame_screw_heads": "!q.block_state('ct:white_frame_removed')"
+            }
+          },
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ct_motor_straight",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "mount_origin": {
+              "texture": "ct_mount_origin",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "lens": {
+              "texture": "ct_motor_straight",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "countdown_free_lens": {
+              "texture": "traffic_signal_motor_straight_without_countdown",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_shell": {
+              "texture": "ct_fleet_shell_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_visor": {
+              "texture": "ct_mounted_bicycle_smooth_visor",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_screw": {
+              "texture": "fleet_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_forward": {
+              "texture": "fleet_taper_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_reverse": {
+              "texture": "fleet_taper_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_forward": {
+              "texture": "fleet_taper_side_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_reverse": {
+              "texture": "fleet_taper_side_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_bracket_brushed": {
+              "texture": "fleet_bracket_brushed",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "distance_lens": {
+              "texture": "ct_motor_straight",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0,
+              "face_dimming": false
+            },
+            "distance_lens_free": {
+              "texture": "traffic_signal_motor_straight_without_countdown",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0,
+              "face_dimming": false
+            },
+            "fleet_cheek_dark": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_cheek_bus": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_housing_finish": {
+              "texture": "fleet_black_powdercoat",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_white_frame": {
+              "texture": "fleet_perimeter_white",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_screw_tabs": {
+              "texture": "fleet_black_mounting_ear",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "visor_tail_skin": {
+              "texture": "fleet_visor_tail_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_round_screw": {
+              "texture": "trim_round_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_hex_nut": {
+              "texture": "trim_hex_nut",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_socket_wall": {
+              "texture": "fleet_socket_wall",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            }
+          }
+        }
+      },
+      {
+        "condition": "(q.block_state('ct:countdown_fitted') == false) && (q.block_state('ct:arm_back_fit') == 'upright')",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.ct_motor_no_digits_upright_fit",
+            "bone_visibility": {
+              "body": true,
+              "arm_foot_normal": "((q.block_state('ct:arm_back_fit') == 'normal') || (q.block_state('ct:arm_back_fit') == 'start')) || (q.block_state('ct:arm_back_fit') == 'upright')",
+              "arm_foot_mid": "q.block_state('ct:arm_back_fit') == 'mid'",
+              "arm_foot_tip": "q.block_state('ct:arm_back_fit') == 'tip'",
+              "trim_white_frame": "!q.block_state('ct:white_frame_removed')",
+              "trim_screw_tabs": true,
+              "trim_frame_screw_heads": "!q.block_state('ct:white_frame_removed')"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ct:countdown_fitted') == false && (q.block_state('ct:aspect') == 'red')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ct_motor_straight",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "mount_origin": {
+              "texture": "ct_mount_origin",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "lens": {
+              "texture": "ct_motor_straight",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "countdown_free_lens": {
+              "texture": "traffic_signal_motor_straight_without_countdown",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_shell": {
+              "texture": "ct_fleet_shell_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_visor": {
+              "texture": "ct_mounted_bicycle_smooth_visor",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_screw": {
+              "texture": "fleet_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_forward": {
+              "texture": "fleet_taper_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_reverse": {
+              "texture": "fleet_taper_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_forward": {
+              "texture": "fleet_taper_side_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_reverse": {
+              "texture": "fleet_taper_side_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_bracket_brushed": {
+              "texture": "fleet_bracket_brushed",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "distance_lens": {
+              "texture": "ct_motor_straight",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0,
+              "face_dimming": false
+            },
+            "distance_lens_free": {
+              "texture": "traffic_signal_motor_straight_without_countdown",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0,
+              "face_dimming": false
+            },
+            "fleet_cheek_dark": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_cheek_bus": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_housing_finish": {
+              "texture": "fleet_black_powdercoat",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_white_frame": {
+              "texture": "fleet_perimeter_white",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_screw_tabs": {
+              "texture": "fleet_black_mounting_ear",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "visor_tail_skin": {
+              "texture": "fleet_visor_tail_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_round_screw": {
+              "texture": "trim_round_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_hex_nut": {
+              "texture": "trim_hex_nut",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_socket_wall": {
+              "texture": "fleet_socket_wall",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ct:countdown_fitted') == false && (q.block_state('ct:aspect') == 'yellow')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ct_motor_straight_yellow",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "mount_origin": {
+              "texture": "ct_mount_origin",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "lens": {
+              "texture": "ct_motor_straight_yellow",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "countdown_free_lens": {
+              "texture": "traffic_signal_motor_straight_yellow_without_countdown",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_shell": {
+              "texture": "ct_fleet_shell_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_visor": {
+              "texture": "ct_mounted_bicycle_smooth_visor",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_screw": {
+              "texture": "fleet_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_forward": {
+              "texture": "fleet_taper_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_reverse": {
+              "texture": "fleet_taper_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_forward": {
+              "texture": "fleet_taper_side_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_reverse": {
+              "texture": "fleet_taper_side_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_bracket_brushed": {
+              "texture": "fleet_bracket_brushed",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "distance_lens": {
+              "texture": "ct_motor_straight_yellow",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0,
+              "face_dimming": false
+            },
+            "distance_lens_free": {
+              "texture": "traffic_signal_motor_straight_yellow_without_countdown",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0,
+              "face_dimming": false
+            },
+            "fleet_cheek_dark": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_cheek_bus": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_housing_finish": {
+              "texture": "fleet_black_powdercoat",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_white_frame": {
+              "texture": "fleet_perimeter_white",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_screw_tabs": {
+              "texture": "fleet_black_mounting_ear",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "visor_tail_skin": {
+              "texture": "fleet_visor_tail_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_round_screw": {
+              "texture": "trim_round_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_hex_nut": {
+              "texture": "trim_hex_nut",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_socket_wall": {
+              "texture": "fleet_socket_wall",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ct:countdown_fitted') == false && (q.block_state('ct:aspect') == 'green')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ct_motor_straight_green",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "mount_origin": {
+              "texture": "ct_mount_origin",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "lens": {
+              "texture": "ct_motor_straight_green",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "countdown_free_lens": {
+              "texture": "traffic_signal_motor_straight_without_countdown",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_shell": {
+              "texture": "ct_fleet_shell_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_visor": {
+              "texture": "ct_mounted_bicycle_smooth_visor",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_screw": {
+              "texture": "fleet_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_forward": {
+              "texture": "fleet_taper_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_reverse": {
+              "texture": "fleet_taper_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_forward": {
+              "texture": "fleet_taper_side_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_reverse": {
+              "texture": "fleet_taper_side_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_bracket_brushed": {
+              "texture": "fleet_bracket_brushed",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "distance_lens": {
+              "texture": "ct_motor_straight_green",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0,
+              "face_dimming": false
+            },
+            "distance_lens_free": {
+              "texture": "traffic_signal_motor_straight_without_countdown",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0,
+              "face_dimming": false
+            },
+            "fleet_cheek_dark": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_cheek_bus": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_housing_finish": {
+              "texture": "fleet_black_powdercoat",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_white_frame": {
+              "texture": "fleet_perimeter_white",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_screw_tabs": {
+              "texture": "fleet_black_mounting_ear",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "visor_tail_skin": {
+              "texture": "fleet_visor_tail_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_round_screw": {
+              "texture": "trim_round_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_hex_nut": {
+              "texture": "trim_hex_nut",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_socket_wall": {
+              "texture": "fleet_socket_wall",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ct:countdown_fitted') == false && (q.block_state('ct:aspect') == 'dark')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ct_motor_straight_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "mount_origin": {
+              "texture": "ct_mount_origin",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "lens": {
+              "texture": "ct_motor_straight_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "countdown_free_lens": {
+              "texture": "traffic_signal_motor_straight_without_countdown",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_shell": {
+              "texture": "ct_fleet_shell_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_visor": {
+              "texture": "ct_mounted_bicycle_smooth_visor",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_screw": {
+              "texture": "fleet_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_forward": {
+              "texture": "fleet_taper_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_reverse": {
+              "texture": "fleet_taper_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_forward": {
+              "texture": "fleet_taper_side_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_reverse": {
+              "texture": "fleet_taper_side_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_bracket_brushed": {
+              "texture": "fleet_bracket_brushed",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "distance_lens": {
+              "texture": "ct_motor_straight_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "distance_lens_free": {
+              "texture": "traffic_signal_motor_straight_without_countdown",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0,
+              "face_dimming": false
+            },
+            "fleet_cheek_dark": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_cheek_bus": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_housing_finish": {
+              "texture": "fleet_black_powdercoat",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_white_frame": {
+              "texture": "fleet_perimeter_white",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_screw_tabs": {
+              "texture": "fleet_black_mounting_ear",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "visor_tail_skin": {
+              "texture": "fleet_visor_tail_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_round_screw": {
+              "texture": "trim_round_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_hex_nut": {
+              "texture": "trim_hex_nut",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_socket_wall": {
+              "texture": "fleet_socket_wall",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ct:countdown_fitted') == false && (q.block_state('ct:aspect') == 'green_flash_off')",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ct_motor_straight_green_flash_off",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "mount_origin": {
+              "texture": "ct_mount_origin",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "lens": {
+              "texture": "ct_motor_straight_green_flash_off",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "countdown_free_lens": {
+              "texture": "traffic_signal_motor_straight_without_countdown",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_shell": {
+              "texture": "ct_fleet_shell_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_visor": {
+              "texture": "ct_mounted_bicycle_smooth_visor",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_screw": {
+              "texture": "fleet_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_forward": {
+              "texture": "fleet_taper_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_reverse": {
+              "texture": "fleet_taper_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_forward": {
+              "texture": "fleet_taper_side_forward",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_taper_side_reverse": {
+              "texture": "fleet_taper_side_reverse",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_bracket_brushed": {
+              "texture": "fleet_bracket_brushed",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "distance_lens": {
+              "texture": "ct_motor_straight_green_flash_off",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "distance_lens_free": {
+              "texture": "traffic_signal_motor_straight_without_countdown",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0,
+              "face_dimming": false
+            },
+            "fleet_cheek_dark": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_cheek_bus": {
+              "texture": "fleet_cheek_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_housing_finish": {
+              "texture": "fleet_black_powdercoat",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_white_frame": {
+              "texture": "fleet_perimeter_white",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_screw_tabs": {
+              "texture": "fleet_black_mounting_ear",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "visor_tail_skin": {
+              "texture": "fleet_visor_tail_dark",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_round_screw": {
+              "texture": "trim_round_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_hex_nut": {
+              "texture": "trim_hex_nut",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "fleet_socket_wall": {
+              "texture": "fleet_socket_wall",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            }
+          }
+        }
+      }
+    ]
+  }
+}

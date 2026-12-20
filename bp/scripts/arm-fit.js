@@ -10,7 +10,7 @@ export function armBackFit(rod,face){
  if(!kind||kind==='none'||!dirs[face])return 'normal';
  const mask=state(rod,'ct:pole_links')??0,axis=dirs[face][0]?5:10;
  if(!(mask&axis)||(mask&~axis))return 'normal';
- return kind==='thin'?'tip':kind.startsWith('start_')?'start':kind.startsWith('step_')?'mid':'normal';
+ return kind==='thin'?'tip':kind.startsWith('start_')?'start':(kind.startsWith('step_')||kind.startsWith('neck_'))?'mid':'normal';
 }
 function rear(block,face){
  const v=dirs[face];return v?at(block,-v[0],-v[1]):undefined;
@@ -20,7 +20,10 @@ export function fitArmLamp(block,p=block?.permutation){
   const old=p?.getState(FIT);if(old===undefined)return p;
   const face=p.getState(FACE),r=rear(block,face);
   if(!r)return p;
-  const fit=armBackFit(r,face);
+  const profile=state(r,'ct:pole_profile');
+  const upright=r&&['ct:pole','ct:pole_base','ct:pole_cap','ct:pole_slope_foot'].includes(r.typeId)&&profile!=null&&profile!=='arm';
+  let fit=upright&&block.typeId!=='ct:close_mount'?'upright':armBackFit(r,face);
+  if(["ct:countdown", "ct:countdown_single", "ct:lane_indicator", "ct:rail_crossing", "ct:trim_lane_indicator", "ct:trim_rail_crossing", "ct:trim_warning_beacon", "ct:warning_beacon"].includes(block.typeId)&&fit!=='upright')fit='normal';
   return fit!==old?p.withState(FIT,fit):p;
  }catch{return p;}
 }

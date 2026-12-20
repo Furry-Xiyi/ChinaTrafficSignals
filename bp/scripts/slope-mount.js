@@ -4,8 +4,20 @@ import {asphaltProfile,seatDepth} from './slope-kit/mount.js';
 import {decodeWalk} from './walk-slope/slope-styles.js';
 export const SEAT='ct:slope_seat', POLE='ct:pole', FOOT='ct:pole_slope_foot';
 export const CABINET='ct:controller';
+// Vanilla Bedrock flattened ids and legacy slab families use different half states.
+// Doubles carry a vertical-half state too, but always occupy the full block.
+const slabId=/^minecraft:(?:[a-z0-9_]+_)?slab[2-4]?$/;
+export function slabProfile(b){
+ const id=b?.typeId??'';
+ if(!slabId.test(id)||/(?:^|[:_])double_/.test(id))return;
+ const state=b.permutation;
+ const half=state?.getState('minecraft:vertical_half')??state?.getState('vertical_half');
+ if(half==='top'||half==='bottom')return {layers:half==='top'?8:4,direction:0,steps:0};
+ const top=state?.getState('top_slot_bit')??state?.getState('minecraft:top_slot_bit');
+ if(top===true||top===false||top===0||top===1)return {layers:top?8:4,direction:0,steps:0};
+}
 export function groundProfile(b){
- const w=decodeWalk(b);if(!w)return asphaltProfile(b);
+ const w=decodeWalk(b);if(!w)return asphaltProfile(b)??slabProfile(b);
  const {dir=0,rise=0,mask=0,span=0,segment=0}=w.grade;
  return {layers:w.layer,direction:dir,steps:rise,span,segment,mask};
 }

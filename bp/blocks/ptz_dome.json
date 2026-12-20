@@ -1,1 +1,467 @@
-{"format_version":"1.26.70","minecraft:block":{"description":{"identifier":"ct:ptz_dome","menu_category":{"category":"construction","group":"ct:itemGroup.name.road_monitor"},"traits":{"minecraft:placement_direction":{"enabled_states":["minecraft:cardinal_direction"],"y_rotation_offset":180}},"states":{"ct:monitor_mount_type":["stand","wall","pole_front","cross_front","cross_top","cross_bottom"],"ct:monitor_attachment":["side","floor","ceiling"],"ct:monitor_active":[false,true]}},"components":{"minecraft:geometry":{"identifier":"geometry.ct_ptz_dome_stand"},"minecraft:material_instances":{"camera_hardware":{"texture":"traffic_camera_hardware","render_method":"alpha_test","ambient_occlusion":0},"mount_origin":{"texture":"ct_mount_origin","render_method":"alpha_test","ambient_occlusion":0},"*":{"texture":"traffic_camera_hardware","render_method":"alpha_test","ambient_occlusion":0},"camera_printed_housing":{"texture":"traffic_camera_printed_housing","render_method":"alpha_test","ambient_occlusion":0},"trim_round_screw":{"texture":"trim_round_screw","render_method":"alpha_test","ambient_occlusion":0}},"minecraft:selection_box":{"origin":[-2.7575,0.0,-2.7575],"size":[5.515,4.985,5.515]},"minecraft:collision_box":false,"minecraft:destructible_by_mining":{"base_time_to_destroy":14},"minecraft:destructible_by_explosion":{"explosion_resistance":4},"minecraft:loot":"loot_tables/blocks/ptz_dome.json","minecraft:light_dampening":0,"minecraft:connection_rule":{"accepts_connections_from":"none"},"ct:adaptive_monitor_mount":{}},"permutations":[{"condition":"q.block_state('ct:monitor_mount_type') == 'stand'","components":{"minecraft:geometry":{"identifier":"geometry.ct_ptz_dome_stand"},"minecraft:selection_box":{"origin":[-2.7575,0.0,-2.7575],"size":[5.515,4.985,5.515]},"minecraft:collision_box":false}},{"condition":"q.block_state('ct:monitor_mount_type') == 'wall'","components":{"minecraft:geometry":{"identifier":"geometry.ct_ptz_dome_wall"},"minecraft:selection_box":{"origin":[-2.7575,3.945,0.6465],"size":[5.515,6.07,7.3535]},"minecraft:collision_box":false}},{"condition":"q.block_state('ct:monitor_mount_type') == 'pole_front'","components":{"minecraft:geometry":{"identifier":"geometry.ct_ptz_dome_pole_front"},"minecraft:selection_box":{"origin":[-3.77339,4.07212,5.4],"size":[7.54678,5.88519,2.6]},"minecraft:collision_box":false}},{"condition":"q.block_state('ct:monitor_mount_type') == 'cross_front'","components":{"minecraft:geometry":{"identifier":"geometry.ct_ptz_dome_cross_front"},"minecraft:selection_box":{"origin":[-2.7575,3.945,4.984],"size":[5.515,6.07,3.016]},"minecraft:collision_box":false}},{"condition":"q.block_state('ct:monitor_mount_type') == 'cross_top'","components":{"minecraft:geometry":{"identifier":"geometry.ct_ptz_dome_cross_top"},"minecraft:selection_box":{"origin":[-2.7575,0.0,-2.7575],"size":[5.515,3.3,5.515]},"minecraft:collision_box":false}},{"condition":"q.block_state('ct:monitor_mount_type') == 'cross_bottom'","components":{"minecraft:geometry":{"identifier":"geometry.ct_ptz_dome_cross_bottom"},"minecraft:selection_box":{"origin":[-2.7575,12.7,-2.7575],"size":[5.515,3.3,5.515]},"minecraft:collision_box":false}},{"condition":"q.block_state('ct:monitor_active') == true","components":{"minecraft:material_instances":{"camera_hardware":{"texture":"traffic_camera_hardware_enabled","render_method":"alpha_test","ambient_occlusion":0},"mount_origin":{"texture":"ct_mount_origin","render_method":"alpha_test","ambient_occlusion":0},"*":{"texture":"traffic_camera_hardware","render_method":"alpha_test","ambient_occlusion":0},"camera_printed_housing":{"texture":"traffic_camera_printed_housing","render_method":"alpha_test","ambient_occlusion":0},"trim_round_screw":{"texture":"trim_round_screw","render_method":"alpha_test","ambient_occlusion":0}}}},{"condition":"q.block_state('minecraft:cardinal_direction') == 'north'","components":{"minecraft:transformation":{"rotation":[0,0,0]}}},{"condition":"q.block_state('minecraft:cardinal_direction') == 'east'","components":{"minecraft:transformation":{"rotation":[0,-90,0]}}},{"condition":"q.block_state('minecraft:cardinal_direction') == 'south'","components":{"minecraft:transformation":{"rotation":[0,180,0]}}},{"condition":"q.block_state('minecraft:cardinal_direction') == 'west'","components":{"minecraft:transformation":{"rotation":[0,90,0]}}}]}}
+{
+  "format_version": "1.26.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ct:ptz_dome",
+      "menu_category": {
+        "category": "construction",
+        "group": "ct:itemGroup.name.road_monitor"
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      },
+      "states": {
+        "ct:monitor_mount_type": [
+          "stand",
+          "wall",
+          "pole_front",
+          "cross_front",
+          "cross_top",
+          "cross_bottom"
+        ],
+        "ct:monitor_attachment": [
+          "side",
+          "floor",
+          "ceiling"
+        ],
+        "ct:monitor_active": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.ct_ptz_dome_stand"
+      },
+      "minecraft:material_instances": {
+        "camera_hardware": {
+          "texture": "traffic_camera_hardware",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "mount_origin": {
+          "texture": "ct_mount_origin",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "*": {
+          "texture": "traffic_camera_hardware",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "camera_printed_housing": {
+          "texture": "traffic_camera_printed_housing",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        },
+        "trim_round_screw": {
+          "texture": "trim_round_screw",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0
+        }
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -2.7575,
+          0.0,
+          -2.7575
+        ],
+        "size": [
+          5.515,
+          4.985,
+          5.515
+        ]
+      },
+      "minecraft:collision_box": [
+        {
+          "origin": [
+            -2.4375,
+            1.183,
+            -2.4375
+          ],
+          "size": [
+            4.875,
+            3.29,
+            4.875
+          ]
+        },
+        {
+          "origin": [
+            -1.71,
+            0.0,
+            -1.035
+          ],
+          "size": [
+            3.42,
+            4.665,
+            2.625
+          ]
+        }
+      ],
+      "minecraft:destructible_by_mining": {
+        "base_time_to_destroy": 14
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 4
+      },
+      "minecraft:loot": "loot_tables/blocks/ptz_dome.json",
+      "minecraft:light_dampening": 0,
+      "minecraft:connection_rule": {
+        "accepts_connections_from": "none"
+      },
+      "ct:adaptive_monitor_mount": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('ct:monitor_mount_type') == 'stand'",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.ct_ptz_dome_stand"
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -2.7575,
+              0.0,
+              -2.7575
+            ],
+            "size": [
+              5.515,
+              4.985,
+              5.515
+            ]
+          },
+          "minecraft:collision_box": [
+            {
+              "origin": [
+                -2.4375,
+                1.183,
+                -2.4375
+              ],
+              "size": [
+                4.875,
+                3.29,
+                4.875
+              ]
+            },
+            {
+              "origin": [
+                -1.71,
+                0.0,
+                -1.035
+              ],
+              "size": [
+                3.42,
+                4.665,
+                2.625
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "condition": "q.block_state('ct:monitor_mount_type') == 'wall'",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.ct_ptz_dome_wall"
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -2.7575,
+              3.945,
+              0.6465
+            ],
+            "size": [
+              5.515,
+              6.07,
+              7.3535
+            ]
+          },
+          "minecraft:collision_box": [
+            {
+              "origin": [
+                -2.4375,
+                4.263,
+                0.9665
+              ],
+              "size": [
+                4.875,
+                3.29,
+                4.875
+              ]
+            },
+            {
+              "origin": [
+                -2.085,
+                6.83,
+                2.834
+              ],
+              "size": [
+                4.17,
+                2.865,
+                5.166
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "condition": "q.block_state('ct:monitor_mount_type') == 'pole_front'",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.ct_ptz_dome_pole_front"
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -3.77339,
+              4.07212,
+              5.4
+            ],
+            "size": [
+              7.54678,
+              5.88519,
+              2.6
+            ]
+          },
+          "minecraft:collision_box": [
+            {
+              "origin": [
+                -2.35454014,
+                4.39012004,
+                5.72273487
+              ],
+              "size": [
+                4.70908027,
+                3.17809352,
+                2.27726513
+              ]
+            },
+            {
+              "origin": [
+                -3.45338572,
+                6.86982073,
+                7.52667485
+              ],
+              "size": [
+                6.90677144,
+                2.76749025,
+                0.47332515
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "condition": "q.block_state('ct:monitor_mount_type') == 'cross_front'",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.ct_ptz_dome_cross_front"
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -2.7575,
+              3.945,
+              4.984
+            ],
+            "size": [
+              5.515,
+              6.07,
+              3.016
+            ]
+          },
+          "minecraft:collision_box": [
+            {
+              "origin": [
+                -2.4375,
+                4.263,
+                5.304
+              ],
+              "size": [
+                4.875,
+                3.29,
+                2.696
+              ]
+            },
+            {
+              "origin": [
+                -2.085,
+                6.59,
+                7.104
+              ],
+              "size": [
+                4.17,
+                3.105,
+                0.896
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "condition": "q.block_state('ct:monitor_mount_type') == 'cross_top'",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.ct_ptz_dome_cross_top"
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -2.7575,
+              0.0,
+              -2.7575
+            ],
+            "size": [
+              5.515,
+              3.3,
+              5.515
+            ]
+          },
+          "minecraft:collision_box": [
+            {
+              "origin": [
+                -2.4375,
+                0,
+                -2.4375
+              ],
+              "size": [
+                4.875,
+                1.728,
+                4.875
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "condition": "q.block_state('ct:monitor_mount_type') == 'cross_bottom'",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.ct_ptz_dome_cross_bottom"
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -2.7575,
+              12.7,
+              -2.7575
+            ],
+            "size": [
+              5.515,
+              3.3,
+              5.515
+            ]
+          },
+          "minecraft:collision_box": [
+            {
+              "origin": [
+                -2.4375,
+                14.288,
+                -2.4375
+              ],
+              "size": [
+                4.875,
+                3.29,
+                4.875
+              ]
+            },
+            {
+              "origin": [
+                -1.26,
+                17.215,
+                -0.72
+              ],
+              "size": [
+                2.52,
+                5.495,
+                1.44
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "condition": "q.block_state('ct:monitor_active') == true",
+        "components": {
+          "minecraft:material_instances": {
+            "camera_hardware": {
+              "texture": "traffic_camera_hardware_enabled",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "mount_origin": {
+              "texture": "ct_mount_origin",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "*": {
+              "texture": "traffic_camera_hardware",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "camera_printed_housing": {
+              "texture": "traffic_camera_printed_housing",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            },
+            "trim_round_screw": {
+              "texture": "trim_round_screw",
+              "render_method": "alpha_test",
+              "ambient_occlusion": 0
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

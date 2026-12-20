@@ -525,3 +525,4 @@ ct.ui.lampPoweredOff=Off · Excluded from phases
 ct.ui.busSecondsTitle=Bus priority duration
 ct.ui.switchMixed=%s: %s/%s enabled
 ct.ui.cycleEnabled=Run signal cycle
+itemGroup.name.xiyi_traffic_frames=Signal Frames

@@ -51,11 +51,12 @@ export function createDigitDisplay(world,system,digitPose,rotations={north:0,eas
   const pedestrian=lampType(b)==='ct:pedestrian'||lampType(b)==='ct:mounted_pedestrian'||lampType(b)==='ct:mount_digit_pedestrian';
   const digitAspect=pedestrian&&(aspect==='green'||aspect==='green_flash_off')?'yellow':aspect;
   const p=loc(b);
-  p.x+=offsets[face].x;
-  p.z+=offsets[face].z;
+  const spacing=(perm.getState('ct:arm_back_fit')==='upright'||perm.getState('ct:upright_fit')===true)?.075:0;
+  p.x+=offsets[face].x*(1+spacing/outward);
+  p.z+=offsets[face].z*(1+spacing/outward);
   const color=colors[digitAspect], sig=[number,color,face,pose].join(':');
   let previous=active.get(id);
-  const anchor=face+':'+pose;
+  const anchor=face+':'+pose+':'+spacing;
   // Rotation is part of the position. Replacing a reoriented renderer avoids
   // tweening its optical surface from the old direction through the lamp.
   if(previous?.entity?.isValid&&previous.anchor!==anchor){

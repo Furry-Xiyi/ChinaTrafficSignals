@@ -1,1 +1,87 @@
-{"format_version":"1.21.60","minecraft:crafting_items_catalog":{"categories":[{"category_name":"construction","groups":[{"group_identifier":{"icon":"ct:motor","name":"ct:signal_group"},"items":["ct:motor","ct:motor_horizontal","ct:motor_bus","ct:motor_bus_horizontal","ct:bicycle","ct:bicycle_horizontal","ct:pedestrian","ct:countdown","ct:countdown_single","ct:lane_indicator","ct:warning_beacon","ct:rail_crossing","ct:tram_signal","ct:white_signal_frame","ct:black_signal_frame","ct:yellow_signal_frame"]},{"group_identifier":{"name":"ct:itemGroup.name.cabinet","icon":"ct:controller_small"},"items":["ct:controller_small","ct:controller","ct:controller_large"]},{"group_identifier":{"name":"ct:itemGroup.name.road_monitor","icon":"ct:capture_camera"},"items":["ct:capture_camera","ct:ptz_dome","ct:camera_fill_light","ct:dual_capture_camera","ct:traffic_flow_radar","ct:camera_ir_illuminator","ct:fill_single_camera","ct:fill_dual_camera","ct:fill_single_camera_ir","ct:fill_dual_camera_ir"]}]},{"category_name":"equipment","groups":[{"group_identifier":{"name":"xiyicity:tools","icon":"xiyicity:manual"},"items":["ct:linker"]}]}]}}
+{
+  "format_version": "1.21.60",
+  "minecraft:crafting_items_catalog": {
+    "categories": [
+      {
+        "category_name": "construction",
+        "groups": [
+          {
+            "group_identifier": {
+              "icon": "ct:motor",
+              "name": "ct:signal_group"
+            },
+            "items": [
+              "ct:motor",
+              "ct:motor_horizontal",
+              "ct:bicycle",
+              "ct:bicycle_horizontal",
+              "ct:motor_bus",
+              "ct:motor_bus_horizontal",
+              "ct:tram_signal",
+              "ct:pedestrian",
+              "ct:countdown",
+              "ct:countdown_single",
+              "ct:rail_crossing",
+              "ct:lane_indicator",
+              "ct:warning_beacon"
+            ]
+          },
+          {
+            "group_identifier": {
+              "name": "itemGroup.name.xiyi_traffic_frames",
+              "icon": "ct:white_signal_frame"
+            },
+            "items": [
+              "ct:white_signal_frame",
+              "ct:black_signal_frame",
+              "ct:yellow_signal_frame"
+            ]
+          },
+          {
+            "group_identifier": {
+              "name": "ct:itemGroup.name.cabinet",
+              "icon": "ct:controller_small"
+            },
+            "items": [
+              "ct:controller_small",
+              "ct:controller",
+              "ct:controller_large"
+            ]
+          },
+          {
+            "group_identifier": {
+              "name": "ct:itemGroup.name.road_monitor",
+              "icon": "ct:capture_camera"
+            },
+            "items": [
+              "ct:capture_camera",
+              "ct:ptz_dome",
+              "ct:camera_fill_light",
+              "ct:dual_capture_camera",
+              "ct:traffic_flow_radar",
+              "ct:camera_ir_illuminator",
+              "ct:fill_single_camera",
+              "ct:fill_dual_camera",
+              "ct:fill_single_camera_ir",
+              "ct:fill_dual_camera_ir"
+            ]
+          }
+        ]
+      },
+      {
+        "category_name": "equipment",
+        "groups": [
+          {
+            "group_identifier": {
+              "name": "xiyicity:tools",
+              "icon": "xiyicity:manual"
+            },
+            "items": [
+              "ct:linker"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

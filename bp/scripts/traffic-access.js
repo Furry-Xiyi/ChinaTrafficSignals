@@ -52,7 +52,8 @@ export function createTrafficAccess({world,isOperator,onChange=()=>{}}){
   }
   throw Error('trafficInvalid');
  }
- return {load,op,canUse,canOpen,users,online,change,get enabled(){return enabled;}};
+ function isAdministrator(p){return ready&&valid(p)&&(op(p)||list.has(p.id));}
+ return {load,op,canUse,canOpen,isAdministrator,users,online,change,get enabled(){return enabled;}};
 }
 export function registerTrafficCommand(reg,{admin,paramType,status,originEntity,system,access,report,translate}){
  const en='ct:trafficadmin_action';

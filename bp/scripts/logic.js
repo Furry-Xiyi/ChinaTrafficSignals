@@ -132,17 +132,20 @@ export function frame(c,t){
  }
  return {segment:'red',phase:null,elapsed:0};
 }
-export function lampAspect(f,id,type,syncPedestrian=false){
+const PEDESTRIAN_FLASH_TICKS=10*20;
+export function lampAspect(f,id,type){
  if(isLaneIndicator(type))return 'red';
  if(!f.phase?.lamps.includes(id)||f.segment==='red')return 'red';
- const pedestrian=signalKind(type)==='ct:pedestrian';
+ if(signalKind(type)==='ct:pedestrian'){
+  // Clearance lasts through the shared phase's amber. Flash from the
+  // pedestrian's own last ten seconds, not the motor green boundary.
+  const left=(f.phase.yellow+(f.segment==='green'?f.phase.green:0))*20-f.elapsed;
+  return left<=PEDESTRIAN_FLASH_TICKS&&(PEDESTRIAN_FLASH_TICKS-left)%20<10?'green_flash_off':'green';
+ }
  if(f.segment==='green'){
-  // A pedestrian sharing this phase with a motor head starts flashing at the
-  // motor green boundary, but retains its own remaining clearance countdown.
-  const left=(f.phase.green+(pedestrian&&!syncPedestrian?f.phase.yellow:0))*20-f.elapsed;
+  const left=f.phase.green*20-f.elapsed;
   return left<=60&&(60-left)%20<10?'green_flash_off':'green';
  }
- if(pedestrian)return f.elapsed%20<10?'green_flash_off':'green';
  return 'yellow';
 }
 export function within(a,b){return Math.max(...['x','y','z'].map(k=>Math.abs(a[k]-b[k])))<=MAX_RANGE;}
@@ -209,9 +212,7 @@ export function display(c,f,id,l){
   if(s&&(s.color==='green'||signalKind(c.lamps[ref]?.type)!=='ct:pedestrian'))return {aspect:s.color,number:s.seconds};
   return {aspect:'dark',number:null};
  }
- const syncPedestrian=signalKind(l.type)==='ct:pedestrian'&&
-  f.phase?.lamps.some(k=>isMotorSignal(c.lamps[k]?.type));
- const aspect=lampAspect(f,id,l.type,syncPedestrian);
+ const aspect=lampAspect(f,id,l.type);
  const s=countdownSwitchState(l)===true&&aspect!=='yellow'&&!(signalKind(l.type)==='ct:pedestrian'&&aspect==='red')?remaining(c,f,id):null;
  const readable=s&&(s.color==='green'||(s.color==='red'&&signalKind(l.type)!=='ct:pedestrian'));
  return {aspect,number:readable?s.seconds:null};

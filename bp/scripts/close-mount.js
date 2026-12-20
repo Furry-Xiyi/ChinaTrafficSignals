@@ -24,7 +24,7 @@ function mountedSpec(type){
 }
 const STORE='ct:close_mount/', VOID='ct:close_mount_digit_reset/';
 const faceVectors={north:[0,-1],east:[1,0],south:[0,1],west:[-1,0]};
-const poles=new Set(['ct:pole','ct:pole_base','ct:pole_cap']);
+const poles=new Set(['ct:pole','ct:pole_base','ct:pole_cap','ct:pole_slope_foot']);
 const crossbars=new Set(['ct:arm','ct:arm_joint','ct:arm_end']);
 const str=(p)=>p.x+','+p.y+','+p.z;
 const key=(d,p)=>d+'|'+str(p);
@@ -37,7 +37,9 @@ export function mountCells(p,face){
 }
 export const rodAxis=(value)=>{
  const type=typeof value==='string'?value:value?.typeId;
- if(type==='ct:pole'&&readShape(value?.permutation,'ct:pole_profile')==='arm')return 'crossbar';
+ const profile=readShape(value?.permutation,'ct:pole_profile');
+ if((poles.has(type)||crossbars.has(type)||type==='ct:pole_slope_foot')&&profile)
+  return profile==='arm'?'crossbar':'upright';
  return poles.has(type)?'upright':crossbars.has(type)?'crossbar':null;
 };
 export const isMountSignal=type=>!!mountedSpec(frameKind(type)).native;
@@ -149,7 +151,7 @@ export function createCloseMount({world,BlockPermutation,occupied=()=>false,noti
   if(!count){discard(id,r,b);return;}
   
   change(b,MOUNT_HIT,encodeHitProfiles(...r.lamps.map(l=>hitProfile(l?.type))));
-  for(const [i,slot] of r.lamps.entries())if(slot){const pose=mountPose(i,count);change(targets[i],MOUNT_POSE,pose);if(slot.helper)change(at(r.d,above(slot.p)),MOUNT_POSE,pose);}
+  for(const [i,slot] of r.lamps.entries())if(slot){const pose=mountPose(i,count);change(targets[i],MOUNT_POSE,pose);change(targets[i],'ct:upright_fit',state(b,MOUNT_AXIS)==='upright');if(slot.helper){const helper=at(r.d,above(slot.p));change(helper,MOUNT_POSE,pose);change(helper,'ct:upright_fit',state(b,MOUNT_AXIS)==='upright');}}
   if(changed)save(id,r);
  }
  // Route clicks on the physical head (rendered inside the support cell)
@@ -240,7 +242,7 @@ export function createCloseMount({world,BlockPermutation,occupied=()=>false,noti
    if(item?.typeId!==type||!(item.amount>0))return;
   }
   const spec=mountedSpec(frameKind(type)),previous=target.permutation;
-  const states={[MOUNT_FACE]:face,[MOUNT_POSE]:mountPose(i,r.lamps.some(Boolean)?2:1)};
+  const states={[MOUNT_FACE]:face,[MOUNT_POSE]:mountPose(i,r.lamps.some(Boolean)?2:1),'ct:upright_fit':state(b,MOUNT_AXIS)==='upright'};
   if(spec.direction)states['ct:signal_direction']=spec.direction;
   try{
    const placed=framed(BlockPermutation,spec.native,states,'none');

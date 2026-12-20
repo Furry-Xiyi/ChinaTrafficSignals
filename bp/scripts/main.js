@@ -5,6 +5,7 @@ import "./xiyicity-manual/manual.js";
 import {monitoringDevices,monitorState,SMALL,MEDIUM,LARGE,MAX_JUNCTIONS,cabinetDeviceKind,canBind,createWaves,period,waveSchedule,validRoster,validateWave} from './cabinet-logic.js';
 
 import { world, system, ItemStack, BlockTypes, BlockPermutation, CommandPermissionLevel, PlayerPermissionLevel, CustomCommandParamType, CustomCommandStatus, CustomCommandSource } from '@minecraft/server';
+import {tickBoundFlames} from './bound-flames.js';
 import { createTrafficAccess, registerTrafficCommand } from './traffic-access.js';
 import { CustomForm, ObservableString, ObservableNumber, ObservableBoolean, ObservableUIRawMessage, DataDrivenScreenClosedReason } from '@minecraft/server-ui';
 import { isRailSignal, RAIL_CROSSING, TRAM_SIGNAL, TRAM_MOVEMENTS, tramMode, isLamp, isSignal, signalKind, isBus, isMotorSignal, universalMotorType, getSignalDirection, isLaneIndicator, isWarningBeacon, beaconMode, laneMode, laneIsOpen, parseLaneClock, removeLanePhaseMembers, DIRECTIONS, busSources, canShowCountdown, countdownSwitchState, hasRemovableCounter, updateCounterHardware, isTimer, display, MAX_LAMPS, MAX_PHASES, fresh, frame, coord, within, duration, detach, key, emptyPhase, warningDisplay, isTurn, insertGroupSequence, followingTurns, explicitGroup, sameLampGroup, groupedMotorLamps, ensureGroup, withBusPriority, poweredSchedule, suggestPlan, signalTimingIndices } from './logic.js';
@@ -151,9 +152,8 @@ function setAspect(b,aspect,number=null,glyph=null,direction,countdownRemoved,be
  }catch{}
 }
 function rest(b,k=key(b.dimension.id,loc(b)),type=lampType(b),tick=now()){
- const power=hasPower(k,type);
- const flash=isTimer(type)||isMotorSignal(type)||signalKind(type)==='ct:bicycle'||isBus(type);
- const aspect=power?(flash?warningDisplay({type},tick).aspect:isWarningBeacon(type)?(tick%25<5?'yellow':'dark'):type===RAIL_CROSSING?'dark':type===TRAM_SIGNAL?'stop':'red'):'dark';
+ // Newly placed and unbound lamps stay dark until a controller is configured.
+ const aspect='dark';
  let glyph=null;
  if(isBus(type)){
   const stored=busIdleArrow.get(k),prev=busSymbol(b.permutation)??'round';
@@ -404,7 +404,7 @@ function refresh(c,b=blockAt(c.d,c.p),periodic=false){
    updateCounterHardware(l,true);if(liveLamps[k]!==l)updateCounterHardware(liveLamps[k],true);migrated=true;
   }
   const shown=display(timed,f,k,liveLamps[k]);
-   const blink=c.flashYellow&&!c.powerOff&&!restoring&&!isLaneIndicator(l.type)&&!isWarningBeacon(l.type)&&!isRailSignal(l.type);
+   const blink=c.flashYellow&&!c.powerOff&&!restoring&&!isLaneIndicator(l.type)&&!isWarningBeacon(l.type)&&l.type!==RAIL_CROSSING;
    const warning=blink?warningDisplay(l,tick):null;
    const signal=warning&&isBus(l.type)?{...warning,glyph:'priority_round'+(shown.glyph.match(/_(r|u|ru)$/)?.[0]??'')}:warning??shown;
    const {aspect,number,glyph}=hasPower(k,l.type)?signal:{...signal,aspect:'dark',number:null};
@@ -472,6 +472,9 @@ system.runInterval(()=>{
  }
  waves.sync((id,c)=>observed(c));
 },5);
+system.runInterval(()=>{
+ if(ready)tickBoundFlames({world,traffic,boxes,bindings,readBlock:blockAt,lampType});
+},10);
 
 world.afterEvents.playerPlaceBlock.subscribe(({player,block})=>{
  const type=lampType(block),placed=frameColor(block.permutation);
@@ -536,7 +539,6 @@ world.beforeEvents.playerInteractWithBlock.subscribe(e=>{
  if(!isCabinetType(type)&&!(lamp&&link)){
   return;
  }
- if(isCabinetType(type)&&e.itemStack&&!link&&player.isSneaking)return; // Crouch with a block to place it adjacent.
  e.cancel=true;
  if(!e.isFirstEvent)return;
  system.run(()=>{
@@ -554,7 +556,10 @@ world.beforeEvents.playerInteractWithBlock.subscribe(e=>{
      if(!link){
       let touch=false;
       try{touch=String(player.inputInfo.lastInputModeUsed).toLowerCase()==='touch';}catch{}
-      cabinetDoor.toggle(target,{playerId:player.id,touch});return;
+      if(cabinetDoor.toggle(target,{playerId:player.id,touch})){
+       try{player.playAnimation('animation.ct.cabinet_hand',{blendOutTime:0.05});}catch{}
+      }
+      return;
      }
      if(!cabinetDoor.isOpen(target)){msg(player,tr('cabinetOpenFirst'));return;}
      b=target;
@@ -893,7 +898,6 @@ async function directLamp(player,k,ref){
   if(c)menu.text(tr('lampHere',l.number,coord(c.p)));
   if(bike(l))menu.text(tr('bikeTurnHint'));
   const direction=arrow?menu.select(tr('editDirection'),arrowDirs(l).map(v=>[v,tr('dir_'+v)]),arrow):()=>arrow;
-  const facingPick=!mounted&&sides.includes(current)?menu.select(tr('rotateLamp'),sides.map(v=>[v,tr('face_'+v)]),current):()=>current;
   if(mounted)menu.text(tr('mountFrontOnly')).action('detach',tr('mountDetach'));
   if(color!==undefined&&color!=='none')menu.action('frame',tr('removeWhiteFrame'));
   if(hasRemovableCounter(type)&&typeof fitted==='boolean')
@@ -919,14 +923,10 @@ async function directLamp(player,k,ref){
    if(c)change(id,c,rev,box=>{updateCounterHardware(box.lamps[k],removed);},false);
    else target.setPermutation(target.permutation.withState(COUNTDOWN_FITTED,!removed));
   }else if(action==='uiSave'){
-   const value=direction(),face=facingPick(),arrowChanged=!!arrow&&value!==arrow,turned=face!==current;
-   if(!arrowChanged&&!turned)return;
-   const original=target.permutation;
-   if(turned)target.setPermutation(original.withState('minecraft:cardinal_direction',face));
-   try{
-    if(c)change(id,c,rev,box=>{const lamp=box.lamps[k];if(turned)lamp.mountFacing=face;if(arrowChanged)applyArrow(lamp,value);});
-    else if(arrowChanged)setLooseArrow(target,value);
-   }catch(e){if(turned&&lampType(target)===type)target.setPermutation(original);throw e;}
+   const value=direction();
+   if(!arrow||value===arrow)return;
+   if(c)change(id,c,rev,box=>applyArrow(box.lamps[k],value));
+   else setLooseArrow(target,value);
   }else return;
   const s=sessions.get(player.id);
   if(s?.items.has(k)){s.items.set(k,{d,number:s.items.get(k).number,...placedLamp(d,p,lampType(target))});s.arrows?.delete(k);}
@@ -1044,9 +1044,9 @@ function scanSelection(s){
   const live=placedLamp(s.box.d,l.p,l.type,b);
   bound.push([k,{...live,...l,mountFacing:live.mountFacing}]);
  }
- const traffic=rows=>rows.filter(([,l])=>!isLaneIndicator(l.type)&&!isWarningBeacon(l.type)&&!isRailSignal(l.type));
+ const traffic=rows=>rows.filter(([,l])=>!isLaneIndicator(l.type)&&!isWarningBeacon(l.type)&&l.type!==RAIL_CROSSING);
  const topology=recognizeAddition(traffic(records),traffic(bound));
- topology.unresolved=[...topology.unresolved,...records.filter(([,l])=>isLaneIndicator(l.type)||isWarningBeacon(l.type)||isRailSignal(l.type)).map(([k])=>k)].sort();
+ topology.unresolved=[...topology.unresolved,...records.filter(([,l])=>isLaneIndicator(l.type)||isWarningBeacon(l.type)||l.type===RAIL_CROSSING).map(([k])=>k)].sort();
  return {topology,records:new Map(records)};
 }
 function selectedTopologySummary(t){
