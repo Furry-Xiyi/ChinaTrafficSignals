@@ -11,7 +11,7 @@
 
 ## 源码
 
-2026.1220.1: [Behavior Pack](bp) / [Resource Pack](rp)。此源码快照包含人行灯倒数 10 秒绿闪和多类信号灯入口识别；上方下载链接仍指向旧版附件。
+2026.1223.8: [Behavior Pack](bp) / [Resource Pack](rp)。此源码快照包含人行灯倒数 10 秒绿闪和多类信号灯入口识别；上方下载链接仍指向旧版附件。
 
 - Bedrock: ZIP the contents of each folder separately, with its manifest.json at the root. Rename those two archives to .mcpack and bundle them together in a .mcaddon ZIP.
 - NetEase ZIP layout: keep bp/manifest.json and rp/manifest.json directly under the archive root. This layout does not certify client compatibility.
