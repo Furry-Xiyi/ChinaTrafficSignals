@@ -1,1 +1,32 @@
-{"format_version":2,"header":{"name":"pack.name","description":"pack.description","uuid":"68724347-7fd9-4b40-b81f-8f7747435acd","version":[2026,1220,1],"min_engine_version":[1,26,50]},"capabilities":["pbr"],"modules":[{"type":"resources","uuid":"b15dd4ab-d4ad-4927-9196-4cb3e207d2f1","version":[2026,1220,1]}]}
+{
+  "format_version": 2,
+  "header": {
+    "name": "pack.name",
+    "description": "pack.description",
+    "uuid": "026f4da8-bdff-53ab-87d6-7be13606f16a",
+    "version": [
+      2026,
+      1223,
+      8
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      50
+    ]
+  },
+  "capabilities": [
+    "pbr"
+  ],
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "7f3e3b84-53d4-5dec-88e0-ef4b25b0a565",
+      "version": [
+        2026,
+        1223,
+        8
+      ]
+    }
+  ]
+}

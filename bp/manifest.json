@@ -1,1 +1,58 @@
-{"format_version":2,"header":{"name":"pack.name","description":"pack.description","uuid":"337fb9be-533d-4504-9aa8-00beaf84a817","version":[2026,1220,1],"min_engine_version":[1,26,70]},"modules":[{"type":"data","uuid":"ef13d09a-82c8-4f63-9f8f-6affdcfc4851","version":[2026,1220,1]},{"type":"script","language":"javascript","uuid":"ef88ab8b-867d-4cd4-8966-5e3a140290a2","version":[2026,1220,1],"entry":"scripts/main.js"}],"dependencies":[{"uuid":"68724347-7fd9-4b40-b81f-8f7747435acd","version":[2026,1220,1]},{"module_name":"@minecraft/server","version":"2.12.0"},{"module_name":"@minecraft/server-ui","version":"2.2.0"}]}
+{
+  "format_version": 2,
+  "header": {
+    "name": "pack.name",
+    "description": "pack.description",
+    "uuid": "769269c6-6955-56de-86f9-ad17bf797dba",
+    "version": [
+      2026,
+      1223,
+      8
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "def596ea-04c6-5a32-8c3b-be2ffed0427c",
+      "version": [
+        2026,
+        1223,
+        8
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "212ece91-5bfd-53c3-8d69-8feb88914faf",
+      "version": [
+        2026,
+        1223,
+        8
+      ],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "026f4da8-bdff-53ab-87d6-7be13606f16a",
+      "version": [
+        2026,
+        1223,
+        8
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.12.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.2.0"
+    }
+  ]
+}

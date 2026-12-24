@@ -45,20 +45,28 @@ export const rodAxis=(value)=>{
 export const isMountSignal=type=>!!mountedSpec(frameKind(type)).native;
 export const mountPose=(index,count)=>count===2?(index?'pair_right':'pair_left'):(index?'single_right':'single_left');
 
-export function createCloseMount({world,BlockPermutation,occupied=()=>false,notify=()=>{},onDemount=()=>{},onRelocate=()=>{}}){
+export function createCloseMount({world,BlockPermutation,readBlock,occupied=()=>false,notify=()=>{},onDemount=()=>{},onRelocate=()=>{}}){
  const mounts=new Map(),mounted=new Map(),retired=new Map();
- const at=(d,p)=>{try{return world.getDimension(d.replace(/^minecraft:/,'')).getBlock(p);}catch{return undefined;}};
+ // Native event path is O(1) by owner, with a sparse round-robin audit for
+ // command replacements, explosions, unloaded chunks and legacy records.
+ const dirty=new Set(),buckets=Array.from({length:16},()=>new Set()),retiredBuckets=Array.from({length:16},()=>new Set());
+ let auditCursor=0;
+ const bucket=id=>{let n=0;for(let i=0;i<id.length;i++)n=(Math.imul(31,n)+id.charCodeAt(i))|0;return (n>>>0)%buckets.length;};
+ const touch=(d,p)=>{const k=key(d,p),owner=mounts.has(k)?k:mounted.get(k);if(owner)dirty.add(owner);};
+ const retire=(id,r)=>{retired.set(id,r);retiredBuckets[bucket(id)].add(id);};
+ const forgetRetired=id=>{retired.delete(id);retiredBuckets[bucket(id)].delete(id);};
+ const at=(d,p)=>{try{return readBlock?readBlock(d,p):world.getDimension(d.replace(/^minecraft:/,'')).getBlock(p);}catch{return undefined;}};
  const state=(b,k)=>b?.permutation?.getState(k);
  const change=(b,k,v)=>{
   if(!b)return;
   try {const p=b.permutation,old=p.getState(k);if(old!==undefined&&old!==v)b.setPermutation(p.withState(k,v));}catch{}
  };
- const register=(id,r)=>{mounts.set(id,r);for(const slot of r.lamps)if(slot)mounted.set(key(r.d,slot.p),id);};
+ const register=(id,r)=>{if(!mounts.has(id))buckets[bucket(id)].add(id);mounts.set(id,r);for(const slot of r.lamps)if(slot)mounted.set(key(r.d,slot.p),id);};
  const save=(id,r)=>{register(id,r);world.setDynamicProperty(STORE+id,JSON.stringify(r));};
  function clearDigit(r,slot){
   if(!slot.helper)return;
   const p=above(slot.p),b=at(r.d,p);
-  if(!b){const id=key(r.d,p),pending={d:r.d,p,t:DIGITS[slot.type]};retired.set(id,pending);world.setDynamicProperty(VOID+id,JSON.stringify(pending));}
+  if(!b){const id=key(r.d,p),pending={d:r.d,p,t:DIGITS[slot.type]};retire(id,pending);world.setDynamicProperty(VOID+id,JSON.stringify(pending));}
   else if(lampType(b)===DIGITS[slot.type])b.setType('minecraft:air');
   delete slot.helper;
  }
@@ -75,7 +83,7 @@ export function createCloseMount({world,BlockPermutation,occupied=()=>false,noti
   return !!r?.lamps.some(s=>s&&str(s.p)===str(p)&&DIGITS[s.type]);
  };
  function demount(r,slot,b){
-  if(!b){const id=key(r.d,slot.p),pending={d:r.d,p:slot.p,t:slot.type,head:true,face:r.face};retired.set(id,pending);world.setDynamicProperty(VOID+id,JSON.stringify(pending));return;}
+  if(!b){const id=key(r.d,slot.p),pending={d:r.d,p:slot.p,t:slot.type,head:true,face:r.face};retire(id,pending);world.setDynamicProperty(VOID+id,JSON.stringify(pending));return;}
   if(lampType(b)!==slot.type||!isMountedSignal(lampType(b)))return;
   const before=b.permutation,standalone=mountedKind(lampType(b));
   const saved=before.getAllStates();
@@ -97,14 +105,14 @@ export function createCloseMount({world,BlockPermutation,occupied=()=>false,noti
   clearDigit(r,slot);
   if(demount(r,slot,b)===false&&isMountedSignal(lampType(b))){
    const k=key(r.d,slot.p),pending={d:r.d,p:slot.p,t:slot.type,head:true,face:r.face};
-   retired.set(k,pending);world.setDynamicProperty(VOID+k,JSON.stringify(pending));
+   retire(k,pending);world.setDynamicProperty(VOID+k,JSON.stringify(pending));
   }
   r.lamps[i]=null;
  };
  function discard(id,r,b){
   for(const [i,slot] of r.lamps.entries())if(slot)free(id,r,i,at(r.d,slot.p));
   change(b,MOUNT_HIT,0);
-  mounts.delete(id);world.setDynamicProperty(STORE+id,undefined);
+  mounts.delete(id);buckets[bucket(id)].delete(id);dirty.delete(id);world.setDynamicProperty(STORE+id,undefined);
  }
  function migrate(id,r,cells){
   if(r.layout===2)return true;
@@ -264,7 +272,7 @@ export function createCloseMount({world,BlockPermutation,occupied=()=>false,noti
   if(i>=0){free(holder,owner,i,at(d,p));reconcile(holder,owner);if(mounts.has(holder))save(holder,owner);}
  }
  function load(){
-  for(const prop of world.getDynamicPropertyIds())if(prop.startsWith(VOID)){try{retired.set(prop.slice(VOID.length),JSON.parse(world.getDynamicProperty(prop)));}catch{}}
+  for(const prop of world.getDynamicPropertyIds())if(prop.startsWith(VOID)){try{retire(prop.slice(VOID.length),JSON.parse(world.getDynamicProperty(prop)));}catch{}}
   else if(prop.startsWith(STORE)){
    try{
     const r=JSON.parse(world.getDynamicProperty(prop)),id=prop.slice(STORE.length),cells=mountCells(r.p,r.face);
@@ -274,14 +282,21 @@ export function createCloseMount({world,BlockPermutation,occupied=()=>false,noti
    }catch{}
   }
  }
- return {beforePlace,attach,removed,load,target,detachMounted,installTarget,digitAvailable,updateDigit,step:()=>{
-  for(const [id,r] of retired){
+ function step(tick){
+  const full=tick===undefined;
+  const index=auditCursor++%buckets.length;
+  // Deduplicate events occurring simultaneously and keep burst work bounded.
+  const owners=new Set(full?mounts.keys():buckets[index]);
+  if(!full){let n=0;for(const id of dirty){owners.add(id);if(++n>=128)break;}}
+  for(const id of owners){dirty.delete(id);const r=mounts.get(id);if(r)reconcile(id,r);}
+  for(const id of full?[...retired.keys()]:retiredBuckets[index]){
+   const r=retired.get(id);if(!r)continue;
    const b=at(r.d,r.p);if(!b)continue;
    if(r.head){if(!mounted.has(id))demount(r,{p:r.p,type:r.t},b);}
    else if(lampType(b)===r.t&&!mounted.has(key(r.d,{...r.p,y:r.p.y-1})))b.setType('minecraft:air');
-   retired.delete(id);world.setDynamicProperty(VOID+id,undefined);
+   forgetRetired(id);world.setDynamicProperty(VOID+id,undefined);
   }
-  for(const [id,r] of mounts)reconcile(id,r);
- },
+ }
+ return {beforePlace,attach,removed,load,target,detachMounted,installTarget,digitAvailable,updateDigit,touch,step,
   isMounted:(d,p)=>mounted.has(key(d,p))};
 }

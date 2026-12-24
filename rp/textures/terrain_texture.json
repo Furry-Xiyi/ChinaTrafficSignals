@@ -1,1 +1,761 @@
-{"resource_pack_name":"ChinaTraffic","texture_name":"atlas.terrain","padding":8,"num_mip_levels":4,"texture_data":{"ct_mount_origin":{"textures":"textures/blocks/traffic_signal_mount_origin"},"ct_motor":{"textures":"textures/blocks/traffic_signal_motor"},"ct_motor_straight":{"textures":"textures/blocks/traffic_signal_motor_straight"},"ct_motor_left":{"textures":"textures/blocks/traffic_signal_motor_left"},"ct_motor_right":{"textures":"textures/blocks/traffic_signal_motor_right"},"ct_motor_uturn":{"textures":"textures/blocks/traffic_signal_motor_uturn"},"ct_motor_yellow":{"textures":"textures/blocks/traffic_signal_motor_yellow"},"ct_motor_straight_yellow":{"textures":"textures/blocks/traffic_signal_motor_straight_yellow"},"ct_motor_left_yellow":{"textures":"textures/blocks/traffic_signal_motor_left_yellow"},"ct_motor_right_yellow":{"textures":"textures/blocks/traffic_signal_motor_right_yellow"},"ct_motor_uturn_yellow":{"textures":"textures/blocks/traffic_signal_motor_uturn_yellow"},"ct_motor_green":{"textures":"textures/blocks/traffic_signal_motor_green"},"ct_motor_straight_green":{"textures":"textures/blocks/traffic_signal_motor_straight_green"},"ct_motor_left_green":{"textures":"textures/blocks/traffic_signal_motor_left_green"},"ct_motor_right_green":{"textures":"textures/blocks/traffic_signal_motor_right_green"},"ct_motor_uturn_green":{"textures":"textures/blocks/traffic_signal_motor_uturn_green"},"ct_motor_dark":{"textures":"textures/blocks/traffic_signal_motor_dark"},"ct_motor_straight_dark":{"textures":"textures/blocks/traffic_signal_motor_straight_dark"},"ct_motor_left_dark":{"textures":"textures/blocks/traffic_signal_motor_left_dark"},"ct_motor_right_dark":{"textures":"textures/blocks/traffic_signal_motor_right_dark"},"ct_motor_uturn_dark":{"textures":"textures/blocks/traffic_signal_motor_uturn_dark"},"ct_motor_green_flash_off":{"textures":"textures/blocks/traffic_signal_motor_green_flash_off"},"ct_motor_straight_green_flash_off":{"textures":"textures/blocks/traffic_signal_motor_straight_green_flash_off"},"ct_motor_left_green_flash_off":{"textures":"textures/blocks/traffic_signal_motor_left_green_flash_off"},"ct_motor_right_green_flash_off":{"textures":"textures/blocks/traffic_signal_motor_right_green_flash_off"},"ct_motor_uturn_green_flash_off":{"textures":"textures/blocks/traffic_signal_motor_uturn_green_flash_off"},"ct_motor_round":{"textures":"textures/blocks/traffic_signal_motor"},"ct_motor_round_yellow":{"textures":"textures/blocks/traffic_signal_motor_yellow"},"ct_motor_round_green":{"textures":"textures/blocks/traffic_signal_motor_green"},"ct_motor_round_dark":{"textures":"textures/blocks/traffic_signal_motor_dark"},"ct_motor_round_green_flash_off":{"textures":"textures/blocks/traffic_signal_motor_green_flash_off"},"ct_bicycle":{"textures":"textures/blocks/traffic_signal_bicycle"},"ct_bicycle_left":{"textures":"textures/blocks/traffic_signal_bicycle_left"},"ct_bicycle_right":{"textures":"textures/blocks/traffic_signal_bicycle_right"},"ct_bicycle_yellow":{"textures":"textures/blocks/traffic_signal_bicycle_yellow"},"ct_bicycle_left_yellow":{"textures":"textures/blocks/traffic_signal_bicycle_left_yellow"},"ct_bicycle_right_yellow":{"textures":"textures/blocks/traffic_signal_bicycle_right_yellow"},"ct_bicycle_green":{"textures":"textures/blocks/traffic_signal_bicycle_green"},"ct_bicycle_left_green":{"textures":"textures/blocks/traffic_signal_bicycle_left_green"},"ct_bicycle_right_green":{"textures":"textures/blocks/traffic_signal_bicycle_right_green"},"ct_bicycle_dark":{"textures":"textures/blocks/traffic_signal_bicycle_dark"},"ct_bicycle_left_dark":{"textures":"textures/blocks/traffic_signal_bicycle_left_dark"},"ct_bicycle_right_dark":{"textures":"textures/blocks/traffic_signal_bicycle_right_dark"},"ct_bicycle_green_flash_off":{"textures":"textures/blocks/traffic_signal_bicycle_green_flash_off"},"ct_bicycle_left_green_flash_off":{"textures":"textures/blocks/traffic_signal_bicycle_left_green_flash_off"},"ct_bicycle_right_green_flash_off":{"textures":"textures/blocks/traffic_signal_bicycle_right_green_flash_off"},"ct_pedestrian":{"textures":"textures/blocks/traffic_signal_pedestrian"},"ct_pedestrian_yellow":{"textures":"textures/blocks/traffic_signal_pedestrian_yellow"},"ct_pedestrian_green":{"textures":"textures/blocks/traffic_signal_pedestrian_green"},"ct_pedestrian_dark":{"textures":"textures/blocks/traffic_signal_pedestrian_dark"},"ct_pedestrian_green_flash_off":{"textures":"textures/blocks/traffic_signal_pedestrian_green_flash_off"},"ct_countdown":{"textures":"textures/blocks/traffic_signal_countdown"},"ct_countdown_dark":{"textures":"textures/blocks/traffic_signal_countdown_dark"},"ct_countdown_yellow":{"textures":"textures/blocks/traffic_signal_countdown_yellow"},"ct_countdown_green":{"textures":"textures/blocks/traffic_signal_countdown_green"},"ct_lane_indicator":{"textures":"textures/blocks/traffic_signal_lane_indicator"},"ct_lane_indicator_green":{"textures":"textures/blocks/traffic_signal_lane_indicator_green"},"ct_lane_indicator_dark":{"textures":"textures/blocks/traffic_signal_lane_indicator_dark"},"ct_warning_beacon":{"textures":"textures/blocks/traffic_signal_warning_beacon"},"ct_warning_beacon_yellow":{"textures":"textures/blocks/traffic_signal_warning_beacon_yellow"},"ct_warning_beacon_stop":{"textures":"textures/blocks/traffic_signal_warning_beacon_stop"},"ct_rail_crossing":{"textures":"textures/blocks/traffic_signal_rail_crossing"},"ct_rail_crossing_flash_left":{"textures":"textures/blocks/traffic_signal_rail_crossing_flash_left"},"ct_rail_crossing_flash_right":{"textures":"textures/blocks/traffic_signal_rail_crossing_flash_right"},"ct_tram_signal":{"textures":"textures/blocks/traffic_signal_tram_signal"},"ct_tram_signal_dark":{"textures":"textures/blocks/traffic_signal_tram_signal_dark"},"ct_tram_signal_transition":{"textures":"textures/blocks/traffic_signal_tram_signal_transition"},"ct_tram_signal_straight":{"textures":"textures/blocks/traffic_signal_tram_signal_straight"},"ct_tram_signal_left":{"textures":"textures/blocks/traffic_signal_tram_signal_left"},"ct_tram_signal_right":{"textures":"textures/blocks/traffic_signal_tram_signal_right"},"ct_pole":{"textures":"textures/blocks/traffic_signal_pole"},"ct_pole_base":{"textures":"textures/blocks/traffic_signal_pole"},"ct_pole_cap":{"textures":"textures/blocks/traffic_signal_pole"},"ct_arm":{"textures":"textures/blocks/traffic_signal_pole"},"ct_arm_joint":{"textures":"textures/blocks/traffic_signal_pole"},"ct_arm_end":{"textures":"textures/blocks/traffic_signal_pole"},"ct_controller":{"textures":"textures/blocks/traffic_signal_controller"},"ct_close_mount":{"textures":"textures/blocks/traffic_signal_pole"},"traffic_signal_bicycle_without_countdown":{"textures":"textures/blocks/traffic_signal_bicycle_without_countdown"},"traffic_signal_bicycle_left_without_countdown":{"textures":"textures/blocks/traffic_signal_bicycle_left_without_countdown"},"traffic_signal_bicycle_right_without_countdown":{"textures":"textures/blocks/ts_bicycle_right_without_countdown"},"traffic_signal_bicycle_yellow_without_countdown":{"textures":"textures/blocks/ts_bicycle_yellow_without_countdown"},"traffic_signal_bicycle_left_yellow_without_countdown":{"textures":"textures/blocks/ts_bicycle_left_yellow_without_countdown"},"traffic_signal_bicycle_right_yellow_without_countdown":{"textures":"textures/blocks/ts_bicycle_right_yellow_without_countdown"},"traffic_signal_motor_without_countdown":{"textures":"textures/blocks/traffic_signal_motor_without_countdown"},"traffic_signal_motor_straight_without_countdown":{"textures":"textures/blocks/ts_vehicle_straight_without_countdown"},"traffic_signal_motor_left_without_countdown":{"textures":"textures/blocks/traffic_signal_motor_left_without_countdown"},"traffic_signal_motor_right_without_countdown":{"textures":"textures/blocks/traffic_signal_motor_right_without_countdown"},"traffic_signal_motor_uturn_without_countdown":{"textures":"textures/blocks/traffic_signal_motor_uturn_without_countdown"},"traffic_signal_motor_yellow_without_countdown":{"textures":"textures/blocks/traffic_signal_motor_yellow_without_countdown"},"traffic_signal_motor_straight_yellow_without_countdown":{"textures":"textures/blocks/ts_vehicle_straight_yellow_without_countdown"},"traffic_signal_motor_left_yellow_without_countdown":{"textures":"textures/blocks/ts_vehicle_left_yellow_without_countdown"},"traffic_signal_motor_right_yellow_without_countdown":{"textures":"textures/blocks/ts_vehicle_right_yellow_without_countdown"},"traffic_signal_motor_uturn_yellow_without_countdown":{"textures":"textures/blocks/ts_vehicle_uturn_yellow_without_countdown"},"ct_motor_bus_bound_base":{"textures":"textures/blocks/traffic_signal_motor_bus_overlay_standard"},"ct_motor_bus_bound_r":{"textures":"textures/blocks/traffic_signal_motor_bus_overlay_right_turn"},"ct_motor_bus_bound_ru":{"textures":"textures/blocks/ts_bus_ov_right_u_turn"},"ct_motor_bus_bound_u":{"textures":"textures/blocks/traffic_signal_motor_bus_overlay_u_turn"},"ct_motor_bus_dark_bound_base":{"textures":"textures/blocks/ts_bus_dark_ov_std"},"ct_motor_bus_dark_bound_r":{"textures":"textures/blocks/ts_bus_dark_ov_right"},"ct_motor_bus_dark_bound_ru":{"textures":"textures/blocks/ts_bus_dark_ov_right_u_turn"},"ct_motor_bus_dark_bound_u":{"textures":"textures/blocks/traffic_signal_motor_bus_dark_overlay_u_turn"},"ct_motor_bus_green_bound_base":{"textures":"textures/blocks/ts_bus_green_ov_std"},"ct_motor_bus_green_bound_r":{"textures":"textures/blocks/ts_bus_green_ov_right"},"ct_motor_bus_green_bound_ru":{"textures":"textures/blocks/ts_bus_green_ov_right_u_turn"},"ct_motor_bus_green_bound_u":{"textures":"textures/blocks/traffic_signal_motor_bus_green_overlay_u_turn"},"ct_motor_bus_green_flash_off_bound_base":{"textures":"textures/blocks/ts_bus_green_off_ov_std"},"ct_motor_bus_green_flash_off_bound_r":{"textures":"textures/blocks/ts_bus_green_off_ov_right"},"ct_motor_bus_green_flash_off_bound_ru":{"textures":"textures/blocks/ts_bus_green_off_ov_right_u_turn"},"ct_motor_bus_green_flash_off_bound_u":{"textures":"textures/blocks/ts_bus_green_off_ov_u_turn"},"ct_motor_bus_left_bound_base":{"textures":"textures/blocks/ts_bus_left_ov_std"},"ct_motor_bus_left_bound_r":{"textures":"textures/blocks/ts_bus_left_ov_right"},"ct_motor_bus_left_bound_ru":{"textures":"textures/blocks/ts_bus_left_ov_right_u_turn"},"ct_motor_bus_left_bound_u":{"textures":"textures/blocks/traffic_signal_motor_bus_left_overlay_u_turn"},"ct_motor_bus_left_dark_bound_base":{"textures":"textures/blocks/ts_bus_left_dark_ov_std"},"ct_motor_bus_left_dark_bound_r":{"textures":"textures/blocks/ts_bus_left_dark_ov_right"},"ct_motor_bus_left_dark_bound_ru":{"textures":"textures/blocks/ts_bus_left_dark_ov_right_u_turn"},"ct_motor_bus_left_dark_bound_u":{"textures":"textures/blocks/ts_bus_left_dark_ov_u_turn"},"ct_motor_bus_left_green_bound_base":{"textures":"textures/blocks/ts_bus_left_green_ov_std"},"ct_motor_bus_left_green_bound_r":{"textures":"textures/blocks/ts_bus_left_green_ov_right"},"ct_motor_bus_left_green_bound_ru":{"textures":"textures/blocks/ts_bus_left_green_ov_right_u_turn"},"ct_motor_bus_left_green_bound_u":{"textures":"textures/blocks/ts_bus_left_green_ov_u_turn"},"ct_motor_bus_left_green_flash_off_bound_base":{"textures":"textures/blocks/ts_bus_left_green_off_ov_std"},"ct_motor_bus_left_green_flash_off_bound_r":{"textures":"textures/blocks/ts_bus_left_green_off_ov_right"},"ct_motor_bus_left_green_flash_off_bound_ru":{"textures":"textures/blocks/ts_bus_left_green_off_ov_right_u_turn"},"ct_motor_bus_left_green_flash_off_bound_u":{"textures":"textures/blocks/ts_bus_left_green_off_ov_u_turn"},"ct_motor_bus_left_yellow_bound_base":{"textures":"textures/blocks/ts_bus_left_yellow_ov_std"},"ct_motor_bus_left_yellow_bound_r":{"textures":"textures/blocks/ts_bus_left_yellow_ov_right"},"ct_motor_bus_left_yellow_bound_ru":{"textures":"textures/blocks/ts_bus_left_yellow_ov_right_u_turn"},"ct_motor_bus_left_yellow_bound_u":{"textures":"textures/blocks/ts_bus_left_yellow_ov_u_turn"},"ct_motor_bus_priority_round_yellow_bound_base":{"textures":"textures/blocks/ts_bus_priority_round_yellow_ov_std"},"ct_motor_bus_priority_round_yellow_bound_r":{"textures":"textures/blocks/ts_bus_priority_round_yellow_ov_right"},"ct_motor_bus_priority_round_yellow_bound_ru":{"textures":"textures/blocks/ts_bus_priority_round_yellow_ov_right_u_turn"},"ct_motor_bus_priority_round_yellow_bound_u":{"textures":"textures/blocks/ts_bus_priority_round_yellow_ov_u_turn"},"ct_motor_bus_right_bound_r":{"textures":"textures/blocks/ts_bus_right_ov_right"},"ct_motor_bus_right_bound_ru":{"textures":"textures/blocks/ts_bus_right_ov_right_u_turn"},"ct_motor_bus_right_dark_bound_r":{"textures":"textures/blocks/ts_bus_left_dark_ov_right"},"ct_motor_bus_right_dark_bound_ru":{"textures":"textures/blocks/ts_bus_left_dark_ov_right_u_turn"},"ct_motor_bus_right_green_bound_r":{"textures":"textures/blocks/ts_bus_right_green_ov_right"},"ct_motor_bus_right_green_bound_ru":{"textures":"textures/blocks/ts_bus_right_green_ov_right_u_turn"},"ct_motor_bus_right_green_flash_off_bound_r":{"textures":"textures/blocks/ts_bus_left_green_off_ov_right"},"ct_motor_bus_right_green_flash_off_bound_ru":{"textures":"textures/blocks/ts_bus_left_green_off_ov_right_u_turn"},"ct_motor_bus_right_yellow_bound_r":{"textures":"textures/blocks/ts_bus_right_yellow_ov_right"},"ct_motor_bus_right_yellow_bound_ru":{"textures":"textures/blocks/ts_bus_right_yellow_ov_right_u_turn"},"ct_motor_bus_straight_bound_base":{"textures":"textures/blocks/ts_bus_straight_ov_std"},"ct_motor_bus_straight_bound_r":{"textures":"textures/blocks/ts_bus_straight_ov_right"},"ct_motor_bus_straight_bound_ru":{"textures":"textures/blocks/ts_bus_straight_ov_right_u_turn"},"ct_motor_bus_straight_bound_u":{"textures":"textures/blocks/ts_bus_straight_ov_u_turn"},"ct_motor_bus_straight_dark_bound_base":{"textures":"textures/blocks/ts_bus_left_dark_ov_std"},"ct_motor_bus_straight_dark_bound_r":{"textures":"textures/blocks/ts_bus_left_dark_ov_right"},"ct_motor_bus_straight_dark_bound_ru":{"textures":"textures/blocks/ts_bus_left_dark_ov_right_u_turn"},"ct_motor_bus_straight_dark_bound_u":{"textures":"textures/blocks/ts_bus_left_dark_ov_u_turn"},"ct_motor_bus_straight_green_bound_base":{"textures":"textures/blocks/ts_bus_straight_green_ov_std"},"ct_motor_bus_straight_green_bound_r":{"textures":"textures/blocks/ts_bus_straight_green_ov_right"},"ct_motor_bus_straight_green_bound_ru":{"textures":"textures/blocks/ts_bus_straight_green_ov_right_u_turn"},"ct_motor_bus_straight_green_bound_u":{"textures":"textures/blocks/ts_bus_straight_green_ov_u_turn"},"ct_motor_bus_straight_green_flash_off_bound_base":{"textures":"textures/blocks/ts_bus_left_green_off_ov_std"},"ct_motor_bus_straight_green_flash_off_bound_r":{"textures":"textures/blocks/ts_bus_left_green_off_ov_right"},"ct_motor_bus_straight_green_flash_off_bound_ru":{"textures":"textures/blocks/ts_bus_left_green_off_ov_right_u_turn"},"ct_motor_bus_straight_green_flash_off_bound_u":{"textures":"textures/blocks/ts_bus_left_green_off_ov_u_turn"},"ct_motor_bus_straight_yellow_bound_base":{"textures":"textures/blocks/ts_bus_straight_yellow_ov_std"},"ct_motor_bus_straight_yellow_bound_r":{"textures":"textures/blocks/ts_bus_straight_yellow_ov_right"},"ct_motor_bus_straight_yellow_bound_ru":{"textures":"textures/blocks/ts_bus_straight_yellow_ov_right_u_turn"},"ct_motor_bus_straight_yellow_bound_u":{"textures":"textures/blocks/ts_bus_straight_yellow_ov_u_turn"},"ct_motor_bus_uturn_bound_ru":{"textures":"textures/blocks/ts_bus_uturn_ov_right_u_turn"},"ct_motor_bus_uturn_bound_u":{"textures":"textures/blocks/traffic_signal_motor_bus_uturn_overlay_u_turn"},"ct_motor_bus_uturn_dark_bound_ru":{"textures":"textures/blocks/ts_bus_left_dark_ov_right_u_turn"},"ct_motor_bus_uturn_dark_bound_u":{"textures":"textures/blocks/ts_bus_left_dark_ov_u_turn"},"ct_motor_bus_uturn_green_bound_ru":{"textures":"textures/blocks/ts_bus_uturn_green_ov_right_u_turn"},"ct_motor_bus_uturn_green_bound_u":{"textures":"textures/blocks/ts_bus_uturn_green_ov_u_turn"},"ct_motor_bus_uturn_green_flash_off_bound_ru":{"textures":"textures/blocks/ts_bus_left_green_off_ov_right_u_turn"},"ct_motor_bus_uturn_green_flash_off_bound_u":{"textures":"textures/blocks/ts_bus_left_green_off_ov_u_turn"},"ct_motor_bus_uturn_yellow_bound_ru":{"textures":"textures/blocks/ts_bus_uturn_yellow_ov_right_u_turn"},"ct_motor_bus_uturn_yellow_bound_u":{"textures":"textures/blocks/ts_bus_uturn_yellow_ov_u_turn"},"ct_motor_bus_yellow_bound_base":{"textures":"textures/blocks/ts_bus_yellow_ov_std"},"ct_motor_bus_yellow_bound_r":{"textures":"textures/blocks/ts_bus_yellow_ov_right"},"ct_motor_bus_yellow_bound_ru":{"textures":"textures/blocks/ts_bus_yellow_ov_right_u_turn"},"ct_motor_bus_yellow_bound_u":{"textures":"textures/blocks/ts_bus_yellow_ov_u_turn"},"ct_motor_bus":{"textures":"textures/blocks/traffic_signal_motor_bus_overlay_standard"},"ct_motor_bus_dark":{"textures":"textures/blocks/ts_bus_dark_ov_std"},"ct_motor_bus_green":{"textures":"textures/blocks/ts_bus_green_ov_std"},"ct_motor_bus_green_flash_off":{"textures":"textures/blocks/ts_bus_green_off_ov_std"},"ct_motor_bus_left":{"textures":"textures/blocks/ts_bus_left_ov_std"},"ct_motor_bus_left_dark":{"textures":"textures/blocks/ts_bus_left_dark_ov_std"},"ct_motor_bus_left_green":{"textures":"textures/blocks/ts_bus_left_green_ov_std"},"ct_motor_bus_left_green_flash_off":{"textures":"textures/blocks/ts_bus_left_green_off_ov_std"},"ct_motor_bus_left_yellow":{"textures":"textures/blocks/ts_bus_left_yellow_ov_std"},"ct_motor_bus_right":{"textures":"textures/blocks/ts_bus_right_ov_right"},"ct_motor_bus_right_dark":{"textures":"textures/blocks/ts_bus_left_dark_ov_right"},"ct_motor_bus_right_green":{"textures":"textures/blocks/ts_bus_right_green_ov_right"},"ct_motor_bus_right_green_flash_off":{"textures":"textures/blocks/ts_bus_left_green_off_ov_right"},"ct_motor_bus_right_yellow":{"textures":"textures/blocks/ts_bus_right_yellow_ov_right"},"ct_motor_bus_straight":{"textures":"textures/blocks/ts_bus_straight_ov_std"},"ct_motor_bus_straight_dark":{"textures":"textures/blocks/ts_bus_left_dark_ov_std"},"ct_motor_bus_straight_green":{"textures":"textures/blocks/ts_bus_straight_green_ov_std"},"ct_motor_bus_straight_green_flash_off":{"textures":"textures/blocks/ts_bus_left_green_off_ov_std"},"ct_motor_bus_straight_yellow":{"textures":"textures/blocks/ts_bus_straight_yellow_ov_std"},"ct_motor_bus_uturn":{"textures":"textures/blocks/traffic_signal_motor_bus_uturn_overlay_u_turn"},"ct_motor_bus_uturn_dark":{"textures":"textures/blocks/ts_bus_left_dark_ov_u_turn"},"ct_motor_bus_uturn_green":{"textures":"textures/blocks/ts_bus_uturn_green_ov_u_turn"},"ct_motor_bus_uturn_green_flash_off":{"textures":"textures/blocks/ts_bus_left_green_off_ov_u_turn"},"ct_motor_bus_uturn_yellow":{"textures":"textures/blocks/ts_bus_uturn_yellow_ov_u_turn"},"ct_motor_bus_yellow":{"textures":"textures/blocks/ts_bus_yellow_ov_std"},"ct_countdown_yellow_flash_rows":{"textures":"textures/blocks/traffic_signal_countdown_yellow_flash_rows"},"ct_warning_beacon_solar_glass":{"textures":"textures/blocks/traffic_signal_warning_beacon_solar_glass"},"traffic_signal_pole_shaft_print":{"textures":"textures/blocks/traffic_signal_pole_shaft_print"},"ct_mounted_bicycle_smooth_visor":{"textures":"textures/blocks/ct_mounted_bicycle_smooth_visor"},"ct_fleet_shell_dark":{"textures":"textures/blocks/ct_fleet_shell_dark"},"ct_fleet_shell_bus":{"textures":"textures/blocks/ct_fleet_shell_bus"},"ct_bus_visor":{"textures":"textures/blocks/ct_bus_visor"},"fleet_screw":{"textures":"textures/blocks/fleet_screw"},"fleet_taper_forward":{"textures":"textures/blocks/fleet_taper_forward"},"fleet_taper_reverse":{"textures":"textures/blocks/fleet_taper_reverse"},"fleet_taper_side_forward":{"textures":"textures/blocks/fleet_taper_side_forward"},"fleet_taper_side_reverse":{"textures":"textures/blocks/fleet_taper_side_reverse"},"fleet_bracket_brushed":{"textures":"textures/blocks/fleet_bracket_brushed"},"fleet_cheek_dark":{"textures":"textures/blocks/fleet_cheek_dark"},"fleet_cheek_bus":{"textures":"textures/blocks/fleet_cheek_bus"},"fleet_bus_powdercoat":{"textures":"textures/blocks/fleet_bus_powdercoat"},"fleet_black_powdercoat":{"textures":"textures/blocks/fleet_black_powdercoat"},"fleet_removable_white_frame":{"textures":"textures/blocks/fleet_removable_white_frame"},"fleet_black_mounting_ear":{"textures":"textures/blocks/fleet_black_mounting_ear"},"fleet_perimeter_white":{"textures":"textures/blocks/fleet_perimeter_white"},"fleet_perimeter_bus_yellow":{"textures":"textures/blocks/fleet_perimeter_bus_yellow"},"fleet_visor_tail_dark":{"textures":"textures/blocks/fleet_visor_tail_dark"},"fleet_visor_tail_bus":{"textures":"textures/blocks/fleet_visor_tail_bus"},"trim_round_screw":{"textures":"textures/blocks/trim_round_screw"},"trim_hex_nut":{"textures":"textures/blocks/trim_hex_nut"},"trim_visor_pedestrian":{"textures":"textures/blocks/trim_visor_pedestrian"},"solar_frame_alloy":{"textures":"textures/blocks/solar_frame_alloy"},"solar_backsheet":{"textures":"textures/blocks/solar_backsheet"},"solar_solid_bolt":{"textures":"textures/blocks/solar_solid_bolt"},"solar_collar_cap":{"textures":"textures/blocks/solar_collar_cap"},"solar_junction_box_face":{"textures":"textures/blocks/solar_junction_box_face"},"cabinet_internal_equipment":{"textures":"textures/blocks/cabinet_internal_equipment"},"traffic_camera_hardware":{"textures":"textures/blocks/traffic_camera_hardware"},"traffic_camera_hardware_enabled":{"textures":"textures/blocks/traffic_camera_hardware_enabled"},"camera_round_fill_optics":{"textures":"textures/blocks/camera_round_fill_optics"},"camera_round_fill_optics_on":{"textures":"textures/blocks/camera_round_fill_optics_on"},"camera_round_ir_optics":{"textures":"textures/blocks/camera_round_ir_optics"},"camera_round_ir_optics_on":{"textures":"textures/blocks/camera_round_ir_optics_on"},"traffic_camera_printed_housing":{"textures":"textures/blocks/traffic_camera_printed_housing"},"fleet_socket_wall":{"textures":"textures/blocks/fleet_socket_wall"}}}
+{
+  "resource_pack_name": "ChinaTraffic",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "ct_mount_origin": {
+      "textures": "textures/blocks/traffic_signal_mount_origin"
+    },
+    "ct_motor": {
+      "textures": "textures/blocks/traffic_signal_motor"
+    },
+    "ct_motor_straight": {
+      "textures": "textures/blocks/traffic_signal_motor_straight"
+    },
+    "ct_motor_left": {
+      "textures": "textures/blocks/traffic_signal_motor_left"
+    },
+    "ct_motor_right": {
+      "textures": "textures/blocks/traffic_signal_motor_right"
+    },
+    "ct_motor_uturn": {
+      "textures": "textures/blocks/traffic_signal_motor_uturn"
+    },
+    "ct_motor_yellow": {
+      "textures": "textures/blocks/traffic_signal_motor_yellow"
+    },
+    "ct_motor_straight_yellow": {
+      "textures": "textures/blocks/traffic_signal_motor_straight_yellow"
+    },
+    "ct_motor_left_yellow": {
+      "textures": "textures/blocks/traffic_signal_motor_left_yellow"
+    },
+    "ct_motor_right_yellow": {
+      "textures": "textures/blocks/traffic_signal_motor_right_yellow"
+    },
+    "ct_motor_uturn_yellow": {
+      "textures": "textures/blocks/traffic_signal_motor_uturn_yellow"
+    },
+    "ct_motor_green": {
+      "textures": "textures/blocks/traffic_signal_motor_green"
+    },
+    "ct_motor_straight_green": {
+      "textures": "textures/blocks/traffic_signal_motor_straight_green"
+    },
+    "ct_motor_left_green": {
+      "textures": "textures/blocks/traffic_signal_motor_left_green"
+    },
+    "ct_motor_right_green": {
+      "textures": "textures/blocks/traffic_signal_motor_right_green"
+    },
+    "ct_motor_uturn_green": {
+      "textures": "textures/blocks/traffic_signal_motor_uturn_green"
+    },
+    "ct_motor_dark": {
+      "textures": "textures/blocks/traffic_signal_motor_dark"
+    },
+    "ct_motor_straight_dark": {
+      "textures": "textures/blocks/traffic_signal_motor_straight_dark"
+    },
+    "ct_motor_left_dark": {
+      "textures": "textures/blocks/traffic_signal_motor_left_dark"
+    },
+    "ct_motor_right_dark": {
+      "textures": "textures/blocks/traffic_signal_motor_right_dark"
+    },
+    "ct_motor_uturn_dark": {
+      "textures": "textures/blocks/traffic_signal_motor_uturn_dark"
+    },
+    "ct_motor_green_flash_off": {
+      "textures": "textures/blocks/traffic_signal_motor_green_flash_off"
+    },
+    "ct_motor_straight_green_flash_off": {
+      "textures": "textures/blocks/traffic_signal_motor_straight_green_flash_off"
+    },
+    "ct_motor_left_green_flash_off": {
+      "textures": "textures/blocks/traffic_signal_motor_left_green_flash_off"
+    },
+    "ct_motor_right_green_flash_off": {
+      "textures": "textures/blocks/traffic_signal_motor_right_green_flash_off"
+    },
+    "ct_motor_uturn_green_flash_off": {
+      "textures": "textures/blocks/traffic_signal_motor_uturn_green_flash_off"
+    },
+    "ct_motor_round": {
+      "textures": "textures/blocks/traffic_signal_motor"
+    },
+    "ct_motor_round_yellow": {
+      "textures": "textures/blocks/traffic_signal_motor_yellow"
+    },
+    "ct_motor_round_green": {
+      "textures": "textures/blocks/traffic_signal_motor_green"
+    },
+    "ct_motor_round_dark": {
+      "textures": "textures/blocks/traffic_signal_motor_dark"
+    },
+    "ct_motor_round_green_flash_off": {
+      "textures": "textures/blocks/traffic_signal_motor_green_flash_off"
+    },
+    "ct_bicycle": {
+      "textures": "textures/blocks/traffic_signal_bicycle"
+    },
+    "ct_bicycle_left": {
+      "textures": "textures/blocks/traffic_signal_bicycle_left"
+    },
+    "ct_bicycle_right": {
+      "textures": "textures/blocks/traffic_signal_bicycle_right"
+    },
+    "ct_bicycle_yellow": {
+      "textures": "textures/blocks/traffic_signal_bicycle_yellow"
+    },
+    "ct_bicycle_left_yellow": {
+      "textures": "textures/blocks/traffic_signal_bicycle_left_yellow"
+    },
+    "ct_bicycle_right_yellow": {
+      "textures": "textures/blocks/traffic_signal_bicycle_right_yellow"
+    },
+    "ct_bicycle_green": {
+      "textures": "textures/blocks/traffic_signal_bicycle_green"
+    },
+    "ct_bicycle_left_green": {
+      "textures": "textures/blocks/traffic_signal_bicycle_left_green"
+    },
+    "ct_bicycle_right_green": {
+      "textures": "textures/blocks/traffic_signal_bicycle_right_green"
+    },
+    "ct_bicycle_dark": {
+      "textures": "textures/blocks/traffic_signal_bicycle_dark"
+    },
+    "ct_bicycle_left_dark": {
+      "textures": "textures/blocks/traffic_signal_bicycle_left_dark"
+    },
+    "ct_bicycle_right_dark": {
+      "textures": "textures/blocks/traffic_signal_bicycle_right_dark"
+    },
+    "ct_bicycle_green_flash_off": {
+      "textures": "textures/blocks/traffic_signal_bicycle_green_flash_off"
+    },
+    "ct_bicycle_left_green_flash_off": {
+      "textures": "textures/blocks/traffic_signal_bicycle_left_green_flash_off"
+    },
+    "ct_bicycle_right_green_flash_off": {
+      "textures": "textures/blocks/traffic_signal_bicycle_right_green_flash_off"
+    },
+    "ct_pedestrian": {
+      "textures": "textures/blocks/traffic_signal_pedestrian"
+    },
+    "ct_pedestrian_yellow": {
+      "textures": "textures/blocks/traffic_signal_pedestrian_yellow"
+    },
+    "ct_pedestrian_green": {
+      "textures": "textures/blocks/traffic_signal_pedestrian_green"
+    },
+    "ct_pedestrian_dark": {
+      "textures": "textures/blocks/traffic_signal_pedestrian_dark"
+    },
+    "ct_pedestrian_green_flash_off": {
+      "textures": "textures/blocks/traffic_signal_pedestrian_green_flash_off"
+    },
+    "ct_countdown": {
+      "textures": "textures/blocks/traffic_signal_countdown"
+    },
+    "ct_countdown_dark": {
+      "textures": "textures/blocks/traffic_signal_countdown_dark"
+    },
+    "ct_countdown_yellow": {
+      "textures": "textures/blocks/traffic_signal_countdown_yellow"
+    },
+    "ct_countdown_green": {
+      "textures": "textures/blocks/traffic_signal_countdown_green"
+    },
+    "ct_lane_indicator": {
+      "textures": "textures/blocks/traffic_signal_lane_indicator"
+    },
+    "ct_lane_indicator_green": {
+      "textures": "textures/blocks/traffic_signal_lane_indicator_green"
+    },
+    "ct_lane_indicator_dark": {
+      "textures": "textures/blocks/traffic_signal_lane_indicator_dark"
+    },
+    "ct_warning_beacon": {
+      "textures": "textures/blocks/traffic_signal_warning_beacon"
+    },
+    "ct_warning_beacon_yellow": {
+      "textures": "textures/blocks/traffic_signal_warning_beacon_yellow"
+    },
+    "ct_warning_beacon_stop": {
+      "textures": "textures/blocks/traffic_signal_warning_beacon_stop"
+    },
+    "ct_rail_crossing": {
+      "textures": "textures/blocks/traffic_signal_rail_crossing"
+    },
+    "ct_rail_crossing_flash_left": {
+      "textures": "textures/blocks/traffic_signal_rail_crossing_flash_left"
+    },
+    "ct_rail_crossing_flash_right": {
+      "textures": "textures/blocks/traffic_signal_rail_crossing_flash_right"
+    },
+    "ct_tram_signal": {
+      "textures": "textures/blocks/traffic_signal_tram_signal"
+    },
+    "ct_tram_signal_dark": {
+      "textures": "textures/blocks/traffic_signal_tram_signal_dark"
+    },
+    "ct_tram_signal_transition": {
+      "textures": "textures/blocks/traffic_signal_tram_signal_transition"
+    },
+    "ct_tram_signal_straight": {
+      "textures": "textures/blocks/traffic_signal_tram_signal_straight"
+    },
+    "ct_tram_signal_left": {
+      "textures": "textures/blocks/traffic_signal_tram_signal_left"
+    },
+    "ct_tram_signal_right": {
+      "textures": "textures/blocks/traffic_signal_tram_signal_right"
+    },
+    "ct_pole": {
+      "textures": "textures/blocks/traffic_signal_pole"
+    },
+    "ct_pole_base": {
+      "textures": "textures/blocks/traffic_signal_pole"
+    },
+    "ct_pole_cap": {
+      "textures": "textures/blocks/traffic_signal_pole"
+    },
+    "ct_arm": {
+      "textures": "textures/blocks/traffic_signal_pole"
+    },
+    "ct_arm_joint": {
+      "textures": "textures/blocks/traffic_signal_pole"
+    },
+    "ct_arm_end": {
+      "textures": "textures/blocks/traffic_signal_pole"
+    },
+    "ct_controller": {
+      "textures": "textures/blocks/traffic_signal_controller"
+    },
+    "ct_close_mount": {
+      "textures": "textures/blocks/traffic_signal_pole"
+    },
+    "traffic_signal_bicycle_without_countdown": {
+      "textures": "textures/blocks/traffic_signal_bicycle_without_countdown"
+    },
+    "traffic_signal_bicycle_left_without_countdown": {
+      "textures": "textures/blocks/traffic_signal_bicycle_left_without_countdown"
+    },
+    "traffic_signal_bicycle_right_without_countdown": {
+      "textures": "textures/blocks/ts_bicycle_right_without_countdown"
+    },
+    "traffic_signal_bicycle_yellow_without_countdown": {
+      "textures": "textures/blocks/ts_bicycle_yellow_without_countdown"
+    },
+    "traffic_signal_bicycle_left_yellow_without_countdown": {
+      "textures": "textures/blocks/ts_bicycle_left_yellow_without_countdown"
+    },
+    "traffic_signal_bicycle_right_yellow_without_countdown": {
+      "textures": "textures/blocks/ts_bicycle_right_yellow_without_countdown"
+    },
+    "traffic_signal_motor_without_countdown": {
+      "textures": "textures/blocks/traffic_signal_motor_without_countdown"
+    },
+    "traffic_signal_motor_straight_without_countdown": {
+      "textures": "textures/blocks/ts_vehicle_straight_without_countdown"
+    },
+    "traffic_signal_motor_left_without_countdown": {
+      "textures": "textures/blocks/traffic_signal_motor_left_without_countdown"
+    },
+    "traffic_signal_motor_right_without_countdown": {
+      "textures": "textures/blocks/traffic_signal_motor_right_without_countdown"
+    },
+    "traffic_signal_motor_uturn_without_countdown": {
+      "textures": "textures/blocks/traffic_signal_motor_uturn_without_countdown"
+    },
+    "traffic_signal_motor_yellow_without_countdown": {
+      "textures": "textures/blocks/traffic_signal_motor_yellow_without_countdown"
+    },
+    "traffic_signal_motor_straight_yellow_without_countdown": {
+      "textures": "textures/blocks/ts_vehicle_straight_yellow_without_countdown"
+    },
+    "traffic_signal_motor_left_yellow_without_countdown": {
+      "textures": "textures/blocks/ts_vehicle_left_yellow_without_countdown"
+    },
+    "traffic_signal_motor_right_yellow_without_countdown": {
+      "textures": "textures/blocks/ts_vehicle_right_yellow_without_countdown"
+    },
+    "traffic_signal_motor_uturn_yellow_without_countdown": {
+      "textures": "textures/blocks/ts_vehicle_uturn_yellow_without_countdown"
+    },
+    "ct_motor_bus_bound_base": {
+      "textures": "textures/blocks/traffic_signal_motor_bus_overlay_standard"
+    },
+    "ct_motor_bus_bound_r": {
+      "textures": "textures/blocks/traffic_signal_motor_bus_overlay_right_turn"
+    },
+    "ct_motor_bus_bound_ru": {
+      "textures": "textures/blocks/ts_bus_ov_right_u_turn"
+    },
+    "ct_motor_bus_bound_u": {
+      "textures": "textures/blocks/traffic_signal_motor_bus_overlay_u_turn"
+    },
+    "ct_motor_bus_dark_bound_base": {
+      "textures": "textures/blocks/ts_bus_dark_ov_std"
+    },
+    "ct_motor_bus_dark_bound_r": {
+      "textures": "textures/blocks/ts_bus_dark_ov_right"
+    },
+    "ct_motor_bus_dark_bound_ru": {
+      "textures": "textures/blocks/ts_bus_dark_ov_right_u_turn"
+    },
+    "ct_motor_bus_dark_bound_u": {
+      "textures": "textures/blocks/traffic_signal_motor_bus_dark_overlay_u_turn"
+    },
+    "ct_motor_bus_green_bound_base": {
+      "textures": "textures/blocks/ts_bus_green_ov_std"
+    },
+    "ct_motor_bus_green_bound_r": {
+      "textures": "textures/blocks/ts_bus_green_ov_right"
+    },
+    "ct_motor_bus_green_bound_ru": {
+      "textures": "textures/blocks/ts_bus_green_ov_right_u_turn"
+    },
+    "ct_motor_bus_green_bound_u": {
+      "textures": "textures/blocks/traffic_signal_motor_bus_green_overlay_u_turn"
+    },
+    "ct_motor_bus_green_flash_off_bound_base": {
+      "textures": "textures/blocks/ts_bus_green_off_ov_std"
+    },
+    "ct_motor_bus_green_flash_off_bound_r": {
+      "textures": "textures/blocks/ts_bus_green_off_ov_right"
+    },
+    "ct_motor_bus_green_flash_off_bound_ru": {
+      "textures": "textures/blocks/ts_bus_green_off_ov_right_u_turn"
+    },
+    "ct_motor_bus_green_flash_off_bound_u": {
+      "textures": "textures/blocks/ts_bus_green_off_ov_u_turn"
+    },
+    "ct_motor_bus_left_bound_base": {
+      "textures": "textures/blocks/ts_bus_left_ov_std"
+    },
+    "ct_motor_bus_left_bound_r": {
+      "textures": "textures/blocks/ts_bus_left_ov_right"
+    },
+    "ct_motor_bus_left_bound_ru": {
+      "textures": "textures/blocks/ts_bus_left_ov_right_u_turn"
+    },
+    "ct_motor_bus_left_bound_u": {
+      "textures": "textures/blocks/traffic_signal_motor_bus_left_overlay_u_turn"
+    },
+    "ct_motor_bus_left_dark_bound_base": {
+      "textures": "textures/blocks/ts_bus_left_dark_ov_std"
+    },
+    "ct_motor_bus_left_dark_bound_r": {
+      "textures": "textures/blocks/ts_bus_left_dark_ov_right"
+    },
+    "ct_motor_bus_left_dark_bound_ru": {
+      "textures": "textures/blocks/ts_bus_left_dark_ov_right_u_turn"
+    },
+    "ct_motor_bus_left_dark_bound_u": {
+      "textures": "textures/blocks/ts_bus_left_dark_ov_u_turn"
+    },
+    "ct_motor_bus_left_green_bound_base": {
+      "textures": "textures/blocks/ts_bus_left_green_ov_std"
+    },
+    "ct_motor_bus_left_green_bound_r": {
+      "textures": "textures/blocks/ts_bus_left_green_ov_right"
+    },
+    "ct_motor_bus_left_green_bound_ru": {
+      "textures": "textures/blocks/ts_bus_left_green_ov_right_u_turn"
+    },
+    "ct_motor_bus_left_green_bound_u": {
+      "textures": "textures/blocks/ts_bus_left_green_ov_u_turn"
+    },
+    "ct_motor_bus_left_green_flash_off_bound_base": {
+      "textures": "textures/blocks/ts_bus_left_green_off_ov_std"
+    },
+    "ct_motor_bus_left_green_flash_off_bound_r": {
+      "textures": "textures/blocks/ts_bus_left_green_off_ov_right"
+    },
+    "ct_motor_bus_left_green_flash_off_bound_ru": {
+      "textures": "textures/blocks/ts_bus_left_green_off_ov_right_u_turn"
+    },
+    "ct_motor_bus_left_green_flash_off_bound_u": {
+      "textures": "textures/blocks/ts_bus_left_green_off_ov_u_turn"
+    },
+    "ct_motor_bus_left_yellow_bound_base": {
+      "textures": "textures/blocks/ts_bus_left_yellow_ov_std"
+    },
+    "ct_motor_bus_left_yellow_bound_r": {
+      "textures": "textures/blocks/ts_bus_left_yellow_ov_right"
+    },
+    "ct_motor_bus_left_yellow_bound_ru": {
+      "textures": "textures/blocks/ts_bus_left_yellow_ov_right_u_turn"
+    },
+    "ct_motor_bus_left_yellow_bound_u": {
+      "textures": "textures/blocks/ts_bus_left_yellow_ov_u_turn"
+    },
+    "ct_motor_bus_priority_round_yellow_bound_base": {
+      "textures": "textures/blocks/ts_bus_priority_round_yellow_ov_std"
+    },
+    "ct_motor_bus_priority_round_yellow_bound_r": {
+      "textures": "textures/blocks/ts_bus_priority_round_yellow_ov_right"
+    },
+    "ct_motor_bus_priority_round_yellow_bound_ru": {
+      "textures": "textures/blocks/ts_bus_priority_round_yellow_ov_right_u_turn"
+    },
+    "ct_motor_bus_priority_round_yellow_bound_u": {
+      "textures": "textures/blocks/ts_bus_priority_round_yellow_ov_u_turn"
+    },
+    "ct_motor_bus_right_bound_r": {
+      "textures": "textures/blocks/ts_bus_right_ov_right"
+    },
+    "ct_motor_bus_right_bound_ru": {
+      "textures": "textures/blocks/ts_bus_right_ov_right_u_turn"
+    },
+    "ct_motor_bus_right_dark_bound_r": {
+      "textures": "textures/blocks/ts_bus_left_dark_ov_right"
+    },
+    "ct_motor_bus_right_dark_bound_ru": {
+      "textures": "textures/blocks/ts_bus_left_dark_ov_right_u_turn"
+    },
+    "ct_motor_bus_right_green_bound_r": {
+      "textures": "textures/blocks/ts_bus_right_green_ov_right"
+    },
+    "ct_motor_bus_right_green_bound_ru": {
+      "textures": "textures/blocks/ts_bus_right_green_ov_right_u_turn"
+    },
+    "ct_motor_bus_right_green_flash_off_bound_r": {
+      "textures": "textures/blocks/ts_bus_left_green_off_ov_right"
+    },
+    "ct_motor_bus_right_green_flash_off_bound_ru": {
+      "textures": "textures/blocks/ts_bus_left_green_off_ov_right_u_turn"
+    },
+    "ct_motor_bus_right_yellow_bound_r": {
+      "textures": "textures/blocks/ts_bus_right_yellow_ov_right"
+    },
+    "ct_motor_bus_right_yellow_bound_ru": {
+      "textures": "textures/blocks/ts_bus_right_yellow_ov_right_u_turn"
+    },
+    "ct_motor_bus_straight_bound_base": {
+      "textures": "textures/blocks/ts_bus_straight_ov_std"
+    },
+    "ct_motor_bus_straight_bound_r": {
+      "textures": "textures/blocks/ts_bus_straight_ov_right"
+    },
+    "ct_motor_bus_straight_bound_ru": {
+      "textures": "textures/blocks/ts_bus_straight_ov_right_u_turn"
+    },
+    "ct_motor_bus_straight_bound_u": {
+      "textures": "textures/blocks/ts_bus_straight_ov_u_turn"
+    },
+    "ct_motor_bus_straight_dark_bound_base": {
+      "textures": "textures/blocks/ts_bus_left_dark_ov_std"
+    },
+    "ct_motor_bus_straight_dark_bound_r": {
+      "textures": "textures/blocks/ts_bus_left_dark_ov_right"
+    },
+    "ct_motor_bus_straight_dark_bound_ru": {
+      "textures": "textures/blocks/ts_bus_left_dark_ov_right_u_turn"
+    },
+    "ct_motor_bus_straight_dark_bound_u": {
+      "textures": "textures/blocks/ts_bus_left_dark_ov_u_turn"
+    },
+    "ct_motor_bus_straight_green_bound_base": {
+      "textures": "textures/blocks/ts_bus_straight_green_ov_std"
+    },
+    "ct_motor_bus_straight_green_bound_r": {
+      "textures": "textures/blocks/ts_bus_straight_green_ov_right"
+    },
+    "ct_motor_bus_straight_green_bound_ru": {
+      "textures": "textures/blocks/ts_bus_straight_green_ov_right_u_turn"
+    },
+    "ct_motor_bus_straight_green_bound_u": {
+      "textures": "textures/blocks/ts_bus_straight_green_ov_u_turn"
+    },
+    "ct_motor_bus_straight_green_flash_off_bound_base": {
+      "textures": "textures/blocks/ts_bus_left_green_off_ov_std"
+    },
+    "ct_motor_bus_straight_green_flash_off_bound_r": {
+      "textures": "textures/blocks/ts_bus_left_green_off_ov_right"
+    },
+    "ct_motor_bus_straight_green_flash_off_bound_ru": {
+      "textures": "textures/blocks/ts_bus_left_green_off_ov_right_u_turn"
+    },
+    "ct_motor_bus_straight_green_flash_off_bound_u": {
+      "textures": "textures/blocks/ts_bus_left_green_off_ov_u_turn"
+    },
+    "ct_motor_bus_straight_yellow_bound_base": {
+      "textures": "textures/blocks/ts_bus_straight_yellow_ov_std"
+    },
+    "ct_motor_bus_straight_yellow_bound_r": {
+      "textures": "textures/blocks/ts_bus_straight_yellow_ov_right"
+    },
+    "ct_motor_bus_straight_yellow_bound_ru": {
+      "textures": "textures/blocks/ts_bus_straight_yellow_ov_right_u_turn"
+    },
+    "ct_motor_bus_straight_yellow_bound_u": {
+      "textures": "textures/blocks/ts_bus_straight_yellow_ov_u_turn"
+    },
+    "ct_motor_bus_uturn_bound_ru": {
+      "textures": "textures/blocks/ts_bus_uturn_ov_right_u_turn"
+    },
+    "ct_motor_bus_uturn_bound_u": {
+      "textures": "textures/blocks/traffic_signal_motor_bus_uturn_overlay_u_turn"
+    },
+    "ct_motor_bus_uturn_dark_bound_ru": {
+      "textures": "textures/blocks/ts_bus_left_dark_ov_right_u_turn"
+    },
+    "ct_motor_bus_uturn_dark_bound_u": {
+      "textures": "textures/blocks/ts_bus_left_dark_ov_u_turn"
+    },
+    "ct_motor_bus_uturn_green_bound_ru": {
+      "textures": "textures/blocks/ts_bus_uturn_green_ov_right_u_turn"
+    },
+    "ct_motor_bus_uturn_green_bound_u": {
+      "textures": "textures/blocks/ts_bus_uturn_green_ov_u_turn"
+    },
+    "ct_motor_bus_uturn_green_flash_off_bound_ru": {
+      "textures": "textures/blocks/ts_bus_left_green_off_ov_right_u_turn"
+    },
+    "ct_motor_bus_uturn_green_flash_off_bound_u": {
+      "textures": "textures/blocks/ts_bus_left_green_off_ov_u_turn"
+    },
+    "ct_motor_bus_uturn_yellow_bound_ru": {
+      "textures": "textures/blocks/ts_bus_uturn_yellow_ov_right_u_turn"
+    },
+    "ct_motor_bus_uturn_yellow_bound_u": {
+      "textures": "textures/blocks/ts_bus_uturn_yellow_ov_u_turn"
+    },
+    "ct_motor_bus_yellow_bound_base": {
+      "textures": "textures/blocks/ts_bus_yellow_ov_std"
+    },
+    "ct_motor_bus_yellow_bound_r": {
+      "textures": "textures/blocks/ts_bus_yellow_ov_right"
+    },
+    "ct_motor_bus_yellow_bound_ru": {
+      "textures": "textures/blocks/ts_bus_yellow_ov_right_u_turn"
+    },
+    "ct_motor_bus_yellow_bound_u": {
+      "textures": "textures/blocks/ts_bus_yellow_ov_u_turn"
+    },
+    "ct_motor_bus": {
+      "textures": "textures/blocks/traffic_signal_motor_bus_overlay_standard"
+    },
+    "ct_motor_bus_dark": {
+      "textures": "textures/blocks/ts_bus_dark_ov_std"
+    },
+    "ct_motor_bus_green": {
+      "textures": "textures/blocks/ts_bus_green_ov_std"
+    },
+    "ct_motor_bus_green_flash_off": {
+      "textures": "textures/blocks/ts_bus_green_off_ov_std"
+    },
+    "ct_motor_bus_left": {
+      "textures": "textures/blocks/ts_bus_left_ov_std"
+    },
+    "ct_motor_bus_left_dark": {
+      "textures": "textures/blocks/ts_bus_left_dark_ov_std"
+    },
+    "ct_motor_bus_left_green": {
+      "textures": "textures/blocks/ts_bus_left_green_ov_std"
+    },
+    "ct_motor_bus_left_green_flash_off": {
+      "textures": "textures/blocks/ts_bus_left_green_off_ov_std"
+    },
+    "ct_motor_bus_left_yellow": {
+      "textures": "textures/blocks/ts_bus_left_yellow_ov_std"
+    },
+    "ct_motor_bus_right": {
+      "textures": "textures/blocks/ts_bus_right_ov_right"
+    },
+    "ct_motor_bus_right_dark": {
+      "textures": "textures/blocks/ts_bus_left_dark_ov_right"
+    },
+    "ct_motor_bus_right_green": {
+      "textures": "textures/blocks/ts_bus_right_green_ov_right"
+    },
+    "ct_motor_bus_right_green_flash_off": {
+      "textures": "textures/blocks/ts_bus_left_green_off_ov_right"
+    },
+    "ct_motor_bus_right_yellow": {
+      "textures": "textures/blocks/ts_bus_right_yellow_ov_right"
+    },
+    "ct_motor_bus_straight": {
+      "textures": "textures/blocks/ts_bus_straight_ov_std"
+    },
+    "ct_motor_bus_straight_dark": {
+      "textures": "textures/blocks/ts_bus_left_dark_ov_std"
+    },
+    "ct_motor_bus_straight_green": {
+      "textures": "textures/blocks/ts_bus_straight_green_ov_std"
+    },
+    "ct_motor_bus_straight_green_flash_off": {
+      "textures": "textures/blocks/ts_bus_left_green_off_ov_std"
+    },
+    "ct_motor_bus_straight_yellow": {
+      "textures": "textures/blocks/ts_bus_straight_yellow_ov_std"
+    },
+    "ct_motor_bus_uturn": {
+      "textures": "textures/blocks/traffic_signal_motor_bus_uturn_overlay_u_turn"
+    },
+    "ct_motor_bus_uturn_dark": {
+      "textures": "textures/blocks/ts_bus_left_dark_ov_u_turn"
+    },
+    "ct_motor_bus_uturn_green": {
+      "textures": "textures/blocks/ts_bus_uturn_green_ov_u_turn"
+    },
+    "ct_motor_bus_uturn_green_flash_off": {
+      "textures": "textures/blocks/ts_bus_left_green_off_ov_u_turn"
+    },
+    "ct_motor_bus_uturn_yellow": {
+      "textures": "textures/blocks/ts_bus_uturn_yellow_ov_u_turn"
+    },
+    "ct_motor_bus_yellow": {
+      "textures": "textures/blocks/ts_bus_yellow_ov_std"
+    },
+    "ct_countdown_yellow_flash_rows": {
+      "textures": "textures/blocks/traffic_signal_countdown_yellow_flash_rows"
+    },
+    "ct_warning_beacon_solar_glass": {
+      "textures": "textures/blocks/traffic_signal_warning_beacon_solar_glass"
+    },
+    "traffic_signal_pole_shaft_print": {
+      "textures": "textures/blocks/traffic_signal_pole_shaft_print"
+    },
+    "ct_mounted_bicycle_smooth_visor": {
+      "textures": "textures/blocks/ct_mounted_bicycle_smooth_visor"
+    },
+    "ct_fleet_shell_dark": {
+      "textures": "textures/blocks/ct_fleet_shell_dark"
+    },
+    "ct_fleet_shell_bus": {
+      "textures": "textures/blocks/ct_fleet_shell_bus"
+    },
+    "ct_bus_visor": {
+      "textures": "textures/blocks/ct_bus_visor"
+    },
+    "fleet_screw": {
+      "textures": "textures/blocks/fleet_screw"
+    },
+    "fleet_taper_forward": {
+      "textures": "textures/blocks/fleet_taper_forward"
+    },
+    "fleet_taper_reverse": {
+      "textures": "textures/blocks/fleet_taper_reverse"
+    },
+    "fleet_taper_side_forward": {
+      "textures": "textures/blocks/fleet_taper_side_forward"
+    },
+    "fleet_taper_side_reverse": {
+      "textures": "textures/blocks/fleet_taper_side_reverse"
+    },
+    "fleet_bracket_brushed": {
+      "textures": "textures/blocks/fleet_bracket_brushed"
+    },
+    "fleet_cheek_dark": {
+      "textures": "textures/blocks/fleet_cheek_dark"
+    },
+    "fleet_cheek_bus": {
+      "textures": "textures/blocks/fleet_cheek_bus"
+    },
+    "fleet_bus_powdercoat": {
+      "textures": "textures/blocks/fleet_bus_powdercoat"
+    },
+    "fleet_black_powdercoat": {
+      "textures": "textures/blocks/fleet_black_powdercoat"
+    },
+    "fleet_removable_white_frame": {
+      "textures": "textures/blocks/fleet_removable_white_frame"
+    },
+    "fleet_black_mounting_ear": {
+      "textures": "textures/blocks/fleet_black_mounting_ear"
+    },
+    "fleet_perimeter_white": {
+      "textures": "textures/blocks/fleet_perimeter_white"
+    },
+    "fleet_perimeter_bus_yellow": {
+      "textures": "textures/blocks/fleet_perimeter_bus_yellow"
+    },
+    "fleet_visor_tail_dark": {
+      "textures": "textures/blocks/fleet_visor_tail_dark"
+    },
+    "fleet_visor_tail_bus": {
+      "textures": "textures/blocks/fleet_visor_tail_bus"
+    },
+    "trim_round_screw": {
+      "textures": "textures/blocks/trim_round_screw"
+    },
+    "trim_hex_nut": {
+      "textures": "textures/blocks/trim_hex_nut"
+    },
+    "trim_visor_pedestrian": {
+      "textures": "textures/blocks/trim_visor_pedestrian"
+    },
+    "solar_frame_alloy": {
+      "textures": "textures/blocks/solar_frame_alloy"
+    },
+    "solar_backsheet": {
+      "textures": "textures/blocks/solar_backsheet"
+    },
+    "solar_solid_bolt": {
+      "textures": "textures/blocks/solar_solid_bolt"
+    },
+    "solar_collar_cap": {
+      "textures": "textures/blocks/solar_collar_cap"
+    },
+    "solar_junction_box_face": {
+      "textures": "textures/blocks/solar_junction_box_face"
+    },
+    "cabinet_internal_equipment": {
+      "textures": "textures/blocks/cabinet_internal_equipment"
+    },
+    "traffic_camera_hardware": {
+      "textures": "textures/blocks/traffic_camera_hardware"
+    },
+    "traffic_camera_hardware_enabled": {
+      "textures": "textures/blocks/traffic_camera_hardware_enabled"
+    },
+    "camera_round_fill_optics": {
+      "textures": "textures/blocks/camera_round_fill_optics"
+    },
+    "camera_round_fill_optics_on": {
+      "textures": "textures/blocks/camera_round_fill_optics_on"
+    },
+    "camera_round_ir_optics": {
+      "textures": "textures/blocks/camera_round_ir_optics"
+    },
+    "camera_round_ir_optics_on": {
+      "textures": "textures/blocks/camera_round_ir_optics_on"
+    },
+    "traffic_camera_printed_housing": {
+      "textures": "textures/blocks/traffic_camera_printed_housing"
+    },
+    "fleet_socket_wall": {
+      "textures": "textures/blocks/fleet_socket_wall"
+    },
+    "ct_lane_double_a_off": {
+      "textures": "textures/blocks/lane_double_a_off"
+    },
+    "ct_lane_double_a_green": {
+      "textures": "textures/blocks/lane_double_a_green"
+    },
+    "ct_lane_double_a_red": {
+      "textures": "textures/blocks/lane_double_a_red"
+    },
+    "ct_lane_double_b_off": {
+      "textures": "textures/blocks/lane_double_a_off"
+    },
+    "ct_lane_double_b_green": {
+      "textures": "textures/blocks/lane_double_a_green"
+    },
+    "ct_lane_double_b_red": {
+      "textures": "textures/blocks/lane_double_a_red"
+    },
+    "ct_lane_double_trim_white": {
+      "textures": "textures/blocks/lane_double_trim_white"
+    },
+    "ct_lane_double_trim_black": {
+      "textures": "textures/blocks/lane_double_trim_black"
+    }
+  }
+}

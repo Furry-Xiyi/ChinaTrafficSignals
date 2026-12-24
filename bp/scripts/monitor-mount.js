@@ -96,6 +96,6 @@ export function registerMonitorMount(registry,system) {
    }
    e.permutationToPlace=monitorPlacement(e.block,p,e.face,e.player);
   },
-  onPlace({block}){refresh(block);},onNeighborChanged({block}){refresh(block);}
+  onPlace({block}){refresh(block);},onNeighborChanged(e){try{const rows=e.getChanges?.();if(rows&&!rows.some(c=>{const a=c.previousPermutation,b=c.blockPermutation;return a?.type?.id!==b?.type?.id||['ct:pole_profile','ct:pole_links'].some(k=>st(a,k)!==st(b,k));}))return;}catch{}refresh(e.block);},onTick({block}){refreshMonitorMount(block);}
  });
 }

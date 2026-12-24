@@ -1,0 +1,50 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ct:signal_point_yellow",
+      "states": {
+        "ct:point_side": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.ct_signal_point"
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ct_mount_origin",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0,
+          "face_dimming": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": false,
+      "minecraft:replaceable": {},
+      "minecraft:light_dampening": 0,
+      "minecraft:light_emission": 10,
+      "minecraft:connection_rule": {
+        "accepts_connections_from": "none"
+      },
+      "minecraft:movable": {
+        "movement_type": "popped"
+      },
+      "minecraft:destructible_by_mining": false,
+      "minecraft:loot": "loot_tables/blocks/signal_point_empty.json",
+      "minecraft:tick": {
+        "interval_range": [
+          40,
+          60
+        ],
+        "looping": true
+      },
+      "ct:signal_point_lifetime": {}
+    }
+  }
+}

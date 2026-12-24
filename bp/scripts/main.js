@@ -1,3 +1,6 @@
+import {portableUI,isPortable} from './portable-ui.js';
+import {phasePlan,phaseFrame,phaseDisplay,invalidatePhasePlan} from './phase-work.js';
+import {DUAL,normalizeDual,saveDual,confirmDual,resetDual,outputDual,paintDual} from './dual-lane.js';
 import {frameKind,lampType,frameItems,frameColors,frameColor,acceptsFrame,changeFrame,framed} from './signal-frames.js';
 import {readShape,updateShape,shape,setBus,busSymbol,busFields} from './shapes.js';
 import {registerMonitorMount} from './monitor-mount.js';
@@ -18,6 +21,8 @@ import {fitArmLamp,armLampComponent} from './arm-fit.js';
 import {COUNTDOWN_FITTED,createDigitDisplay} from './digit-display-runtime.js';
 import {digitPose} from './digit-display-poses.js';
 const digits=createDigitDisplay(world,system,digitPose);
+import {installOptics,paintOptic,readOptic,opticalView,hasOptic,clearOptic,registerPointProxy} from './optic-runtime.js';
+installOptics(world,system,BlockPermutation);
 import {fitCabinet,fitSmallCabinet,isCabinetType,refreshCabinetSupport,refreshCabinetOnSlope} from './slope-mount.js';
 const resolveSlope=(id,states)=>BlockPermutation.resolve(id,states);
 const cabinetDoor=createCabinetDoor({system,world,onSupport:refreshCabinetSupport});
@@ -28,13 +33,25 @@ const traffic=createTrafficAccess({world,isOperator:p=>{
  return typeof rank==='number'?rank>=CommandPermissionLevel.GameDirectors:p.playerPermissionLevel===PlayerPermissionLevel.Operator;
 },onChange:sweepTrafficAccess});
 system.beforeEvents.startup.subscribe(({blockComponentRegistry,itemComponentRegistry,customCommandRegistry})=>{
+ registerPointProxy(blockComponentRegistry);
  itemComponentRegistry.registerCustomComponent('ct:traffic_wrench',{onUse:e=>queueTrafficPanel(e.source)});
  registerTrafficCommand(customCommandRegistry,{admin:CommandPermissionLevel.Admin,paramType:CustomCommandParamType,
   status:CustomCommandStatus,originEntity:CustomCommandSource.Entity,system,access:traffic,report:trafficResult,translate:tr});
  cabinetDoor.register(blockComponentRegistry);
  registerMonitorMount(blockComponentRegistry,system);
  blockComponentRegistry.registerCustomComponent('ct:arm_fit',armLampComponent());
- blockComponentRegistry.registerCustomComponent('ct:close_mount_place',{beforeOnPlayerPlace:e=>closeMount.beforePlace(e)});
+ const closeChanged=e=>{
+  try{
+   if(e.getChanges&&!e.getChanges().some(c=>{
+    const a=c.previousPermutation,b=c.blockPermutation;
+    return a?.type?.id!==b?.type?.id||['ct:pole_profile','ct:pole_links','ct:arm_taper','ct:rod_group','ct:rod_index','minecraft:cardinal_direction','ct:mount_slot'].some(k=>a?.getState(k)!==b?.getState(k));
+   }))return;
+  }catch{} // conservative if API event data are incomplete.
+  closeMount.touch(e.block.dimension.id,loc(e.block));
+ };
+ const closePlaced=({block})=>closeMount.touch(block.dimension.id,loc(block));
+ blockComponentRegistry.registerCustomComponent('ct:close_mount_place',{beforeOnPlayerPlace:e=>closeMount.beforePlace(e),onPlace:closePlaced,onNeighborChanged:closeChanged});
+ blockComponentRegistry.registerCustomComponent('ct:close_mount_watch',{onPlace:closePlaced,onNeighborChanged:closeChanged});
  blockComponentRegistry.registerCustomComponent('ct:mount_lamp',{beforeOnPlayerPlace:e=>{
   const face=String(e.face).toLowerCase();
   if(['north','east','south','west'].includes(face))
@@ -42,7 +59,7 @@ system.beforeEvents.startup.subscribe(({blockComponentRegistry,itemComponentRegi
   e.permutationToPlace=fitArmLamp(e.block,fitSmallCabinet(e.block,fitCabinet(e.block,e.permutationToPlace)));
  }});
  blockComponentRegistry.registerCustomComponent('ct:automatic_pole',poleComponent(system,resolveSlope));
- blockComponentRegistry.registerCustomComponent('ct:lamp_idle',{onTick:({block})=>tickLooseLamp(block)});
+ blockComponentRegistry.registerCustomComponent('ct:lamp_idle',{onPlace:({block})=>{if(ready)tickLooseLamp(block);},onTick:({block})=>tickLooseLamp(block)});
 });
 
 const LINKER='ct:linker', STORE='ct:box/', VOID='ct:reset/';
@@ -50,12 +67,14 @@ const boxes=new Map(), bindings=new Map(), sessions=new Map(), resets=new Map(),
 const waves=createWaves(boxes);
 const LAMP_OFF='ct:lamp_off/', BUS_IDLE_ARROW='ct:lamp_bus_arrow/';
 const lampOff=new Map(), busIdleArrow=new Map();
+let phasePowerEpoch=0;
 const powerKind=type=>isMotorSignal(type)?'ct:motor':signalKind(type);
 const hasPower=(k,type)=>lampOff.get(k)!==powerKind(type);
 const setLocalLampEntry=(map,prefix,k,value)=>{
  if(map.get(k)===value)return;
  world.setDynamicProperty(prefix+k,value);
  if(value===undefined)map.delete(k);else map.set(k,value);
+ if(map===lampOff)phasePowerEpoch++;
 };
 const activeCycle=c=>lampOff.size?poweredSchedule(c,(k,l)=>hasPower(k,l.type)):c;
 const setLampPower=(k,type,on)=>setLocalLampEntry(lampOff,LAMP_OFF,k,on?undefined:powerKind(type));
@@ -64,7 +83,7 @@ function forgetLampPower(k){
  setLocalLampEntry(busIdleArrow,BUS_IDLE_ARROW,k,undefined);
 }
 let ready=false;
-const closeMount=createCloseMount({world,BlockPermutation,occupied:k=>bindings.has(k),notify:(p,m,...v)=>msg(p,tr(m,...v)),onRelocate:(d,p,q)=>{
+const closeMount=createCloseMount({world,BlockPermutation,readBlock:(d,p)=>blockAt(d,p),occupied:k=>bindings.has(k),notify:(p,m,...v)=>msg(p,tr(m,...v)),onRelocate:(d,p,q)=>{
  const from=key(d,p),to=key(d,q),id=bindings.get(from),c=boxes.get(id),l=c?.lamps[from];
  const moved=blockAt(d,q),type=lampType(moved);
  if(!hasPower(from,type))setLampPower(to,type,false);
@@ -110,7 +129,29 @@ const unexpected=(p,err)=>{msg(p,tr(err.localKey??'error'));if(!err.localKey)con
 const loc=(b)=>({x:b.x,y:b.y,z:b.z});
 const now=()=>system.currentTick;
 const save=(id,c)=>{world.setDynamicProperty(STORE+id,JSON.stringify(c));boxes.set(id,c);waves.index(id,c.wave)};
-const blockAt=(d,p)=>{try{return world.getDimension(d.replace(/^minecraft:/,'')).getBlock(p)}catch{return undefined}};
+const dimensions=new Map();
+function dimensionAt(d){
+ let dim=dimensions.get(d);
+ if(!dim){dim=world.getDimension(d.replace(/^minecraft:/,''));dimensions.set(d,dim);}
+ return dim;
+}
+let chunkPass;
+function chunkAvailable(d,p){
+ if(!chunkPass)return true;
+ const id=d+':'+Math.floor(p.x/16)+','+Math.floor(p.z/16);
+ if(chunkPass.has(id))return chunkPass.get(id);
+ let yes=true;
+ try{const dim=dimensionAt(d);if(typeof dim.isChunkLoaded==='function')yes=dim.isChunkLoaded(p)!==false;}catch{}
+ chunkPass.set(id,yes);
+ return yes;
+}
+const blockAt=(d,p)=>{try{return chunkAvailable(d,p)?dimensionAt(d).getBlock(p):undefined}catch{return undefined}};
+function entirelyUnloaded(c){
+ if(chunkAvailable(c.d,c.p))return false;
+ for(const l of Object.values(c.lamps??{}))if(chunkAvailable(c.d,l.p))return false;
+ for(const l of Object.values(c.devices??{}))if(chunkAvailable(c.d,l.p))return false;
+ return true;
+}
 const loaded=(d,p,type)=>lampType(blockAt(d,p))===type;
 const cabinetLoaded=(d,p)=>isCabinetType(blockAt(d,p)?.typeId);
 
@@ -123,7 +164,7 @@ function setAspect(b,aspect,number=null,glyph=null,direction,countdownRemoved,be
   const fitted=typeof countdownRemoved==='boolean'?before.getState(COUNTDOWN_FITTED):undefined;
   if(memo&&memo.rawType===rawType&&memo.aspect===aspect&&memo.glyph===glyph&&memo.direction===direction&&memo.fitted===fitted&&memo.removed===countdownRemoved){
    // Match only the facet states we own. Unrelated orientation, frame and mount updates are untouched.
-   if(typeof before.matches==='function'&&before.matches(rawType,memo.states)){
+   if(!hasOptic(b)&&typeof before.matches==='function'&&before.matches(rawType,memo.states)){
     if(hideDigit)digits.hide(target);
     else if(typeof number==='number'||memo.hadDigits)digits.update(target,b,aspect,countdownRemoved?null:number,before);
     memo.hadDigits=hideDigit||typeof number==='number';
@@ -142,9 +183,7 @@ function setAspect(b,aspect,number=null,glyph=null,direction,countdownRemoved,be
     if(before.getState(shape)!==undefined)states[shape]=direction;
    }
   }
-  let perm=before;
-  for(const [k,v] of Object.entries(states))if(perm.getState(k)!==v)perm=perm.withState(k,v);
-  if(perm!==before)b.setPermutation(perm);
+  const perm=paintOptic(b,states,bindings.has(target),before);
   if(hideDigit)digits.hide(target);else digits.update(target,b,aspect,countdownRemoved?null:number,perm);
   // Only bound lamps are retained. Standalone lamps can be arbitrarily numerous.
   if(bindings.has(target))lampVisuals.set(target,{rawType,aspect,glyph,direction,fitted,removed:countdownRemoved,states,hadDigits:hideDigit||typeof number==='number'});
@@ -153,10 +192,11 @@ function setAspect(b,aspect,number=null,glyph=null,direction,countdownRemoved,be
 }
 function rest(b,k=key(b.dimension.id,loc(b)),type=lampType(b),tick=now()){
  // Newly placed and unbound lamps stay dark until a controller is configured.
+ if(type===DUAL){paintDual(b,'red','red',false);return;}
  const aspect='dark';
  let glyph=null;
  if(isBus(type)){
-  const stored=busIdleArrow.get(k),prev=busSymbol(b.permutation)??'round';
+  const stored=busIdleArrow.get(k),prev=busSymbol(opticalView(b))??'round';
   const base=prev.replace(/_(r|u|ru)$/,'');
   if(!stored&&!['priority_round','round'].includes(base)&&DIRECTIONS.includes(base))
    setLocalLampEntry(busIdleArrow,BUS_IDLE_ARROW,k,base);
@@ -169,9 +209,19 @@ function tickLooseLamp(block){
  const type=lampType(block);
  if(!isLamp(type))return;
  const k=key(block.dimension.id,loc(block));
- if(!bindings.has(k))rest(block,k,type);
+ if(bindings.has(k))return;
+ // Unbound lights normally already have their default dark permutation.
+ // Avoid rebuilding it or touching renderer state on every maintenance tick.
+ const p=block.permutation;
+ if(hasOptic(block)&&p.getState('ct:optic_mode')===0){clearOptic(k);return;}
+ if(isBus(type)){
+  const dark=busFields('priority_round','base','dark');
+  if(typeof p.matches==='function'&&p.matches(block.typeId,dark))return;
+ }else if(type!==DUAL&&p.getState('ct:aspect')==='dark')return;
+ rest(block,k,type);
 }
 function reset(id,d,p){
+ clearOptic(id);
  lampVisuals.delete(id);
  digits.clear(id);
  const b=blockAt(d,p);
@@ -195,6 +245,7 @@ function change(id,snapshot,rev,fn,restart=true){
  save(id,next);refresh(next);return next;
 }
 function invalidateLamp(id){
+ clearOptic(id);
  lampVisuals.delete(id);
  for(const edit of edits)if(edit.k===id)edit.invalid=true;
  for(const s of sessions.values())if(s.items.has(id))s.invalid=true;
@@ -226,7 +277,7 @@ function monitorMissing(k){
  delete next.devices[k];save(id,next);monitorOwners.delete(k);
 }
 function updateMonitors(id,c,tick,force){
- if(!c.devices||(!force&&tick<monitorDue.get(id)))return;
+ if(!c.devices||(!force&&tick<(monitorDue.get(id)??0)))return;
  monitorDue.set(id,tick+20);
  let changed=false;
  for(const [k,r] of Object.entries(c.devices)){
@@ -348,17 +399,17 @@ function refresh(c,b=blockAt(c.d,c.p),periodic=false){
  // Player events cover normal breaking; this also notices explosions, /setblock and structures in loaded chunks.
  const destroyed=[],loadedTargets=new Map();
  let entries=Object.entries(c.lamps),dim;
- try{dim=b?.dimension??world.getDimension(c.d.replace(/^minecraft:/,''));}catch{}
+ try{dim=b?.dimension??dimensionAt(c.d);}catch{}
  for(const [k,l] of entries)if(bindings.get(k)===controller){
   let target;
-  try{target=dim?.getBlock(l.p);}catch{}
+  try{if(chunkAvailable(c.d,l.p))target=dim?.getBlock(l.p);}catch{}
   if(target)loadedTargets.set(k,target);
   const found=lampType(target);
   if(target&&found!==l.type&&!(l.direction&&found===universalMotorType(l.type)))destroyed.push(k);
  }
  if(destroyed.length){const affectsCycle=destroyed.some(k=>!(isWarningBeacon(c.lamps[k]?.type)||isRailSignal(c.lamps[k]?.type)));for(const k of destroyed)unbind(c,k,true);c.rev++;if(affectsCycle)stopAndRestart(c);save(controller,c);}
  if(destroyed.length)entries=Object.entries(c.lamps);
- const faces={},color={},previewGlyphs={},liveLamps={},states={};
+ const faces={},color={},previewGlyphs={},states={};
  const coordinated=waves.has(controller),last=coordinated&&observed(c);
  let timedLane=false,sameFaces=!!last?.schedule&&!destroyed.length;
  for(const [k,l] of entries){
@@ -368,20 +419,19 @@ function refresh(c,b=blockAt(c.d,c.p),periodic=false){
   if(sameFaces&&last.faces[k]!==face)sameFaces=false;
   if(isLaneIndicator(l.type)&&laneMode(l)==='window')timedLane=true;
   if(sides.includes(face))faces[k]=face;
-  liveLamps[k]=l.mountFacing===faces[k]?l:{...l,mountFacing:faces[k]};
  }
  const delay=powerHold.get(controller)??0;
  if(delay&&tick>=delay)powerHold.delete(controller);
  const restoring=delay>tick;
  const laneWorldTick=timedLane?readWorldTime():undefined;
- const timed=withBusPriority(activeCycle({...c,start:Math.max(c.start??0,delay),laneWorldTick,laneHold:restoring||!isCabinetType(lampType(b)),beaconTick:tick,beaconHold:restoring||!isCabinetType(lampType(b)),lamps:liveLamps}));
+ const plan=phasePlan(c,entries,faces,phasePowerEpoch,live=>withBusPriority(activeCycle({...c,lamps:live})));
+ const liveLamps=plan.live,timed={...c,phases:plan.phases,lamps:plan.lamps,lookup:plan.lookup,start:Math.max(c.start??0,delay),laneWorldTick,laneHold:restoring||!isCabinetType(lampType(b)),beaconTick:tick,beaconHold:restoring||!isCabinetType(lampType(b))};
  waves.apply(controller,timed,tick);
- const f=b&&!isCabinetType(lampType(b))?{segment:'red',phase:null}:frame(timed,tick);
+ const f=b&&!isCabinetType(lampType(b))?{segment:'red',phase:null}:phaseFrame(timed,tick,plan);
  const grants=[];
- timed.lookup={};
  for(const [k,l] of entries){
   if(bindings.get(k)!==controller)continue;
-  const target=loadedTargets.get(k);if(!target){digits.clear(k);continue;}
+  const target=loadedTargets.get(k);if(!target){digits.clear(k);clearOptic(k);continue;}
   const direction=getSignalDirection(l);
   const replacement=l.direction&&universalMotorType(l.type);
   if(replacement&&l.type!==replacement){
@@ -398,12 +448,13 @@ function refresh(c,b=blockAt(c.d,c.p),periodic=false){
    }
    if(lampType(target)===replacement){l.type=replacement;states[k]=target.permutation;migrated=true;}
   }
-  if(lampType(target)!==l.type){digits.clear(k);continue;}
+  if(lampType(target)!==l.type){digits.clear(k);clearOptic(k);continue;}
   // Import physical hardware state across unbind/rebind and older saved controller data.
   if(hasRemovableCounter(l.type)&&l.countdownRemoved===undefined&&states[k].getState(COUNTDOWN_FITTED)===false){
    updateCounterHardware(l,true);if(liveLamps[k]!==l)updateCounterHardware(liveLamps[k],true);migrated=true;
   }
-  const shown=display(timed,f,k,liveLamps[k]);
+  if(l.type===DUAL){paintDual(target,...outputDual(l,hasPower(k,l.type)&&!c.powerOff,restoring||!isCabinetType(lampType(b))));continue;}
+  const shown=migrated?display({...timed,lookup:{}},f,k,liveLamps[k]):phaseDisplay(plan,timed,f,k,liveLamps[k]);
    const blink=c.flashYellow&&!c.powerOff&&!restoring&&!isLaneIndicator(l.type)&&!isWarningBeacon(l.type)&&l.type!==RAIL_CROSSING;
    const warning=blink?warningDisplay(l,tick):null;
    const signal=warning&&isBus(l.type)?{...warning,glyph:'priority_round'+(shown.glyph.match(/_(r|u|ru)$/)?.[0]??'')}:warning??shown;
@@ -415,9 +466,9 @@ function refresh(c,b=blockAt(c.d,c.p),periodic=false){
   if(aspect==='green')grants.push(out);else setAspect(...out);
  }
  for(const out of grants)setAspect(...out);
- if(migrated)save(controller,c);
- const schedule=coordinated?(sameFaces&&last.rev===c.rev?last.schedule:waveSchedule(timed.busPriority?{...timed,busPriority:false}:timed,faces)):undefined;
- lampObservation.set(c,{rev:c.rev,f,faces,color,previewGlyphs,type:lampType(b),schedule,
+ if(migrated){invalidatePhasePlan(c);save(controller,c);}
+ const schedule=coordinated?(sameFaces&&last.rev===c.rev&&last.plan===plan?last.schedule:waveSchedule(timed.busPriority?{...timed,busPriority:false}:timed,faces)):undefined;
+ lampObservation.set(c,{rev:c.rev,f,faces,color,previewGlyphs,type:lampType(b),schedule,plan,
   ready:!!b&&!restoring&&loadedTargets.size===entries.length&&!destroyed.length});
 }
 world.afterEvents.worldLoad.subscribe(()=>{
@@ -441,7 +492,7 @@ world.afterEvents.worldLoad.subscribe(()=>{
    let repaired=removeLanePhaseMembers(c);
    for(const [lamp,l] of Object.entries(c.lamps)){
     if(bindings.has(lamp)||lamp!==key(c.d,l.p)){detach(c,lamp);repaired=true;}
-    else bindings.set(lamp,k);
+    else {bindings.set(lamp,k);if(l.type===DUAL){l.dual=resetDual(l);repaired=true;}}
    }
    if(repaired){c.rev++;if(!c.phases.some(p=>p.lamps.length))c.running=false;save(k,c);}else boxes.set(k,c);
   }catch(e){console.warn('[交通信号] 不能读取路口设置 '+id+': '+e)}
@@ -452,25 +503,38 @@ world.afterEvents.worldLoad.subscribe(()=>{
 system.runInterval(()=>{
  if(!ready)return;
  if(trafficForms.size||trafficDoors.size)sweepTrafficAccess();
- closeMount.step();
- if(monitorsAvailable)for(const [k,r] of monitorResets){
+ chunkPass=new Map();
+ try {
+ closeMount.step(now());
+ if(now()%20<5&&monitorsAvailable)for(const [k,r] of monitorResets){
   const b=blockAt(r.d,r.p);
   if(!b&&!monitorOwners.has(k))continue;
   if(!monitorOwners.has(k)&&lampType(b)===r.type)setMonitor(b,false);
   world.setDynamicProperty(MONITOR_RESET+k,undefined);monitorResets.delete(k);
  }
- for(const [k,r] of resets){
+ if(now()%20<5)for(const [k,r] of resets){
   const b=blockAt(r.d,r.p);
   if(!b&&!bindings.has(k))continue;
   if(b&&!bindings.has(k)&&isLamp(lampType(b)))rest(b);
   resets.delete(k);world.setDynamicProperty(VOID+k,undefined);
  }
  for(const [id,c] of boxes){
+  if(entirelyUnloaded(c)){
+   if(lampObservation.has(c)){lampObservation.delete(c);for(const k of Object.keys(c.lamps)){digits.clear(k);clearOptic(k);}}
+   continue;
+  }
+  // Active signals, flashers, rails, lanes and coordinated junctions
+  // keep the original five-tick timing. Only stopped static cabinets
+  // are audited once per second, staggered by coordinate.
+  if(!c.running&&!c.flashYellow&&!powerHold.has(id)&&!waves.has(id)&&
+     !Object.values(c.lamps).some(l=>isRailSignal(l.type)||isWarningBeacon(l.type)||isLaneIndicator(l.type))&&
+     observed(c)&&Math.floor(now()/5)%4!==((c.p.x+c.p.z)%4+4)%4)continue;
   const b=blockAt(c.d,c.p);
   if(b&&!isCabinetType(lampType(b))){removeBox(id,c);continue}
   refresh(c,b,true);
  }
  waves.sync((id,c)=>observed(c));
+ } finally {chunkPass=undefined;}
 },5);
 system.runInterval(()=>{
  if(ready)tickBoundFlames({world,traffic,boxes,bindings,readBlock:blockAt,lampType});
@@ -505,6 +569,16 @@ world.beforeEvents.playerInteractWithBlock.subscribe(e=>{
  if(!ready)return;
  let b=e.block,p=loc(b),type=lampType(b);const d=b.dimension.id,player=e.player;
  const link=e.itemStack?.typeId===LINKER;
+ if(isPortable(type)&&link){
+  e.cancel=true;
+  if(e.isFirstEvent)system.run(()=>{
+   if(ui.has(player.id))return;
+   if(!traffic.canUse(player)){msg(player,tr('trafficDenied'));return;}
+   launchLamp(player,()=>portableUI({player,b,Menu,tr,fail,traffic}));
+  });
+  return;
+ }
+
  if((type===CLOSE_MOUNT||isMountedSignal(type))&&isLamp(frameKind(e.itemStack?.typeId))){
   const item=e.itemStack.typeId,face=String(e.blockFace).toLowerCase(),mount=closeMount.installTarget(d,p,face,player.location);
   if(type===CLOSE_MOUNT||mount){
@@ -688,7 +762,7 @@ class Menu {
 }
 const compactType=(l)=>tr({
  'ct:motor':'uiMotor','ct:bicycle':'uiBike','ct:pedestrian':'uiWalk',
- 'ct:motor_bus':'uiBus','ct:countdown':'uiCountdown','ct:countdown_single':'uiCountdownSingle','ct:lane_indicator':'uiLaneIndicator','ct:warning_beacon':'uiWarningBeacon','ct:rail_crossing':'uiRailCrossing','ct:tram_signal':'uiTramSignal'
+ 'ct:lane_double':'dualLane','ct:motor_bus':'uiBus','ct:countdown':'uiCountdown','ct:countdown_single':'uiCountdownSingle','ct:lane_indicator':'uiLaneIndicator','ct:warning_beacon':'uiWarningBeacon','ct:rail_crossing':'uiRailCrossing','ct:tram_signal':'uiTramSignal'
  }[isMotorSignal(l.type)?'ct:motor':signalKind(l.type)]??'uiMotor');
 const bike=l=>signalKind(l?.type)==='ct:bicycle';
 const bikeDirs=['straight','left','right'];
@@ -754,7 +828,7 @@ function placedLamp(d,p,type,b=blockAt(d,p)){
   const direction=v.getState('ct:signal_direction');
   if(DIRECTIONS.includes(direction))l.direction=direction;
  }
- if(isBus(type)){const glyph=(busIdleArrow.get(key(d,p))??busSymbol(v)??'round').replace(/_(r|u|ru)$/,'');l.busArrow=glyph==='priority_round'?'round':glyph;}
+ if(isBus(type)){const glyph=(busIdleArrow.get(key(d,p))??busSymbol(opticalView(b))??'round').replace(/_(r|u|ru)$/,'');l.busArrow=glyph==='priority_round'?'round':glyph;}
  if(bike(l)){
   const d=v.getState('ct:bicycle_direction');if(bikeDirs.includes(d))l.bicycleDirection=d;
  }
@@ -789,7 +863,7 @@ async function editBeaconAppearance(player,k,d,p,showFrame=false){
 function setLooseArrow(b,value){
  if(isBus(lampType(b))){
   setLocalLampEntry(busIdleArrow,BUS_IDLE_ARROW,key(b.dimension.id,loc(b)),value);
-  b.setPermutation(setBus(b.permutation,value,'base'));return;
+  rest(b);return;
  }
  const type=universalMotorType(lampType(b));
  if(type&&type!==lampType(b)){
@@ -1288,6 +1362,7 @@ async function openBox(player,id){
    monitorButton(m);
    if(cabinet===LARGE)m.section(tr('waveSection')).action('waveTitle');
    const switches=cabinetSwitches(m,c,id,count>0);
+   if(Object.values(c.lamps).some(l=>l.type===DUAL))m.action('dualLane');
    const timer=system.runInterval(()=>{
     try{
      if(!m.form.isShowing())return;
@@ -1306,6 +1381,7 @@ async function openBox(player,id){
    else if(k==='junctionPreview')await openJunctionPreview(player,id,c,rev);
    else if(k==='uiSave')saveCabinetSwitches(player,id,c,rev,switches);
    else if(k==='railSettings')await junctionRail(player,id,c,rev);
+   else if(k==='dualLane'){const sel=await choose(player,tr('dualLane'),Object.entries(c.lamps).filter(([k,l])=>l.type===DUAL&&bindings.get(k)===id).map(([k,l])=>[k,faceLabel(c,l)]));if(sel!=='back'&&canOperateOpenCabinet(player,id)&&liveBox(player,id)===c&&c.rev===rev)await editDualLane(player,id,c,sel,c.lamps[sel],rev);}
    else if(k==='phases'||k==='autoPlan')await editPlan(player,id,c,rev,k==='autoPlan'?'auto':'open');
   }
  }catch(e){if(e!==CLOSED)throw e;}
@@ -1590,7 +1666,43 @@ function specialSignalPage(type){
  if(type===TRAM_SIGNAL)return specialTramMenu;
 }
 
+async function editDualLane(player,id,c,k,l,rev){
+ const state=normalizeDual(l), face=facing(c,l), opposite={east:'west',west:'east',south:'north',north:'south'};
+ const actual=blockAt(c.d,l.p);
+ const title=tr('dualLane');
+ const aName=raw(tr('dualFaceA'),' · ',tr(face?'face_'+face:'unknownFace'));
+ const bName=raw(tr('dualFaceB'),' · ',tr(face?'face_'+opposite[face]:'unknownFace'));
+ const phase=state.pending??(state.a==='green'?'a':state.b==='green'?'b':'closed');
+ const m=new Menu(player,title).text(tr('location',coord(l.p))).text(aName).text(bName);
+ const mode=m.select(tr('dualMode'),['independent','reversible'].map(x=>[x,tr('dualMode_'+x)]),state.mode);
+ const choices=['red','green','off'].map(x=>[x,tr('dualState_'+x)]);
+ const a=state.mode==='independent'?m.select(aName,choices,state.a):()=>state.a;
+ const b=state.mode==='independent'?m.select(bName,choices,state.b):()=>state.b;
+ const want=state.mode==='reversible'?m.select(tr('dualRequest'),[['closed',tr('dualBothRed')],['a',aName],['b',bName]],phase):()=> 'closed';
+ m.text(raw(tr('dualCurrent'),': ',tr('dualState_'+state.a),' / ',tr('dualState_'+state.b)));
+ m.text(tr('dualPreviewHint'));
+ if(state.pending)m.text(tr('dualClearing')).action('dualConfirm');
+ m.action('dualPreview').action('uiSave').action('unlink').back();
+ const r=await m.show();
+ if(r==='dualPreview'){
+  const p=saveDual(l,mode(),mode()===state.mode?a():'red',mode()===state.mode?b():'red',mode()===state.mode?want():'closed');
+  await new Menu(player,tr('dualPreview')).text(raw(aName,': ',tr('dualState_'+p.a))).text(raw(bName,': ',tr('dualState_'+p.b))).text(p.pending?tr('dualClearing'):tr('dualPreviewHint')).back().show();
+  if(canOperateOpenCabinet(player,id)&&liveBox(player,id)===c&&c.rev===rev)return editDualLane(player,id,c,k,l,rev);
+  return;
+ }
+ if(r!=='uiSave'&&r!=='dualConfirm'&&r!=='unlink')return;
+ if(!canOperateOpenCabinet(player,id)||liveBox(player,id)!==c||c.rev!==rev||bindings.get(k)!==id||!loaded(c.d,l.p,DUAL)||face!==facing(c,l)||lampType(actual)!==DUAL)throw fail('stale');
+ if(r==='unlink')return editSignalSettings(player,id,c,k,l,rev,()=>({}),false);
+ const next=change(id,c,rev,s=>{
+   const at=s.lamps[k];
+   if(r==='dualConfirm'){if(!state.pending||!hasPower(k,l.type)||c.powerOff||readOptic(actual,'ct:lane_a')!=='red'||readOptic(actual,'ct:lane_b')!=='red')throw fail('stale');at.dual=confirmDual(at);}
+   else at.dual=saveDual(at,mode(),mode()===state.mode?a():'red',mode()===state.mode?b():'red',mode()===state.mode?want():'closed');
+ },false);
+ if(r==='uiSave'||next.lamps[k].dual.pending)return editDualLane(player,id,next,k,next.lamps[k],next.rev);
+}
 async function editLampOptions(player,id,c,k,l,rev,fromLamp=false){
+ if(l.type===DUAL){if(!fromLamp)return editDualLane(player,id,c,k,l,rev);return;}
+
  if(isTimer(l.type))return editCountdownBoard(player,id,c,k,l,rev,fromLamp);
  return editSignalSettings(player,id,c,k,l,rev,specialSignalPage(l.type),fromLamp);
 }

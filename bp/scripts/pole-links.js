@@ -57,21 +57,22 @@ export function rootedShortArm(d,pos,links,profile,readShape){
 }
 export function poleArmTaper(d,pos,links,profile){
  if(!(links===1||links===2||links===4||links===8||links===5||links===10))return 'none';
- const seen=new Map();
+ const seen=new Map(), reads=new Map();
+ const cachedFind=(p,off)=>{const target={x:p.x+off[0],y:p.y+off[1],z:p.z+off[2]},k=target.x+','+target.y+','+target.z;if(!reads.has(k))reads.set(k,find(d,target,[0,0,0]));return reads.get(k);};
  function shape(p){
   const k=p.x+','+p.y+','+p.z;
   if(seen.has(k))return seen.get(k);
   // A border chunk is not air. Refuse a provisional taper without its actual topology.
-  const own=typeOf(find(d,p,[0,0,0]));
+  const own=typeOf(cachedFind(p,[0,0,0]));
   // The current position can be queried before placement; it is the one known virtual pole.
   const virtual=pos.x===p.x&&pos.y===p.y&&pos.z===p.z;
-  const a=typeOf(find(d,p,UP)), support=find(d,p,DOWN), b=typeOf(support);
+  const a=typeOf(cachedFind(p,UP)), support=cachedFind(p,DOWN), b=typeOf(support);
   let mask=0,result;
   if((isPolePart(own)||virtual)&&a!==undefined&&b!==undefined){
    let known=true;
    for(const [i,dir] of POLE_SIDES.entries()){
     const np=tipOffset(p,i), place=pos.x===np.x&&pos.y===np.y&&pos.z===np.z;
-    const n=place?'ct:pole':typeOf(find(d,p,dir));
+    const n=place?'ct:pole':typeOf(cachedFind(p,dir));
     if(n===undefined){known=false;break;}
     if(isPolePart(n))mask|=1<<i;
    }
@@ -150,7 +151,7 @@ function resolve(d,pos,b,p,id,resolvePermutation){
  const oldTaper=state(q,ARM_TAPER);
  if(oldTaper!==undefined)q=updateShape(q,profile,links,poleArmTaper(d,pos,links,profile));
  if(b&&q!==p)b.setPermutation(q);
- if(b&&oldTaper!==undefined&&(oldTaper!=='none'||state(q,ARM_TAPER)!=='none'))refreshArmHeads(b);
+ if(b&&q!==p&&oldTaper!==undefined&&(oldTaper!=='none'||state(q,ARM_TAPER)!=='none'))refreshArmHeads(b);
  return q;
 }
 export function updatePole(b,resolvePermutation){
@@ -177,7 +178,27 @@ export function poleComponent(system,resolvePermutation){
     });
    }catch{}
   },
-  onNeighborChanged({block}){deferMount(block);},
+  onNeighborChanged(e){
+   const block=e.block;let topology=false,relevant=true;
+   try{
+    const rows=e.getChanges?.();
+    if(rows){relevant=false;for(const c of rows){
+     const a=c.previousPermutation,b=c.blockPermutation,old=a?.type?.id,id=b?.type?.id;
+     const pole=isPolePart(old)||isPolePart(id);
+     if(pole&&(old!==id||[POLE_LINKS,PROFILE,ARM_TAPER].some(k=>state(a,k)!==state(b,k)))){topology=true;relevant=true;}
+     // Foundation geometry may change without changing type (slope state).
+     if(String(c.direction).toLowerCase()==='down')relevant=true;
+    }}
+   }catch{}
+   if(!relevant)return;
+   deferMount(block);
+   if(topology){
+    const d=block.dimension,p=coords(block);
+    for(const [x,y,z] of POLE_SIDES)for(let j=1;j<=4;j++){
+     const b=find(d,p,[x*j,y*j,z*j]);if(!isPolePart(typeOf(b)))break;deferMount(b);
+    }
+   }
+  },
   onNamedTick(e){
    if(e.name!=='xy_city_refresh'||!e.isMine())return;
    const block=e.block;

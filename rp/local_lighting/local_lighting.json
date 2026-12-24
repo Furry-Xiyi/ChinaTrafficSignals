@@ -1,0 +1,241 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:local_light_settings": {
+    "ct:signal_point_red": {
+      "light_color": "#FF2525",
+      "light_type": "point_light"
+    },
+    "ct:signal_point_yellow": {
+      "light_color": "#FFBD22",
+      "light_type": "point_light"
+    },
+    "ct:signal_point_green": {
+      "light_color": "#22FF57",
+      "light_type": "point_light"
+    },
+    "ct:bicycle": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:bicycle_horizontal": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:countdown": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:countdown_single": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:lane_double": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:lane_indicator": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:motor": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:motor_bus": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:motor_bus_horizontal": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:motor_horizontal": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:motor_left": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:motor_left_horizontal": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:motor_right": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:motor_right_horizontal": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:motor_round": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:motor_round_horizontal": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:motor_straight": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:motor_straight_horizontal": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:motor_uturn": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:motor_uturn_horizontal": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:mounted_bicycle": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:mounted_motor": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:mounted_motor_bus": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:mounted_pedestrian": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:pedestrian": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:rail_crossing": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:tram_signal": {
+      "light_color": "#F3FAFA",
+      "light_type": "point_light"
+    },
+    "ct:trim_bicycle": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:trim_bicycle_horizontal": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:trim_lane_double": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:trim_lane_indicator": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:trim_motor": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:trim_motor_horizontal": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:trim_motor_left": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:trim_motor_left_horizontal": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:trim_motor_right": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:trim_motor_right_horizontal": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:trim_motor_round": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:trim_motor_round_horizontal": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:trim_motor_straight": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:trim_motor_straight_horizontal": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:trim_motor_uturn": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:trim_motor_uturn_horizontal": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:trim_mounted_bicycle": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:trim_mounted_motor": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:trim_mounted_pedestrian": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:trim_pedestrian": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:trim_rail_crossing": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:trim_tram_signal": {
+      "light_color": "#F3FAFA",
+      "light_type": "point_light"
+    },
+    "ct:trim_warning_beacon": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:warning_beacon": {
+      "light_color": "#505050",
+      "light_type": "static_light"
+    },
+    "ct:camera_fill_light": {
+      "light_color": "#F3FAFA",
+      "light_type": "point_light"
+    },
+    "ct:fill_single_camera": {
+      "light_color": "#F3FAFA",
+      "light_type": "point_light"
+    },
+    "ct:fill_dual_camera": {
+      "light_color": "#F3FAFA",
+      "light_type": "point_light"
+    },
+    "ct:fill_single_camera_ir": {
+      "light_color": "#F3FAFA",
+      "light_type": "point_light"
+    },
+    "ct:fill_dual_camera_ir": {
+      "light_color": "#F3FAFA",
+      "light_type": "point_light"
+    }
+  }
+}

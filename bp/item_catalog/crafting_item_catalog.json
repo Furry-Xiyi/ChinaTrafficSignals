@@ -23,12 +23,13 @@
               "ct:countdown_single",
               "ct:rail_crossing",
               "ct:lane_indicator",
+              "ct:lane_double",
               "ct:warning_beacon"
             ]
           },
           {
             "group_identifier": {
-              "name": "itemGroup.name.xiyi_traffic_frames",
+              "name": "ct:itemGroup.name.xiyi_traffic_frames",
               "icon": "ct:white_signal_frame"
             },
             "items": [

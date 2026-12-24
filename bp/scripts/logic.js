@@ -27,7 +27,7 @@ export function beaconAspect(l,tick){
  return step>=30?'stop':step%10<5?'yellow':'dark';
 }
 export const LANE_INDICATOR='ct:lane_indicator';
-export const isLaneIndicator=type=>type===LANE_INDICATOR;
+export const isLaneIndicator=type=>type===LANE_INDICATOR||type==='ct:lane_double';
 export const laneMode=l=>l?.laneMode==='open'||l?.laneMode==='window'?l.laneMode:'closed';
 export function laneClockMinute(tick){
  return Number.isFinite(tick)?Math.floor((((tick+6000)%24000+24000)%24000)*1440/24000):null;
@@ -416,10 +416,27 @@ export function approachRows(c,facings){
 }
 const sequenceMovement=['straight','left','right','uturn'];
 const opposingAxes=[['north','south'],['east','west']];
+export function automaticApproachRows(c,rows){
+ const byFace=new Map();
+ for(const r of rows){
+  if(!r.face||!r.glyph||!sequenceMovement.includes(r.movement)||!r.group)continue;
+  if(!byFace.has(r.face))byFace.set(r.face,new Set());
+  byFace.get(r.face).add(r.group);
+ }
+ return rows.map(r=>{
+  if(!r.face||r.scope||(!r.glyph&&!['ct:pedestrian','ct:bicycle'].includes(r.type)))return r;
+  const groups=byFace.get(r.face);
+  if(!groups?.size)return {...r,scope:JSON.stringify([null,r.face,'auto-approach']),inferred:true};
+  if(groups.size!==1)return r;
+  const [group]=groups;
+  if(c.groups?.[group]?.auto===false)return r;
+  return {...r,scope:JSON.stringify([group,r.face]),inferred:true};
+ });
+}
 export function suggestPlan(c,facings){
  // A full rebuild. Running phases are not inputs: only the bound lights,
  // per-group automation preference, live bearing, and displayed movement.
- const rows=approachRows(c,facings), phases=[],pending=[],notes=[];
+ const rows=automaticApproachRows(c,approachRows(c,facings)), phases=[],pending=[],notes=[];
  const links=new Map(),made=new Map(),isolated=new Map();
  const bucket=r=>r.scope??'ungrouped:'+r.id;
  const enabled=r=>r.scope&&c.groups?.[r.group]?.auto!==false;

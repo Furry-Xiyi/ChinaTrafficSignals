@@ -1,0 +1,42 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "pack.name",
+    "description": "pack.description",
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ],
+    "uuid": "77e18a03-5b75-5554-86f7-d89b6b2d2a84",
+    "version": [
+      2026,
+      1223,
+      8
+    ]
+  },
+  "capabilities": [
+    "pbr"
+  ],
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "491522e1-7b14-56c8-8128-5bff83a987e6",
+      "version": [
+        2026,
+        1223,
+        8
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "026f4da8-bdff-53ab-87d6-7be13606f16a",
+      "version": [
+        2026,
+        1223,
+        8
+      ]
+    }
+  ]
+}

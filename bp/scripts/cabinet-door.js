@@ -1,5 +1,6 @@
 // Animation is thirteen eased block geometry states, not an entity or delayed client pack animation.
 // No persistent controller data gets dirtied by a player viewing the form.
+import {deferMount} from './defer.js';
 export const CABINET_STEP='ct:door_step', CABINET_LAST_STEP=12;
 export const CABINET_TRAVEL_TICKS=7;
 export function createCabinetDoor({system,world,controllerType,controllerTypes=controllerType?[controllerType]:['ct:controller','ct:controller_large','ct:controller_small'],onSupport=()=>{}}){
@@ -107,7 +108,19 @@ export function createCabinetDoor({system,world,controllerType,controllerTypes=c
   if(step!==0&&step!==CABINET_LAST_STEP)set(b,step>=CABINET_LAST_STEP/2?CABINET_LAST_STEP:0);
  }
  function register(registry){
-  registry.registerCustomComponent('ct:cabinet_door',{onTick:({block})=>{onSupport(block);reconcile(block);}});
+  const refresh=block=>{onSupport(block);reconcile(block);};
+  registry.registerCustomComponent('ct:cabinet_door',{
+   onPlace:({block})=>deferMount(block),
+   onNeighborChanged(e){
+    const b=e.block;
+    try{const face=b.permutation.getState('minecraft:cardinal_direction'),rear={north:'south',south:'north',east:'west',west:'east'}[face];
+     const rows=e.getChanges?.();if(rows&&!rows.some(c=>{const d=String(c.direction).toLowerCase();return d==='down'||b.typeId==='ct:controller_small'&&d===rear;}))return;
+    }catch{}
+    deferMount(b);
+   },
+   onNamedTick(e){if(e.name==='xy_city_refresh'&&e.isMine())refresh(e.block);},
+   onTick:({block})=>refresh(block)
+  });
  }
  return {toggle,isOpen,forget,reconcile,register};
 }
