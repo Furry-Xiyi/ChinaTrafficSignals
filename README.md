@@ -1,32 +1,65 @@
 # 惜忆城建1：国标交通信号灯
 
-机动车、非机动车、人行及公交信号灯、拼装灯杆和路口控制柜。
+**Xiyi City 1: Chinese Traffic Signals**
 
-## 下载与导入
+一款面向 Minecraft 基岩版现代城市道路的交通信号灯 Add-on，提供中国式路口信号设施、可配置联动逻辑和模块化安装组件。
 
-在 [Releases](../../releases/tag/v2026.1224.1) 下载 `City1-2026.1224.1-Low-State-Main.mcaddon` 后，用 Minecraft 基岩版打开，导入资源包和行为包。请以存档内的说明书为准。发布附件是基岩版 Add-on，不包含场景地图、测试世界或整合包。
+A traffic signal add-on for modern urban roads in Minecraft Bedrock Edition, featuring Chinese-style intersection equipment, configurable signal coordination and modular installation components.
 
-- 版本：`2026.1224.1`
-- SHA-256：`32722d755f7ae50e02a86c1c5cbb742d480f75b64ebf8fb2701594419b06ba5c`
+## 展示 / Gallery
 
-## 源码
+![惜忆城建1：国标交通信号灯 / Xiyi City 1: Chinese Traffic Signals (1)](docs/catalog/01.png)
 
-2026.1224.1: [Behavior Pack](bp) / [Resource Pack](rp)。此源码快照包含人行灯倒数 10 秒绿闪和多类信号灯入口识别；上方下载链接仍指向旧版附件。
+<details>
+<summary>更多展示 / More gallery views</summary>
 
-- Bedrock: ZIP the contents of each folder separately, with its manifest.json at the root. Rename those two archives to .mcpack and bundle them together in a .mcaddon ZIP.
-- NetEase ZIP layout: keep bp/manifest.json and rp/manifest.json directly under the archive root. This layout does not certify client compatibility.
+![惜忆城建1：国标交通信号灯 / Xiyi City 1: Chinese Traffic Signals (2)](docs/catalog/02.png)
 
+</details>
 
-## 许可
+图鉴由发布包的模型与贴图渲染，展示代表性状态；并非游戏实录。
 
-原创模组内容采用 GNU General Public License v3.0（GPL-3.0-only），详见 [LICENSE](LICENSE)。
-第三方素材仍遵循各自原许可，不因本仓库的许可而变更。详见 [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt)。
+Catalog images are rendered from the release-pack models and textures; representative states are shown, not in-game screenshots.
 
-## Latest package / 最新发布包
+## 主要内容 / Features
 
-[Release v2026.1224.1](../../releases/tag/v2026.1224.1)
+- **机动车、非机动车、公交、有轨电车及行人信号灯，支持多种灯面与倒计时。**  
+  Vehicle, bicycle, bus, tram and pedestrian signals, with multiple signal faces and countdown displays.
+- **路口配置器与多种控制柜，用于配置方向、相位及信号联动。**  
+  Intersection configuration tools and control cabinets for direction, phase and signal coordination.
+- **拼接灯杆、安装支架及道路监控设备，可用于多种路口布局。**  
+  Modular poles, mounting hardware and road monitoring equipment for different intersection layouts.
+- **主包与便携信号灯扩展分开提供，扩展包依赖主包。**  
+  The main add-on and portable signal extension are distributed separately; the extension requires the main pack.
 
-- `City1-2026.1224.1-Low-State-Main.mcaddon` — SHA-256 `32722d755f7ae50e02a86c1c5cbb742d480f75b64ebf8fb2701594419b06ba5c`
-- `City1-2026.1224.1-Low-State-Portable.mcaddon` — SHA-256 `14fe64ea09778c6064925e17dda137ea41819234831dbbfa0d8241a91d519c93`
+## 安装 / Installation
 
-Main sources: bp / rp. Portable: extensions/portable/bp and rp. NetEase is separately maintained.
+1. 从 [Releases](../../releases) 下载对应的 .mcaddon 文件。
+2. 使用 Minecraft 基岩版打开文件，在世界设置中启用配套行为包和资源包。
+3. 兼容的游戏版本、详细更新记录与已知问题以具体 Release 为准。
+
+1. Download the appropriate .mcaddon from [Releases](../../releases).
+2. Open it with Minecraft Bedrock Edition, then enable the matching behavior and resource packs in your world settings.
+3. Refer to the release notes for supported game versions, changes and known issues.
+
+便携信号灯扩展需要同时启用主包。
+
+Enable the main add-on when using the portable signal extension.
+
+## 源码与开发 / Source and development
+
+- [bp](bp) / [rp](rp)：国际版主包的行为包和资源包。 / Main international behavior and resource packs.
+- [extensions/portable](extensions/portable)：便携信号灯扩展源码。 / Portable signal extension source.
+- 构建时将各 pack 的内容分别压缩，确保 manifest.json 位于其根目录，再打包为 mcaddon。 / Build each pack with manifest.json at its archive root, then bundle the packs into an mcaddon.
+
+## 许可证与致谢 / License & attribution
+
+原创模组内容采用 **GPL-3.0-only（GNU General Public License v3.0）**，详见 [LICENSE](LICENSE)。第三方素材依原许可使用，不因本仓库的许可而重新授权。
+
+Original add-on content is licensed under **GPL-3.0-only (GNU General Public License v3.0)**; see [LICENSE](LICENSE). Third-party assets retain their original licenses.
+
+第三方素材详情 / Third-party material details: [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
+
+本项目是独立创作的 Minecraft Add-on，与 Mojang、Microsoft 无官方隶属关系。
+
+This is an independently created Minecraft add-on, not affiliated with or endorsed by Mojang, Microsoft.
