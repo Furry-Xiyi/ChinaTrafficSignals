@@ -1,5 +1,5 @@
 // Read-only view model for the DDUI intersection diagram.
-import {display,frame,warningDisplay,withBusPriority,DIRECTIONS,getSignalDirection,isBus,signalKind} from './logic.js';
+import {display,frame,warningDisplay,withBusPriority,DIRECTIONS,getSignalDirection,isBus,signalKind,isLaneIndicator,isWarningBeacon,isRailSignal,isTimer} from './logic.js';
 
 export const FACE_ORDER=['north','east','south','west','unknown'];
 const sortBY=(keys,lamps,axis)=>keys.sort((a,b)=>{
@@ -61,3 +61,34 @@ export function previewRowText(row,lamps,values){
  return row.kind==='flank'?a.slice(0,2).join(half)+full+full+a.slice(2).join(half):a.join(half);
 }
 
+
+// Use semantic rows instead of whitespace-based cross drawings: DDUI uses a
+// proportional font, so space-padded east/west columns shift with glyph width.
+export function groupedPreviewRows(lamps,faces){
+ const ordinary={},extra={};
+ for(const [id,l] of Object.entries(lamps)){
+  const special=isLaneIndicator(l.type)||isWarningBeacon(l.type)||isRailSignal(l.type)||isTimer(l.type);
+  (special?extra:ordinary)[id]=l;
+ }
+ function rowsFor(group,accessory){
+  const {dirs}=junctionRows(group,faces);
+  return FACE_ORDER.flatMap(face=>accessory?dirs[face].map(id=>({face,kind:"accessory",slots:[id]})):chunks(dirs[face],4).map(ids=>({face,kind:"direction",slots:ids})));
+ }
+ return {signals:rowsFor(ordinary,false),accessories:rowsFor(extra,true)};
+}
+export function groupedPreviewText(row,lamps,values){
+ const cell=id=>{
+  const lamp=lamps[id],v=values[id]??{}, aspect=v.aspect;
+  const colored=(a,g)=>(COLORS[a]??COLORS.dark)+g+"§r";
+  if(lamp.type==="ct:lane_double"){
+   const sides=v.dual??["off","off"];
+   return sides.map(a=>colored(a==="off"?"dark":a,a==="green"?"↑":a==="red"?"×":"●")).join("  ");
+  }
+  if(isLaneIndicator(lamp.type))return colored(aspect,aspect==="green"?"↑":aspect==="red"?"×":"●");
+  if(isWarningBeacon(lamp.type))return colored(aspect,aspect==="red"?"■":"●");
+  if(isRailSignal(lamp.type))return colored(aspect,aspect==="green"?"↑":aspect==="red"?"×":"●");
+  const icon=previewIcon(lamp,v);
+  return colored(icon.aspect,PREVIEW_GLYPHS[icon.kind])+(icon.bus?"§eᵇ§r":"");
+ };
+ return row.slots.map(cell).join("  ");
+}

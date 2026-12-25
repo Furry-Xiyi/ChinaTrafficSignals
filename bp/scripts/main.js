@@ -7,13 +7,13 @@ import {registerMonitorMount} from './monitor-mount.js';
 import "./xiyicity-manual/manual.js";
 import {monitoringDevices,monitorState,SMALL,MEDIUM,LARGE,MAX_JUNCTIONS,cabinetDeviceKind,canBind,createWaves,period,waveSchedule,validRoster,validateWave} from './cabinet-logic.js';
 
-import { world, system, ItemStack, BlockTypes, BlockPermutation, CommandPermissionLevel, PlayerPermissionLevel, CustomCommandParamType, CustomCommandStatus, CustomCommandSource } from '@minecraft/server';
+import { world, system, ItemStack, BlockTypes, BlockPermutation, BlockVolume, CommandPermissionLevel, PlayerPermissionLevel, CustomCommandParamType, CustomCommandStatus, CustomCommandSource } from '@minecraft/server';
 import {tickBoundFlames} from './bound-flames.js';
 import { createTrafficAccess, registerTrafficCommand } from './traffic-access.js';
 import { CustomForm, ObservableString, ObservableNumber, ObservableBoolean, ObservableUIRawMessage, DataDrivenScreenClosedReason } from '@minecraft/server-ui';
 import { isRailSignal, RAIL_CROSSING, TRAM_SIGNAL, TRAM_MOVEMENTS, tramMode, isLamp, isSignal, signalKind, isBus, isMotorSignal, universalMotorType, getSignalDirection, isLaneIndicator, isWarningBeacon, beaconMode, laneMode, laneIsOpen, parseLaneClock, removeLanePhaseMembers, DIRECTIONS, busSources, canShowCountdown, countdownSwitchState, hasRemovableCounter, updateCounterHardware, isTimer, display, MAX_LAMPS, MAX_PHASES, fresh, frame, coord, within, duration, detach, key, emptyPhase, warningDisplay, isTurn, insertGroupSequence, followingTurns, explicitGroup, sameLampGroup, groupedMotorLamps, ensureGroup, withBusPriority, poweredSchedule, suggestPlan, signalTimingIndices } from './logic.js';
 import { recognizeAddition } from './junction-recognition.js';
-import { junctionRows, rehearsalSteps, previewRowText, sampleJunctionView } from './junction-preview.js';
+import { groupedPreviewRows, rehearsalSteps, groupedPreviewText, sampleJunctionView } from './junction-preview.js';
 import { createCabinetDoor } from './cabinet-door.js';
 import { CLOSE_MOUNT,createCloseMount,isMountedSignal } from './close-mount.js';
 import {poleComponent,poleNeighbourChange} from './pole-links.js';
@@ -300,6 +300,11 @@ function restoreMonitors(){
   }
  }
 }
+function cabinetSummary(c,id){
+ const lampCount=Object.keys(c.lamps??{}).filter(k=>bindings.get(k)===id).length;
+ const deviceCount=Object.keys(c.devices??{}).filter(k=>monitorOwners.get(k)===id).length;
+ return tr('boundSummary',lampCount,deviceCount);
+}
 function monitorButton(m){
  if(monitorsAvailable)m.section(tr('monitorTitle')).action('monitorMenu');
 }
@@ -409,7 +414,7 @@ function refresh(c,b=blockAt(c.d,c.p),periodic=false){
  }
  if(destroyed.length){const affectsCycle=destroyed.some(k=>!(isWarningBeacon(c.lamps[k]?.type)||isRailSignal(c.lamps[k]?.type)));for(const k of destroyed)unbind(c,k,true);c.rev++;if(affectsCycle)stopAndRestart(c);save(controller,c);}
  if(destroyed.length)entries=Object.entries(c.lamps);
- const faces={},color={},previewGlyphs={},states={};
+ const faces={},color={},previewGlyphs={},previewDuals={},states={};
  const coordinated=waves.has(controller),last=coordinated&&observed(c);
  let timedLane=false,sameFaces=!!last?.schedule&&!destroyed.length;
  for(const [k,l] of entries){
@@ -453,7 +458,7 @@ function refresh(c,b=blockAt(c.d,c.p),periodic=false){
   if(hasRemovableCounter(l.type)&&l.countdownRemoved===undefined&&states[k].getState(COUNTDOWN_FITTED)===false){
    updateCounterHardware(l,true);if(liveLamps[k]!==l)updateCounterHardware(liveLamps[k],true);migrated=true;
   }
-  if(l.type===DUAL){paintDual(target,...outputDual(l,hasPower(k,l.type)&&!c.powerOff,restoring||!isCabinetType(lampType(b))));continue;}
+  if(l.type===DUAL){const sides=outputDual(l,hasPower(k,l.type)&&!c.powerOff,restoring||!isCabinetType(lampType(b)));paintDual(target,...sides);if(faces[k]){previewDuals[k]=sides;color[k]="dark";}continue;}
   const shown=migrated?display({...timed,lookup:{}},f,k,liveLamps[k]):phaseDisplay(plan,timed,f,k,liveLamps[k]);
    const blink=c.flashYellow&&!c.powerOff&&!restoring&&!isLaneIndicator(l.type)&&!isWarningBeacon(l.type)&&l.type!==RAIL_CROSSING;
    const warning=blink?warningDisplay(l,tick):null;
@@ -468,7 +473,7 @@ function refresh(c,b=blockAt(c.d,c.p),periodic=false){
  for(const out of grants)setAspect(...out);
  if(migrated){invalidatePhasePlan(c);save(controller,c);}
  const schedule=coordinated?(sameFaces&&last.rev===c.rev&&last.plan===plan?last.schedule:waveSchedule(timed.busPriority?{...timed,busPriority:false}:timed,faces)):undefined;
- lampObservation.set(c,{rev:c.rev,f,faces,color,previewGlyphs,type:lampType(b),schedule,plan,
+ lampObservation.set(c,{rev:c.rev,f,faces,color,previewGlyphs,previewDuals,type:lampType(b),schedule,plan,
   ready:!!b&&!restoring&&loadedTargets.size===entries.length&&!destroyed.length});
 }
 world.afterEvents.worldLoad.subscribe(()=>{
@@ -537,7 +542,7 @@ system.runInterval(()=>{
  } finally {chunkPass=undefined;}
 },5);
 system.runInterval(()=>{
- if(ready)tickBoundFlames({world,traffic,boxes,bindings,readBlock:blockAt,lampType});
+ if(ready)tickBoundFlames({world,traffic,boxes,bindings,readBlock:blockAt,lampType,sessions,canBind,within,key,makeVolume:(a,b)=>new BlockVolume(a,b),now:now()});
 },10);
 
 world.afterEvents.playerPlaceBlock.subscribe(({player,block})=>{
@@ -711,7 +716,7 @@ class Menu {
  /* Xiyi DDUI sections */
  constructor(player,title){this.player=player;this.form=new CustomForm(player,title,{topCloseButtonVisible:true});this.selected=undefined;this.count=0;this.lastKind=undefined;this.pendingRule=false;this.lastAction=undefined;}
  add(kind){
-  if(this.pendingRule&&this.lastKind&&this.lastKind!=='header')this.form.divider?.();
+  if(this.pendingRule&&this.lastKind&&this.lastKind!=='header'&&this.lastKind!=='toggle'&&kind!=='toggle')this.form.divider?.();
   this.pendingRule=false;this.lastKind=kind;
  }
  text(s){this.add('text');this.form.label(s);return this;}
@@ -970,7 +975,7 @@ async function directLamp(player,k,ref){
  try{
   const menu=new Menu(player,compactLamp(l)).text(tr('location',coord(p)));
   if(c)menu.text(tr('lampHere',l.number,coord(c.p)));
-  if(bike(l))menu.text(tr('bikeTurnHint'));
+  
   const direction=arrow?menu.select(tr('editDirection'),arrowDirs(l).map(v=>[v,tr('dir_'+v)]),arrow):()=>arrow;
   if(mounted)menu.text(tr('mountFrontOnly')).action('detach',tr('mountDetach'));
   if(color!==undefined&&color!=='none')menu.action('frame',tr('removeWhiteFrame'));
@@ -1201,7 +1206,7 @@ async function reviewLinks(player,s){
 async function smallMenu(player,id,c,rev){
  const lamps=Object.entries(c.lamps);
  const legacy=lamps.filter(([,l])=>!cabinetDeviceKind(l.type));
- const m=new Menu(player,tr('smallTitle')).text(tr('where',coord(c.p),lamps.length)).text(tr('smallHint'));
+ const m=new Menu(player,tr('smallTitle')).text(cabinetSummary(c,id));
  if(lamps.length<MAX_LAMPS)m.separate().action('addTitle');
  if(lamps.length)m.action('removeTitle');
  for(const kind of ['beacon','crossing','tram']){
@@ -1211,7 +1216,7 @@ async function smallMenu(player,id,c,rev){
  }
  monitorButton(m);
  if(legacy.length){
-  m.section(tr('smallLegacy')).text(tr('legacyHint',legacy.length)).text(elapsedStatus(c));
+  m.section(tr('smallLegacy')).text(tr('legacyHint',legacy.length));
  }
  const switches=cabinetSwitches(m,c,id,legacy.length>0);
  const k=await m.show();
@@ -1340,35 +1345,22 @@ async function openBox(player,id){
    if(cabinet===SMALL){if(await smallMenu(player,id,c,c.rev))return;continue;}
    const count=Object.keys(c.lamps).length,canPlan=phaseCandidates(c).some(([k,l])=>hasPower(k,l.type));
    const ready=withBusPriority(activeCycle(c)).phases.some(p=>p.lamps.length),rev=c.rev;
-   let lastStatus=elapsedStatus(c),stamp=JSON.stringify(lastStatus);
-   const m=new Menu(player,tr('controller')),status=new ObservableUIRawMessage(lastStatus);
+   const m=new Menu(player,tr('controller')).text(cabinetSummary(c,id));
    if(!count){
-    m.text(tr('welcome')).text(tr('howLink')).separate().action('addTitle');
+    m.action('addTitle');
    }else{
-    m.text(tr('where',coord(c.p),count));
-    if(ready||c.flashYellow||c.powerOff||Object.values(c.lamps).some(l=>isLaneIndicator(l.type)))m.text(status);
-    if(canPlan||ready||c.flashYellow)m.section(tr('phases'));
-    if(c.powerOff){ /* Manual cycle control is inactive while the cabinet is off. */ }
-    else if(c.flashYellow){ /* Yellow flashing is controlled by the switch below. */ }
-    else if(ready){ /* Cycle is controlled by the switch below. */ }
-    else if(canPlan){
-     m.text(tr('guidePlan'));
-     if(Object.values(c.lamps).some(l=>isMotorSignal(l.type)))m.action('autoPlan');
-    }else m.text(tr('needSignals'));
-    if(canPlan)m.action('phases',tr(ready?'phases':'manual'));
-    m.section(tr('groups')).action('manage').action('junctionPreview');
+    if(!canPlan&&!ready&&!c.powerOff&&!c.flashYellow)m.text(tr('needSignals'));
+    m.section(tr('groups')).action('manage',tr('manageCombined')).action('junctionPreview');
     if(Object.values(c.lamps).some(l=>isRailSignal(l.type)))m.action('railSettings');
    }
    monitorButton(m);
-   if(cabinet===LARGE)m.section(tr('waveSection')).action('waveTitle');
+   if(cabinet===LARGE)m.separate().action('waveTitle');
    const switches=cabinetSwitches(m,c,id,count>0);
    if(Object.values(c.lamps).some(l=>l.type===DUAL))m.action('dualLane');
    const timer=system.runInterval(()=>{
     try{
      if(!m.form.isShowing())return;
      if(liveBox(player,id)!==c||c.rev!==rev){m.form.close();return;}
-     const label=elapsedStatus(c),next=JSON.stringify(label);
-     if(stamp!==next){stamp=next;status.setData(label);}
     }catch{}
    },10);
    let k;
@@ -1382,7 +1374,7 @@ async function openBox(player,id){
    else if(k==='uiSave')saveCabinetSwitches(player,id,c,rev,switches);
    else if(k==='railSettings')await junctionRail(player,id,c,rev);
    else if(k==='dualLane'){const sel=await choose(player,tr('dualLane'),Object.entries(c.lamps).filter(([k,l])=>l.type===DUAL&&bindings.get(k)===id).map(([k,l])=>[k,faceLabel(c,l)]));if(sel!=='back'&&canOperateOpenCabinet(player,id)&&liveBox(player,id)===c&&c.rev===rev)await editDualLane(player,id,c,sel,c.lamps[sel],rev);}
-   else if(k==='phases'||k==='autoPlan')await editPlan(player,id,c,rev,k==='autoPlan'?'auto':'open');
+
   }
  }catch(e){if(e!==CLOSED)throw e;}
 }
@@ -1393,16 +1385,16 @@ async function openJunctionPreview(player,id,c,rev){
  const lamps=Object.fromEntries(Object.entries(c.lamps).filter(([k])=>bindings.get(k)===id).map(([k,l])=>[k,{...l,mountFacing:faces[k]}]));
  if(!Object.keys(lamps).length)return;
  const model=activeCycle({...c,lamps});
- const rows=junctionRows(lamps,faces),steps=rehearsalSteps(model);
+ const rows=groupedPreviewRows(lamps,faces),steps=rehearsalSteps(model);
  const fromObserved=(frame)=>{
   const data={};
-  for(const k of Object.keys(lamps))if(faces[k]&&faces[k]===frame.faces[k]&&frame.color[k])data[k]={aspect:frame.color[k],glyph:frame.previewGlyphs?.[k]};
+  for(const k of Object.keys(lamps))if(faces[k]&&faces[k]===frame.faces[k]&&frame.color[k])data[k]={aspect:frame.color[k],glyph:frame.previewGlyphs?.[k],dual:frame.previewDuals?.[k]};
   return data;
  };
  const previewSample=step=>{
   const tick=now(),values=sampleJunctionView(model,tick,step),laneWorldTick=readWorldTime();
   const holding=(powerHold.get(id)??0)>tick,laneState={...model,laneWorldTick,laneHold:holding,beaconTick:tick,beaconHold:holding};
-  for(const [k,l] of Object.entries(model.lamps))if(isLaneIndicator(l.type)||isWarningBeacon(l.type)||isRailSignal(l.type)){values[k]=display(laneState,{},k,l);values[k].aspect=previewAspect(l.type,values[k].aspect);}
+  for(const [k,l] of Object.entries(model.lamps))if(isLaneIndicator(l.type)||isWarningBeacon(l.type)||isRailSignal(l.type)){if(l.type===DUAL){values[k]={aspect:"dark",dual:outputDual(l,hasPower(k,l.type)&&!c.powerOff,holding)};continue;} values[k]=display(laneState,{},k,l);values[k].aspect=previewAspect(l.type,values[k].aspect);}
   for(const k of Object.keys(lamps))if(!model.lamps[k])values[k]={aspect:'dark'};
   return values;
  };
@@ -1419,22 +1411,22 @@ async function openJunctionPreview(player,id,c,rev){
   const current=liveBox(player,id);
   if(current!==c||current.rev!==rev)throw fail('stale');
   const step=steps[cursor],m=new Menu(player,tr('junctionPreview'));
-  const label=elapsedStatus(c),liveStatus=new ObservableUIRawMessage(label);
-  let stamp=JSON.stringify(label);
-  m.text(tr('previewReadOnly',Object.keys(lamps).length));
-  m.text(step?tr('previewStep',step.index,step.phase.busLead?tr('busLead'):stepName(c,step.phase),tr(step.segment),step.seconds):liveStatus);
+  m.text(cabinetSummary(c,id));
+  if(step)m.text(tr('previewStep',step.index,step.phase.busLead?tr('busLead'):stepName(c,step.phase),tr(step.segment),step.seconds));
   const initial=step?previewSample(step):getLive(),targets=[];
   if(step)for(const k of Object.keys(initial))if(!faces[k]||observed(c)&&observed(c).faces[k]!==faces[k])delete initial[k];
-  function band(list){
+  const rowLabel=row=>tr(row.face==="unknown"?"previewUnknown":"previewFace_"+row.face);
+  const rowMessage=(row,icons)=>row.kind==="accessory"?raw(rowLabel(row),"  ",compactLamp(lamps[row.slots[0]]),"  ",icons):raw(rowLabel(row),"  ",icons);
+  function band(list,title){
+   if(!list.length)return;
+   m.section(tr(title));
    for(const row of list){
-    const text=previewRowText(row,lamps,initial),obs=new ObservableUIRawMessage(raw(text));
+    const text=groupedPreviewText(row,lamps,initial),obs=new ObservableUIRawMessage(rowMessage(row,text));
     m.text(obs);targets.push({row,text,obs});
    }
   }
-  if(rows.north.length){m.text(tr('previewNorth'));band(rows.north);}
-  if(rows.middle.length){m.text(tr('previewSides'));band(rows.middle);}
-  if(rows.south.length){band(rows.south);m.text(tr('previewSouth'));}
-  if(rows.unknown.length){m.text(tr('previewUnknown'));band(rows.unknown);}
+  band(rows.signals,"previewSignals");
+  band(rows.accessories,"previewAccessories");
   m.separate().text(tr('previewLegend'));
   if(steps.length){
    if(step){
@@ -1449,10 +1441,8 @@ async function openJunctionPreview(player,id,c,rev){
     const latest=liveBox(player,id);
     if(latest!==c||latest.rev!==rev){m.form.close();return;}
     if(step)return;
-    const label=elapsedStatus(c),next=JSON.stringify(label);
-    if(stamp!==next){stamp=next;liveStatus.setData(label);}
     const fresh=getLive();
-    for(const t of targets){const text=previewRowText(t.row,lamps,fresh);if(text!==t.text){t.text=text;t.obs.setData(raw(text));}}
+    for(const t of targets){const text=groupedPreviewText(t.row,lamps,fresh);if(text!==t.text){t.text=text;t.obs.setData(rowMessage(t.row,text));}}
    }catch{try{m.form.close();}catch{}}
   },10);
   let cmd;
@@ -1534,12 +1524,15 @@ async function lampShelf(player,id){
    groups.get(scope).lamps.push(row);
   }
   const actions=[];
+  const canPlan=phaseCandidates(c).some(([key,lamp])=>hasPower(key,lamp.type)), ready=withBusPriority(activeCycle(c)).phases.some(p=>p.lamps.length);
+  if(canPlan)actions.push(['phases',tr(ready?'phases':'manual')]);
   if(Object.keys(c.lamps).length<MAX_LAMPS)actions.push(['add',tr('newGroup')]);
   if(Object.values(c.lamps).some(l=>isMotorSignal(l.type)))actions.push(['auto',tr('autoPlan')]);
   const title=g=>g?groupTitle(c,g):tr('ungroupedLamps');
-  const k=await choose(player,tr('manage'),[...groups].map(([key,v])=>[key,tr('faceCount',title(v.g),v.lamps.length)]),{hint:tr('groupShelfHint'),actions,cursor});
+  const k=await choose(player,tr('manageCombined'),[...groups].map(([key,v])=>[key,tr('faceCount',title(v.g),v.lamps.length)]),{actions,cursor});
   if(k==='back')return;
   if(c.rev!==rev||liveBox(player,id)!==c)throw fail('stale');
+  if(k==='phases'){await editPlan(player,id,c,rev,'open');continue;}
   if(k==='auto'){await editPlan(player,id,c,rev,'auto');continue;}
   if(k==='add'){beginLinks(player,id,c,false);return true;}
   const group=groups.get(k);if(!group)continue;
@@ -1574,8 +1567,8 @@ function lampSchedule(c,k,l){
 }
 
 async function noBoxCountdownMenu(player,ref){
- const m=new Menu(player,compactType(ref)).section(tr('timerMenuBinding'),false)
-  .text(tr('timerMenuUnbound')).text(tr('timerHelp'));
+ const m=new Menu(player,compactType(ref))
+  .text(tr('timerMenuUnbound'));
  await m.show();
 }
 
@@ -1639,23 +1632,23 @@ async function editCountdownBoard(player,id,c,k,l,rev,fromLamp){
 
 
 function specialBusMenu(m,{d}){
- m.section(tr('specialBusFollow')).text(tr('busHelp')).action('busSetup');
+ m.action('busSetup');
  return {};
 }
 function specialLaneMenu(m){
- m.section(tr('specialLaneControl')).text(tr('laneControlHint'));
+ m.text(tr('laneControlHint'));
  return {};
 }
 function specialBeaconMenu(m){
- m.section(tr('specialBeaconControl'));
+
  return {};
 }
 function specialCrossingMenu(m,{railDraft}){
- m.section(tr('specialCrossingControl')).text(tr('railHelp'));
+ m.text(tr('railHelp'));
  return {};
 }
 function specialTramMenu(m,{tramDraft}){
- m.section(tr('specialTramControl')).text(tr('tramHelp'));
+ m.text(tr('tramHelp'));
  return {};
 }
 function specialSignalPage(type){
@@ -1741,7 +1734,7 @@ async function editSignalSettings(player,id,c,k,l,rev,special,fromLamp){
    if(indices.length||group)m.section(tr(bus?'specialBusTiming':'phases'));
    if(indices.length)m.action('signalTiming');
   }
-  if(special)m.section(tr('specialBinding')).text(tr('specialBoundBox',coord(c.p)));
+  if(special)m.separate().text(tr('specialBoundBox',coord(c.p)));
   else m.separate();
   m.action('unlink').separate();
   const power=cabinetLampToggle(m,player,id,c,k,l,on);
@@ -2053,7 +2046,7 @@ async function editPlan(player,id,c,rev,entry,proposal){
    if(k==='back'){stack.pop();continue;}
    const next=[...phases];next.splice(index,1);next.splice(k,0,p);list(next,k);
   }else if(kind==='missing'){
-   const k=await menu('pendingTitle',state.missing.map(([key,l])=>[key,faceLabel(c,l)]),{hint:tr('pendingHint')});
+   const k=await menu('pendingTitle',state.missing.map(([key,l])=>[key,faceLabel(c,l)]),{});
    if(k==='back'){stack.pop();continue;}
    if(phases.length>=MAX_PHASES){msg(player,tr('phaseLimit'));continue;}
    let at=phases.length;
@@ -2086,7 +2079,7 @@ async function editPlan(player,id,c,rev,entry,proposal){
     const next=[...phases];next.splice(index,state.mode==='edit'?1:0,state.step);list(next,index);
    }
   }else if(kind==='face'){
-   const group=await menu('whichSide',groupChoices.map(([v,lights])=>[v,tr('faceCount',groupTitle(c,v),lights.length)]),{hint:tr('faceHint')});
+   const group=await menu('whichSide',groupChoices.map(([v,lights])=>[v,tr('faceCount',groupTitle(c,v),lights.length)]),{});
    if(group==='back')stack.pop();else push('chain',phases,{order:[],group});
   }else if(kind==='chain'){
    const {group,order}=state;
