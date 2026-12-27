@@ -1,5 +1,5 @@
 // Read-only view model for the DDUI intersection diagram.
-import {display,frame,warningDisplay,withBusPriority,DIRECTIONS,getSignalDirection,isBus,signalKind,isLaneIndicator,isWarningBeacon,isRailSignal,isTimer} from './logic.js';
+import {display,frame,warningDisplay,withBusPriority,DIRECTIONS,getSignalDirection,isBus,signalKind,isLaneIndicator,isWarningBeacon,isRailSignal,isTimer,isLedGuide,ledGuideVisual} from './logic.js';
 
 export const FACE_ORDER=['north','east','south','west','unknown'];
 const sortBY=(keys,lamps,axis)=>keys.sort((a,b)=>{
@@ -35,7 +35,7 @@ export function sampleJunctionView(c,t,step=null,restoring=false){
  // A readable instant inside on-pulse is used, even for a one-second green.
  const f=step?{phase,segment:step.segment,elapsed:10}:frame(timed,t);
  return Object.fromEntries(Object.entries(timed.lamps).map(([id,l])=>[
-  id,!step&&c.flashYellow&&!c.powerOff&&!restoring?warningDisplay(l,t):display(step?{...timed,powerOff:false}:timed,f,id,l)
+  id,(()=>{const active=step?{...timed,powerOff:false}:timed;const shown=display(active,f,id,l);if(!step&&c.flashYellow&&!c.powerOff&&!restoring)return isLedGuide(l.type)?{...shown,aspect:shown.glyph&&t%20<10?'yellow':'dark'}:warningDisplay(l,t);return ledGuideVisual(active,f,id,shown);})()
  ]));
 }
 const KIND=new Set(DIRECTIONS);

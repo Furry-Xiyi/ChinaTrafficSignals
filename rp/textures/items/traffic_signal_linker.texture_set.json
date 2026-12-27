@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "traffic_signal_linker",
+    "metalness_emissive_roughness": "traffic_signal_linker_mer",
+    "normal": "traffic_signal_linker_normal"
+  }
+}

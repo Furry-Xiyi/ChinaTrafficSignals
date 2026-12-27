@@ -1,17 +1,45 @@
-import {POSES} from './bound-flame-data.js';
+import {uprightCorrection} from './upright-clearance.js';
+import {POSES,MONITOR_POSES} from './bound-flame-data.js';
 const LINKER='ct:linker', EFFECT='ct:green_bound_flame';
 const RANGE=32, LIMIT=12;
 const SELECTED='ct:yellow_selection_flame', AVAILABLE='ct:red_selection_flame';
-const scanCache=new WeakMap(), includeTypes=Object.keys(POSES), CELL=16;
+const scanCache=new WeakMap(), lampTypes=Object.keys(POSES), monitorTypes=Object.keys(MONITOR_POSES), CELL=16;
+// Player.spawnParticle returns void; no private emitter deletion API exists.
+// Renew finite steady emitters only before expiry, not every 10-tick snapshot.
+// Expired entries are pruned on every pass so exiting context cannot renew.
+const leases=new Map(), BOUND_TICKS=50, SELECTION_TICKS=20;
+function beginLeases(player,now){
+ const dimension=player.dimension.id;
+ let row=leases.get(player.id);
+ if(!row||row.dimension!==dimension){
+  row={dimension,entries:new Map(),seen:new Set()};leases.set(player.id,row);
+ }
+ row.seen.clear();
+ return row;
+}
+function showFlame(player,row,effect,spot,now){
+ const signature=effect+':'+spot.x+','+spot.y+','+spot.z;
+ row.seen.add(signature);
+ const due=row.entries.get(signature);
+ if(due!==undefined&&now<due)return;
+ player.spawnParticle(effect,spot);
+ row.entries.set(signature,now+(effect===EFFECT?BOUND_TICKS:SELECTION_TICKS));
+}
+function endLeases(row,now){for(const [id,due] of row.entries)if(due<=now&&!row.seen.has(id))row.entries.delete(id);}
+
 
 export function position(raw,b,p) {
- const row=POSES[raw];
+ const device=MONITOR_POSES[raw];
+ const row=device?device[b.permutation.getState('ct:monitor_mount_type')]:POSES[raw];
  if(!row)return;
- let point=row[0];
- for(const [conditions,other] of row[1]){
-  if(conditions.every(([name,value])=>b.permutation.getState(name)===value))point=other;
+ let point=row;
+ const perm=b.permutation;
+ while(typeof point[0]==='string'){
+  const [name,cases,otherwise]=point;
+  point=cases[perm.getState(name)]??otherwise;
  }
  let [x,y,z]=point;
+ if(!device&&b.permutation.getState('ct:arm_back_fit')==='upright')z-=uprightCorrection(raw);
  switch(b.permutation.getState('minecraft:cardinal_direction')){
   case 'south': [x,z]=[-x,-z];break;
   case 'west': [x,z]=[z,-x];break;
@@ -35,14 +63,16 @@ function createScan(origin,dimension,tick){
  tiles.sort((a,b)=>a.d-b.d);
  return {center,tiles,cursor:0,again:tick};
 }
-export function tickSelectionFlames({player,session,bindings,readBlock,lampType,canBind,within,key,makeVolume,now,budget}){
+export function tickSelectionFlames({player,session,bindings,monitorOwners,readBlock,lampType,canBind,within,key,makeVolume,now,budget,lease}){
  const dim=player.dimension, origin=player.location,d=dim.id;
- const box=session.box;
+ const box=session.box,monitor=session.monitor===true;
+ const owners=monitor?monitorOwners:bindings,includeTypes=monitor?monitorTypes:lampTypes;
+ if(!owners)return;
  const cabinet=readBlock(d,box.p)?.typeId;
  if(!cabinet)return;
  let cache=scanCache.get(session);
- if(!cache||Math.max(...['x','y','z'].map(k=>Math.abs(origin[k]-cache.center[k])))>=8){
-  cache=createScan(origin,dim,now);scanCache.set(session,cache);
+ if(!cache||cache.monitor!==monitor||cache.dimension!==d||Math.max(...['x','y','z'].map(k=>Math.abs(origin[k]-cache.center[k])))>=8){
+  cache=createScan(origin,dim,now);cache.monitor=monitor;cache.dimension=d;scanCache.set(session,cache);
  }
  if(cache.cursor>=cache.tiles.length&&now>=cache.again){cache.cursor=0;}
  for(let i=0;i<4&&budget.remaining>0&&cache.cursor<cache.tiles.length;i++){
@@ -66,29 +96,38 @@ export function tickSelectionFlames({player,session,bindings,readBlock,lampType,
  let shown=0;
  for(const [priority,dist,id,pos] of rows){
   if(shown>=64)break;
-  if(dist>RANGE*RANGE||bindings.has(id)||!within(box.p,pos))continue;
+  if(dist>RANGE*RANGE||owners.has(id)||!within(box.p,pos))continue;
   try{
    const block=readBlock(d,pos),type=lampType(block);
-   if(!block||!POSES[block.typeId]||!canBind(cabinet,type))continue;
+   if(!block||!(monitor?MONITOR_POSES:POSES)[block.typeId]||!canBind(cabinet,type))continue;
+   if(monitor&&typeof block.permutation.getState('ct:monitor_active')!=='boolean')continue;
+   if(priority===0&&selected.get(id)?.type!==type)continue;
    const spot=position(block.typeId,block,pos);
    if(!spot)continue;
-   player.spawnParticle(priority===0?SELECTED:AVAILABLE,spot);shown++;
+   showFlame(player,lease,priority===0?SELECTED:AVAILABLE,spot,now);shown++;
   }catch{}
  }
 }
-export function tickBoundFlames({world,traffic,boxes,bindings,readBlock,lampType,sessions,canBind,within,key,makeVolume,now=0}) {
- const dims=new Map(),budget={remaining:8};
+export function tickBoundFlames({world,traffic,boxes,bindings,monitorOwners,readBlock,lampType,sessions,canBind,within,key,makeVolume,now=0}) {
+ const dims=new Map(),budget={remaining:8},active=new Set(),online=new Set();
  for(const p of world.getAllPlayers()){
+  online.add(p.id);
   try{
-   const s=sessions?.get(p.id), selection=s&&!s.monitor&&!s.remove&&!s.invalid&&boxes.get(s.id)===s.box&&s.rev===s.box.rev&&s.box.d===p.dimension.id&&traffic.canOpen(p,s.box.owner);
+   const s=sessions?.get(p.id), selection=s&&!s.remove&&!s.invalid&&boxes.get(s.id)===s.box&&s.rev===s.box.rev&&s.box.d===p.dimension.id&&traffic.canOpen(p,s.box.owner);
    if(!selection&&!traffic.isAdministrator(p))continue;
    if(p.getComponent('minecraft:equippable')?.getEquipment('Mainhand')?.typeId!==LINKER)continue;
-   if(selection){tickSelectionFlames({player:p,session:s,bindings,readBlock,lampType,canBind,within,key,makeVolume,now,budget});continue;}
+   const lease=beginLeases(p,now);active.add(p.id);
+   if(selection){tickSelectionFlames({player:p,session:s,bindings,monitorOwners,readBlock,lampType,canBind,within,key,makeVolume,now,budget,lease});endLeases(lease,now);continue;}
    const dimension=p.dimension.id, origin=p.location;
    if(!dims.has(dimension)){
     dims.set(dimension,[]);
     for(const [cabinet,record] of boxes){
      if(record.d!==dimension)continue;
+     if(monitorOwners&&record.devices){
+      for(const [k,device] of Object.entries(record.devices)){
+       if(monitorOwners.get(k)===cabinet&&MONITOR_POSES[device.type])dims.get(dimension).push(device);
+      }
+     }
      for(const [key,lamp] of Object.entries(record.lamps??{})){
       if(bindings.get(key)===cabinet&&POSES[lamp.type])dims.get(dimension).push(lamp);
      }
@@ -109,10 +148,12 @@ export function tickBoundFlames({world,traffic,boxes,bindings,readBlock,lampType
      if(!b||lampType(b)!==l.type)continue;
      const spot=position(b.typeId,b,l.p);
      if(!spot)continue;
-     p.spawnParticle(EFFECT,spot);
+     showFlame(p,lease,EFFECT,spot,now);
      shown++;
     }catch{}
    }
+   endLeases(lease,now);
   }catch{}
  }
+ for(const [id,row] of leases){if(!online.has(id)){leases.delete(id);continue;}if(!active.has(id)){row.seen.clear();endLeases(row,now);if(!row.entries.size)leases.delete(id);}}
 }

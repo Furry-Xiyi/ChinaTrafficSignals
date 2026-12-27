@@ -129,18 +129,42 @@ export function portableComponent(){
  };
 }
 system.beforeEvents.startup.subscribe(({blockComponentRegistry})=>blockComponentRegistry.registerCustomComponent('ct:portable_pair',portableComponent()));
-// Both halves removed by commands/explosions may have no remaining block tick.
-system.runInterval(()=>{
- for(const [k,e] of cache)try{if(!e.isValid)cache.delete(k);}catch{cache.delete(k);}
- for(const dimId of ['overworld','nether','the_end'])try{
-  const d=world.getDimension(dimId);
-  for(const e of d.getEntities({type:OPTIC})){
-   const p=e.location,b=d.getBlock({x:Math.floor(p.x),y:Math.floor(p.y+.01),z:Math.floor(p.z)});
-   if(!b)continue; // Unavailable chunk is not an empty block.
-   const h=neighbor(b,1);if(!h)continue;
-   if(b.typeId!==BASE||h.typeId!==HEAD){e.remove();continue;}
-   const cached=cache.get(idOf(b));if(cached?.isValid&&cached.id!==e.id){e.remove();continue;}
-   cache.set(idOf(b),e);
-  }
+// Native block ticks handle phase timing. Recover loaded saved optics once,
+ // then audit only known entities. A command that removes both halves still
+ // receives bounded orphan cleanup, even when no block tick remains.
+const pendingOptics=new Map();
+function admitPortable(e){
+ try{
+  if(!e?.isValid||e.typeId!==OPTIC)return;
+  const d=e.dimension,p=e.location,b=d.getBlock({x:Math.floor(p.x),y:Math.floor(p.y+.01),z:Math.floor(p.z)});
+  if(!b){pendingOptics.set(e.id,e);return;}
+  const h=neighbor(b,1);if(!h){pendingOptics.set(e.id,e);return;}
+  pendingOptics.delete(e.id);
+  if(b.typeId!==BASE||h.typeId!==HEAD){e.remove();return;}
+  const key=idOf(b),old=cache.get(key);if(old?.isValid&&old.id!==e.id){e.remove();return;}
+  cache.set(key,e);
  }catch{}
-},80);
+}
+const watches=typeof world.afterEvents.entityLoad?.subscribe==='function';
+function recoverPortable(){
+ for(const name of ['overworld','nether','the_end'])try{
+  for(const e of world.getDimension(name).getEntities({type:OPTIC}))admitPortable(e);
+ }catch{}
+}
+world.afterEvents.worldLoad?.subscribe(recoverPortable);
+if(watches)world.afterEvents.entityLoad.subscribe(({entity})=>{if(entity.typeId===OPTIC)system.run(()=>admitPortable(entity));});
+let auditIterator;
+system.runInterval(()=>{
+ if(!watches&&system.currentTick%80<5)recoverPortable();
+ for(let n=0;n<16;n++){
+  if(!auditIterator)auditIterator=cache.entries();
+  const row=auditIterator.next();if(row.done){auditIterator=undefined;break;}
+  const [key,e]=row.value;try{if(!e.isValid){cache.delete(key);continue;}admitPortable(e);if(!e.isValid)cache.delete(key);}catch{cache.delete(key);}
+ }
+ let count=0;for(const [id,e]of pendingOptics){if(count++>=8)break;pendingOptics.delete(id);admitPortable(e);}
+},5);
+const dualArmStates=i=>Number.isInteger(i)&&((i>=65&&i<=91)||(i>=92&&i<=111&&(i-96)%5===0)||(i>=112&&i<=119));
+export function dualHangerValid(face,above){
+ try{if(String(face).toLowerCase()!=="down"||!above)return false;const p=above.permutation;const g=p.getState("ct:rod_group"),i=p.getState("ct:rod_index");return ["ct:pole","ct:pole_slope_foot"].includes(above.typeId)&&dualArmStates(g*15+i);}catch{return false;}
+}
+system.beforeEvents.startup.subscribe(({blockComponentRegistry})=>blockComponentRegistry.registerCustomComponent("ct:dual_hanger",{beforeOnPlayerPlace(e){let above;try{above=e.block.above();}catch{}if(!dualHangerValid(e.face,above))e.cancel=true;}}));

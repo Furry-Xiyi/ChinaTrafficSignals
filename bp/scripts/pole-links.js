@@ -3,6 +3,7 @@ import {deferMount} from './defer.js';
 import {refreshArmHeads} from './arm-fit.js';
 import {isPolePart,poleProfile} from './logic.js';
 import {groundProfile,fitPole} from './slope-mount.js';
+import {emptySlopeSpace,sameEmptyChange,slopeReads,stateSignature,dependencyMemo,profileID} from './slope-kit/cache.js';
 export const POLE_LINKS='ct:pole_links';
 const PROFILE='ct:pole_profile';
 export const POLE_SIDES=Object.freeze([[0,0,-1],[1,0,0],[0,0,1],[-1,0,0]].map(Object.freeze));
@@ -11,7 +12,7 @@ const typeOf=b=>{try{return b?.typeId;}catch{return undefined;}};
 const coords=b=>({x:b.x,y:b.y,z:b.z});
 // A solid neighbor is not a vertical connection for a horizontal arm.
 function isGroundedPole(support,type,links,id){
- if(links!==0||id==='ct:arm'||id==='ct:arm_end')return false;
+ if(links!==0||emptySlopeSpace(support))return false;
  return !!groundProfile(support)||(support.isSolid??(!support.isAir&&!support.isLiquid&&!['minecraft:air','minecraft:water','minecraft:lava'].includes(type)));
 }
 function find(d,p,[x,y,z]){
@@ -55,10 +56,10 @@ export function rootedShortArm(d,pos,links,profile,readShape){
  }
  return false;
 }
-export function poleArmTaper(d,pos,links,profile){
+export function poleArmTaper(d,pos,links,profile,read){
  if(!(links===1||links===2||links===4||links===8||links===5||links===10))return 'none';
- const seen=new Map(), reads=new Map();
- const cachedFind=(p,off)=>{const target={x:p.x+off[0],y:p.y+off[1],z:p.z+off[2]},k=target.x+','+target.y+','+target.z;if(!reads.has(k))reads.set(k,find(d,target,[0,0,0]));return reads.get(k);};
+ const seen=new Map(),get=read??slopeReads(d);
+ const cachedFind=(p,off)=>get(p.x+off[0],p.y+off[1],p.z+off[2]);
  function shape(p){
   const k=p.x+','+p.y+','+p.z;
   if(seen.has(k))return seen.get(k);
@@ -126,17 +127,18 @@ export function poleArmTaper(d,pos,links,profile){
  const back=Math.log2(links),mid=tipOffset(pos,back),begin=tipOffset(tipOffset(mid,back),back);
  return startDirection(begin,shape(begin))===opposite(back)?'thin':'none';
 }
-export function poleState(d,pos,old,id){
+export function poleState(d,pos,old,id,read){
+ const get=read??slopeReads(d),at=off=>get(pos.x+off[0],pos.y+off[1],pos.z+off[2]);
  let links=state(old,POLE_LINKS);
  links=Number.isInteger(links)&&links>=0&&links<=15?links:0;
  for(const [i,s] of POLE_SIDES.entries()){
-  const neighbor=typeOf(find(d,pos,s));
+  const neighbor=typeOf(at(s));
   // An unavailable adjacent chunk is not air. Keep its previous bit until
   // the owner's next tick can see a real loaded neighbor.
   if(neighbor===undefined)continue;
   links=isPolePart(neighbor)?links|(1<<i):links&~(1<<i);
  }
- const a=find(d,pos,UP),b=find(d,pos,DOWN),above=typeOf(a),below=typeOf(b);
+ const a=at(UP),b=at(DOWN),above=typeOf(a),below=typeOf(b);
  let profile=state(old,PROFILE);
  if(above!==undefined&&below!==undefined){
   const up=isPolePart(above),down=isPolePart(below);
@@ -144,19 +146,26 @@ export function poleState(d,pos,old,id){
  }
  return {links,profile};
 }
-function resolve(d,pos,b,p,id,resolvePermutation){
- const {links,profile}=poleState(d,pos,p,id);
- const fitted=resolvePermutation?fitPole(p,id,{links,profile},find(d,pos,DOWN),resolvePermutation):undefined;
+function resolve(d,pos,b,p,id,resolvePermutation,read=slopeReads(d)){
+ const {links,profile}=poleState(d,pos,p,id,read);
+ const fitted=resolvePermutation?fitPole(p,id,{links,profile},read(pos.x,pos.y-1,pos.z),resolvePermutation):undefined;
  let q=fitted??p;
  const oldTaper=state(q,ARM_TAPER);
- if(oldTaper!==undefined)q=updateShape(q,profile,links,poleArmTaper(d,pos,links,profile));
+ if(oldTaper!==undefined)q=updateShape(q,profile,links,poleArmTaper(d,pos,links,profile,read));
  if(b&&q!==p)b.setPermutation(q);
  if(b&&q!==p&&oldTaper!==undefined&&(oldTaper!=='none'||state(q,ARM_TAPER)!=='none'))refreshArmHeads(b);
  return q;
 }
+const poleMemo=dependencyMemo(b=>{
+ if(!b)return undefined;
+ // The taper algorithm only reads pole type, not saved angle/links. Other
+ // blocks are physical supports; authored ground state is shape-sensitive.
+ if(isPolePart(typeOf(b)))return typeOf(b);
+ return stateSignature(b,profileID(typeOf(b)));
+});
 export function updatePole(b,resolvePermutation){
  try{const id=typeOf(b);if(!isPolePart(id))return false;
-  const old=b.permutation;return resolve(b.dimension,coords(b),b,old,id,resolvePermutation)!==old;
+  const old=b.permutation;return poleMemo(b,read=>resolve(b.dimension,coords(b),b,old,id,resolvePermutation,read)!==old);
  }catch{return false;}
 }
 export function poleComponent(system,resolvePermutation){
@@ -187,7 +196,7 @@ export function poleComponent(system,resolvePermutation){
      const pole=isPolePart(old)||isPolePart(id);
      if(pole&&(old!==id||[POLE_LINKS,PROFILE,ARM_TAPER].some(k=>state(a,k)!==state(b,k)))){topology=true;relevant=true;}
      // Foundation geometry may change without changing type (slope state).
-     if(String(c.direction).toLowerCase()==='down')relevant=true;
+     if(String(c.direction).toLowerCase()==='down'&&!sameEmptyChange(c))relevant=true;
     }}
    }catch{}
    if(!relevant)return;

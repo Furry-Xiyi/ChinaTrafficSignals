@@ -1,7 +1,6 @@
-pack.name=Xiyi City 1 · Signals Extension (Low-State Edition)
+pack.name=Xiyi City 1 · Signals Extension (Low-State Edition)  2026.1227.17 RP
 pack.description=Double-sided lane control signal and portable traffic signal
 ct:light_extension=Signals Extension
-tile.ct:lane_double.name=Double-sided lane signal
 tile.ct:portable_signal.name=Portable traffic signal
 tile.ct:portable_head.name=Portable traffic signal (upper)
 ct.ui.pt_name=Portable traffic signal
@@ -25,3 +24,4 @@ ct.ui.pt_green=Green
 ct.ui.pt_yellow=Amber
 ct.ui.pt_hint=Automatic operation alternates N/S and E/W with protected left turns. Manual colors apply to all faces. Omitted arrows stay dark.
 ct.ui.pt_space=Keep the block above clear and leave one space between adjacent units.
+tile.ct:lane_double.name=Double-sided lane control signal

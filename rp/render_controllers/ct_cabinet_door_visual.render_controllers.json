@@ -1,0 +1,1 @@
+{"format_version":"1.8.0","render_controllers":{"controller.render.ct.cabinet_door_visual":{"arrays":{"geometries":{"array.variants":["geometry.variant0","geometry.variant1","geometry.variant2","geometry.variant3"]}},"geometry":"array.variants[q.property('ct:door_variant')]","materials":[{"*":"material.default"}],"textures":["texture.default"]}}}

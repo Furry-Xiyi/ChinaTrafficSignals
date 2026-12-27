@@ -1,0 +1,8 @@
+{
+  "format_version": "1.21.30",
+  "minecraft:texture_set": {
+    "color": "white_signal_frame",
+    "metalness_emissive_roughness": "white_signal_frame_mer",
+    "normal": "white_signal_frame_normal"
+  }
+}

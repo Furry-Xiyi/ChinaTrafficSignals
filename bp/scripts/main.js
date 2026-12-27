@@ -2,6 +2,7 @@ import {portableUI,isPortable} from './portable-ui.js';
 import {phasePlan,phaseFrame,phaseDisplay,invalidatePhasePlan} from './phase-work.js';
 import {DUAL,normalizeDual,saveDual,confirmDual,resetDual,outputDual,paintDual} from './dual-lane.js';
 import {frameKind,lampType,frameItems,frameColors,frameColor,acceptsFrame,changeFrame,framed} from './signal-frames.js';
+import {SPEAKER_ITEM,acceptsSpeaker,createPedestrianSpeaker} from './pedestrian-speaker.js';
 import {readShape,updateShape,shape,setBus,busSymbol,busFields} from './shapes.js';
 import {registerMonitorMount} from './monitor-mount.js';
 import "./xiyicity-manual/manual.js";
@@ -11,17 +12,18 @@ import { world, system, ItemStack, BlockTypes, BlockPermutation, BlockVolume, Co
 import {tickBoundFlames} from './bound-flames.js';
 import { createTrafficAccess, registerTrafficCommand } from './traffic-access.js';
 import { CustomForm, ObservableString, ObservableNumber, ObservableBoolean, ObservableUIRawMessage, DataDrivenScreenClosedReason } from '@minecraft/server-ui';
-import { isRailSignal, RAIL_CROSSING, TRAM_SIGNAL, TRAM_MOVEMENTS, tramMode, isLamp, isSignal, signalKind, isBus, isMotorSignal, universalMotorType, getSignalDirection, isLaneIndicator, isWarningBeacon, beaconMode, laneMode, laneIsOpen, parseLaneClock, removeLanePhaseMembers, DIRECTIONS, busSources, canShowCountdown, countdownSwitchState, hasRemovableCounter, updateCounterHardware, isTimer, display, MAX_LAMPS, MAX_PHASES, fresh, frame, coord, within, duration, detach, key, emptyPhase, warningDisplay, isTurn, insertGroupSequence, followingTurns, explicitGroup, sameLampGroup, groupedMotorLamps, ensureGroup, withBusPriority, poweredSchedule, suggestPlan, signalTimingIndices } from './logic.js';
+import { isRailSignal, RAIL_CROSSING, TRAM_SIGNAL, TRAM_MOVEMENTS, tramMode, isLamp, isSignal, signalKind, isBus, isMotorSignal, universalMotorType, getSignalDirection, isLaneIndicator, isWarningBeacon, beaconMode, laneMode, laneIsOpen, parseLaneClock, removeLanePhaseMembers, DIRECTIONS, busSources, canShowCountdown, countdownSwitchState, isLedGuide, ledGuideTarget, hasRemovableCounter, updateCounterHardware, isTimer, display, MAX_LAMPS, MAX_PHASES, fresh, frame, coord, within, duration, detach, key, emptyPhase, warningDisplay, isTurn, insertGroupSequence, followingTurns, explicitGroup, sameLampGroup, groupedMotorLamps, ensureGroup, withBusPriority, poweredSchedule, suggestPlan, signalTimingIndices } from './logic.js';
 import { recognizeAddition } from './junction-recognition.js';
 import { groupedPreviewRows, rehearsalSteps, groupedPreviewText, sampleJunctionView } from './junction-preview.js';
 import { createCabinetDoor } from './cabinet-door.js';
 import { CLOSE_MOUNT,createCloseMount,isMountedSignal } from './close-mount.js';
 import {poleComponent,poleNeighbourChange} from './pole-links.js';
 import {fitArmLamp,armLampComponent} from './arm-fit.js';
+import {ordinaryDeadline,canSkipOrdinary} from './refresh-deadline.js';
 import {COUNTDOWN_FITTED,createDigitDisplay} from './digit-display-runtime.js';
 import {digitPose} from './digit-display-poses.js';
 const digits=createDigitDisplay(world,system,digitPose);
-import {installOptics,paintOptic,readOptic,opticalView,hasOptic,clearOptic,registerPointProxy} from './optic-runtime.js';
+import {installOptics,paintOptic,readOptic,opticalView,hasOptic,clearOptic,registerPointProxy,leadOpticPoints} from './optic-runtime.js';
 installOptics(world,system,BlockPermutation);
 import {fitCabinet,fitSmallCabinet,isCabinetType,refreshCabinetSupport,refreshCabinetOnSlope} from './slope-mount.js';
 const resolveSlope=(id,states)=>BlockPermutation.resolve(id,states);
@@ -83,9 +85,11 @@ function forgetLampPower(k){
  setLocalLampEntry(busIdleArrow,BUS_IDLE_ARROW,k,undefined);
 }
 let ready=false;
+const pedestrianSpeaker=createPedestrianSpeaker({world,system,readBlock:(d,p)=>blockAt(d,p),key,lampType,isBound:id=>bindings.has(id)});
 const closeMount=createCloseMount({world,BlockPermutation,readBlock:(d,p)=>blockAt(d,p),occupied:k=>bindings.has(k),notify:(p,m,...v)=>msg(p,tr(m,...v)),onRelocate:(d,p,q)=>{
  const from=key(d,p),to=key(d,q),id=bindings.get(from),c=boxes.get(id),l=c?.lamps[from];
  const moved=blockAt(d,q),type=lampType(moved);
+ pedestrianSpeaker.relocate(d,p,q,moved);
  if(!hasPower(from,type))setLampPower(to,type,false);
  if(busIdleArrow.has(from))setLocalLampEntry(busIdleArrow,BUS_IDLE_ARROW,to,busIdleArrow.get(from));
  forgetLampPower(from);
@@ -128,7 +132,8 @@ const fail=(id)=>Object.assign(new Error(id),{localKey:id});
 const unexpected=(p,err)=>{msg(p,tr(err.localKey??'error'));if(!err.localKey)console.warn('[ChinaTraffic] '+String(err));};
 const loc=(b)=>({x:b.x,y:b.y,z:b.z});
 const now=()=>system.currentTick;
-const save=(id,c)=>{world.setDynamicProperty(STORE+id,JSON.stringify(c));boxes.set(id,c);waves.index(id,c.wave)};
+const cabinetChunkIndex=new WeakMap();
+const save=(id,c)=>{cabinetChunkIndex.delete(c);world.setDynamicProperty(STORE+id,JSON.stringify(c));boxes.set(id,c);waves.index(id,c.wave)};
 const dimensions=new Map();
 function dimensionAt(d){
  let dim=dimensions.get(d);
@@ -146,27 +151,37 @@ function chunkAvailable(d,p){
  return yes;
 }
 const blockAt=(d,p)=>{try{return chunkAvailable(d,p)?dimensionAt(d).getBlock(p):undefined}catch{return undefined}};
+function cabinetChunks(c){
+ const cached=cabinetChunkIndex.get(c);
+ if(cached&&cached.rev===c.rev)return cached.positions;
+ const seen=new Set(),positions=[];
+ const add=p=>{const k=Math.floor(p.x/16)+','+Math.floor(p.z/16);if(!seen.has(k)){seen.add(k);positions.push(p);}};
+ add(c.p);for(const l of Object.values(c.lamps??{}))add(l.p);for(const l of Object.values(c.devices??{}))add(l.p);
+ cabinetChunkIndex.set(c,{rev:c.rev,positions});return positions;
+}
 function entirelyUnloaded(c){
  if(chunkAvailable(c.d,c.p))return false;
- for(const l of Object.values(c.lamps??{}))if(chunkAvailable(c.d,l.p))return false;
- for(const l of Object.values(c.devices??{}))if(chunkAvailable(c.d,l.p))return false;
+ const positions=cabinetChunks(c);
+ for(let i=1;i<positions.length;i++)if(chunkAvailable(c.d,positions[i]))return false;
  return true;
 }
 const loaded=(d,p,type)=>lampType(blockAt(d,p))===type;
 const cabinetLoaded=(d,p)=>isCabinetType(blockAt(d,p)?.typeId);
 
 const lampVisuals=new Map();
-function setAspect(b,aspect,number=null,glyph=null,direction,countdownRemoved,before,id,hideDigit){
+function setAspect(b,aspect,number=null,glyph=null,direction,countdownRemoved,before,id,hideDigit,digitAspect=aspect){
  try{
   before??=b.permutation;
   const target=id??key(b.dimension.id,loc(b)),type=lampType(b),rawType=b.typeId;
+  // The audible phase receives the exact physical output, including green blink off.
+  pedestrianSpeaker.update(target,b,aspect);
   let memo=lampVisuals.get(target),states;
   const fitted=typeof countdownRemoved==='boolean'?before.getState(COUNTDOWN_FITTED):undefined;
   if(memo&&memo.rawType===rawType&&memo.aspect===aspect&&memo.glyph===glyph&&memo.direction===direction&&memo.fitted===fitted&&memo.removed===countdownRemoved){
    // Match only the facet states we own. Unrelated orientation, frame and mount updates are untouched.
    if(!hasOptic(b)&&typeof before.matches==='function'&&before.matches(rawType,memo.states)){
     if(hideDigit)digits.hide(target);
-    else if(typeof number==='number'||memo.hadDigits)digits.update(target,b,aspect,countdownRemoved?null:number,before);
+    else if(typeof number==='number'||memo.hadDigits)digits.update(target,b,digitAspect,countdownRemoved?null:number,before);
     memo.hadDigits=hideDigit||typeof number==='number';
     return;
    }
@@ -176,7 +191,7 @@ function setAspect(b,aspect,number=null,glyph=null,direction,countdownRemoved,be
    if(isBus(type)){
     const view=glyph??'round',pair=/^(.*)_(r|u|ru)$/.exec(view);
     states=busFields(pair?.[1]??view,pair?.[2]??'base',aspect);
-   }else states['ct:aspect']=aspect;
+   }else {states['ct:aspect']=aspect;if(isLedGuide(type))states['ct:led_direction']=direction==='right'?'right':'straight';}
    if(typeof fitted==='boolean')states[COUNTDOWN_FITTED]=!countdownRemoved;
    if(direction){
     const shape=signalKind(type)==='ct:bicycle'?'ct:bicycle_direction':'ct:signal_direction';
@@ -184,11 +199,25 @@ function setAspect(b,aspect,number=null,glyph=null,direction,countdownRemoved,be
    }
   }
   const perm=paintOptic(b,states,bindings.has(target),before);
-  if(hideDigit)digits.hide(target);else digits.update(target,b,aspect,countdownRemoved?null:number,perm);
+  if(hideDigit)digits.hide(target);else digits.update(target,b,digitAspect,countdownRemoved?null:number,perm);
   // Only bound lamps are retained. Standalone lamps can be arbitrarily numerous.
   if(bindings.has(target))lampVisuals.set(target,{rawType,aspect,glyph,direction,fitted,removed:countdownRemoved,states,hadDigits:hideDigit||typeof number==='number'});
 
  }catch{}
+}
+// Only hide the right green visual once the matching, powered guide output
+// succeeded in paintOptic. A lost/failed entity falls back to the normal arrow.
+function applyGuideGrants(guideGrants,grants,timed,liveLamps,faces,color){
+ const ledTakeovers=new Set();
+ for(const out of guideGrants){
+  setAspect(...out);
+  const id=ledGuideTarget(timed,liveLamps[out[7]]);
+  try{if(id&&getSignalDirection(timed.lamps[id])==='right'&&out[0].permutation.getState('ct:optic_mode')===2&&readOptic(out[0],'ct:aspect')==='green'&&readOptic(out[0],'ct:led_direction')==='right')ledTakeovers.add(id);}catch{}
+ }
+ for(const out of grants){
+  if(ledTakeovers.has(out[7])){out[9]=out[1];out[1]='dark';if(faces[out[7]])color[out[7]]='dark';}
+  setAspect(...out);
+ }
 }
 function rest(b,k=key(b.dimension.id,loc(b)),type=lampType(b),tick=now()){
  // Newly placed and unbound lamps stay dark until a controller is configured.
@@ -396,6 +425,42 @@ function removeBox(id,c){
   if(old?.wave){const next={...old,rev:old.rev+1};delete next.wave;save(host,next);}
  }
 }
+// VV point lights may arrive a little later than entity colours. Compensate
+// only at a predictable scheduled phase boundary; never move the phase clock.
+const VV_POINT_LEAD=5;
+let lastPhasePoll;
+function schedulePointLead(c,controller,tick,timed,plan,nextRefresh,snapshot){
+ if(!Number.isInteger(lastPhasePoll)||!snapshot.ready||!c.running||c.powerOff||c.flashYellow||
+    powerHold.has(controller)||waves.has(controller)||!plan.valid||!snapshot.f.phase)return;
+ const due=lastPhasePoll+Math.max(1,Math.ceil((nextRefresh-lastPhasePoll)/5))*5;
+ const delay=due-VV_POINT_LEAD-tick;if(delay<0)return;
+ const next=phaseFrame(timed,due,plan),future={...timed,lookup:{}},rows=[];
+ const guideTargets=new Set(Object.values(plan.live).filter(l=>isLedGuide(l.type)).map(l=>ledGuideTarget(timed,l)));
+ for(const [k,l] of Object.entries(plan.live)){
+  if(!isSignal(l.type)||isLaneIndicator(l.type)||guideTargets.has(k)||!hasPower(k,l.type))continue;
+  const memo=lampVisuals.get(k);if(!memo)continue;
+  const out=display(future,next,k,l);if(out.aspect===memo.aspect)continue;
+  const states=isBus(l.type)?(()=>{const view=out.glyph??'round',pair=/^(.*)_(r|u|ru)$/.exec(view);return busFields(pair?.[1]??view,pair?.[2]??'base',out.aspect);})():{'ct:aspect':out.aspect};
+  rows.push({k,l,memo,states});
+ }
+ if(!rows.length)return;
+ const applyLead=()=>{
+  const n=now();
+  if(n!==due-VV_POINT_LEAD||boxes.get(controller)!==c||observed(c)!==snapshot||
+     phasePowerEpoch!==snapshot.powerEpoch||c.start!==snapshot.start||!c.running||
+     c.powerOff||c.flashYellow||powerHold.has(controller)||waves.has(controller)||
+     !isCabinetType(lampType(blockAt(c.d,c.p))))return;
+  for(const {k,l,memo,states} of rows){
+   if(bindings.get(k)!==controller||lampVisuals.get(k)!==memo||!hasPower(k,l.type))continue;
+   const b=blockAt(c.d,l.p);if(!b||lampType(b)!==l.type||b.typeId!==memo.rawType)continue;
+   if(b.permutation.getState('minecraft:cardinal_direction')!==snapshot.faces[k])continue;
+   leadOpticPoints(b,states);
+  }
+ };
+ // Five ticks equals the phase poll cadence: when already at the lead tick,
+ // apply synchronously after the current refresh, never skip the boundary.
+ if(delay===0)applyLead();else system.runTimeout(applyLead,delay);
+}
 function refresh(c,b=blockAt(c.d,c.p),periodic=false){
  let migrated=false;
  const tick=now();
@@ -433,7 +498,7 @@ function refresh(c,b=blockAt(c.d,c.p),periodic=false){
  const liveLamps=plan.live,timed={...c,phases:plan.phases,lamps:plan.lamps,lookup:plan.lookup,start:Math.max(c.start??0,delay),laneWorldTick,laneHold:restoring||!isCabinetType(lampType(b)),beaconTick:tick,beaconHold:restoring||!isCabinetType(lampType(b))};
  waves.apply(controller,timed,tick);
  const f=b&&!isCabinetType(lampType(b))?{segment:'red',phase:null}:phaseFrame(timed,tick,plan);
- const grants=[];
+ const grants=[],guideGrants=[];
  for(const [k,l] of entries){
   if(bindings.get(k)!==controller)continue;
   const target=loadedTargets.get(k);if(!target){digits.clear(k);clearOptic(k);continue;}
@@ -461,23 +526,35 @@ function refresh(c,b=blockAt(c.d,c.p),periodic=false){
   if(l.type===DUAL){const sides=outputDual(l,hasPower(k,l.type)&&!c.powerOff,restoring||!isCabinetType(lampType(b)));paintDual(target,...sides);if(faces[k]){previewDuals[k]=sides;color[k]="dark";}continue;}
   const shown=migrated?display({...timed,lookup:{}},f,k,liveLamps[k]):phaseDisplay(plan,timed,f,k,liveLamps[k]);
    const blink=c.flashYellow&&!c.powerOff&&!restoring&&!isLaneIndicator(l.type)&&!isWarningBeacon(l.type)&&l.type!==RAIL_CROSSING;
-   const warning=blink?warningDisplay(l,tick):null;
+   const warning=blink?(isLedGuide(l.type)?{...shown,aspect:shown.glyph&&tick%20<10?'yellow':'dark',number:null}:warningDisplay(l,tick)):null;
    const signal=warning&&isBus(l.type)?{...warning,glyph:'priority_round'+(shown.glyph.match(/_(r|u|ru)$/)?.[0]??'')}:warning??shown;
    const {aspect,number,glyph}=hasPower(k,l.type)?signal:{...signal,aspect:'dark',number:null};
   if(isMountedSignal(l.type))closeMount.updateDigit(c.d,l.p,null,null);
   if(faces[k]){color[k]=previewAspect(l.type,aspect);if(glyph)previewGlyphs[k]=glyph;}
-  const symbol=direction??l.bicycleDirection;
+  const symbol=direction??l.bicycleDirection??(isLedGuide(l.type)?glyph:undefined);
   const out=[target,aspect,number,glyph,symbol,hasRemovableCounter(l.type)?l.countdownRemoved===true:undefined,states[k],k,!blink&&aspect==="yellow"&&number==null&&countdownSwitchState(l)===true&&!isTimer(l.type)];
-  if(aspect==='green')grants.push(out);else setAspect(...out);
+  if(aspect==='green')(isLedGuide(l.type)?guideGrants:grants).push(out);else setAspect(...out);
  }
- for(const out of grants)setAspect(...out);
+ // Stop/amber aspects already applied. Grant guidance greens before visual
+ // motor greens, without changing phase membership, elapsed time or power.
+ applyGuideGrants(guideGrants,grants,timed,liveLamps,faces,color);
  if(migrated){invalidatePhasePlan(c);save(controller,c);}
  const schedule=coordinated?(sameFaces&&last.rev===c.rev&&last.plan===plan?last.schedule:waveSchedule(timed.busPriority?{...timed,busPriority:false}:timed,faces)):undefined;
- lampObservation.set(c,{rev:c.rev,f,faces,color,previewGlyphs,previewDuals,type:lampType(b),schedule,plan,
-  ready:!!b&&!restoring&&loadedTargets.size===entries.length&&!destroyed.length});
+ const special=coordinated||restoring||c.flashYellow||Object.keys(c.devices??{}).length>0||entries.some(([,l])=>isRailSignal(l.type)||isWarningBeacon(l.type)||isLaneIndicator(l.type));
+ const nextRefresh=ordinaryDeadline(tick,f,plan,timed,special);
+ const snapshot={rev:c.rev,f,faces,color,previewGlyphs,previewDuals,type:lampType(b),schedule,plan,nextRefresh,powerEpoch:phasePowerEpoch,start:c.start,running:c.running,off:c.powerOff,flash:c.flashYellow,
+  ready:!!b&&!restoring&&loadedTargets.size===entries.length&&!destroyed.length};
+ lampObservation.set(c,snapshot);
+ schedulePointLead(c,controller,tick,timed,plan,nextRefresh,snapshot);
 }
 world.afterEvents.worldLoad.subscribe(()=>{
- for(const id of world.getDynamicPropertyIds().sort()){
+ const mountIds=[],speakerIds=[],other=[];
+ for(const id of world.getDynamicPropertyIds()){
+  if(id.startsWith('ct:close_mount/')||id.startsWith('ct:close_mount_digit_reset/'))mountIds.push(id);
+  else if(id.startsWith('ct:ped_speaker/'))speakerIds.push(id);
+  else if(id.startsWith(STORE)||id.startsWith(VOID)||id.startsWith(MONITOR_RESET)||id.startsWith(LAMP_OFF)||id.startsWith(BUS_IDLE_ARROW))other.push(id);
+ }
+ for(const id of other.sort()){
   if(id.startsWith(LAMP_OFF)){
    const type=world.getDynamicProperty(id);if(typeof type==='string'&&isLamp(type))lampOff.set(id.slice(LAMP_OFF.length),type);continue;
   }
@@ -503,10 +580,11 @@ world.afterEvents.worldLoad.subscribe(()=>{
   }catch(e){console.warn('[交通信号] 不能读取路口设置 '+id+': '+e)}
  }
  for(const [id,c] of boxes)if(c.wave)waves.index(id,c.wave);
- restoreMonitors();traffic.load();closeMount.load();ready=true;
+ restoreMonitors();traffic.load();closeMount.load(mountIds);pedestrianSpeaker.load(speakerIds);ready=true;
 });
 system.runInterval(()=>{
  if(!ready)return;
+ lastPhasePoll=now();
  if(trafficForms.size||trafficDoors.size)sweepTrafficAccess();
  chunkPass=new Map();
  try {
@@ -534,6 +612,7 @@ system.runInterval(()=>{
   if(!c.running&&!c.flashYellow&&!powerHold.has(id)&&!waves.has(id)&&
      !Object.values(c.lamps).some(l=>isRailSignal(l.type)||isWarningBeacon(l.type)||isLaneIndicator(l.type))&&
      observed(c)&&Math.floor(now()/5)%4!==((c.p.x+c.p.z)%4+4)%4)continue;
+  if(canSkipOrdinary(now(),c,observed(c),phasePowerEpoch,powerHold.has(id),waves.has(id)))continue;
   const b=blockAt(c.d,c.p);
   if(b&&!isCabinetType(lampType(b))){removeBox(id,c);continue}
   refresh(c,b,true);
@@ -541,12 +620,14 @@ system.runInterval(()=>{
  waves.sync((id,c)=>observed(c));
  } finally {chunkPass=undefined;}
 },5);
+system.runInterval(()=>{if(ready)pedestrianSpeaker.tick(now());},1);
 system.runInterval(()=>{
- if(ready)tickBoundFlames({world,traffic,boxes,bindings,readBlock:blockAt,lampType,sessions,canBind,within,key,makeVolume:(a,b)=>new BlockVolume(a,b),now:now()});
+ if(ready)tickBoundFlames({world,traffic,boxes,bindings,monitorOwners,readBlock:blockAt,lampType,sessions,canBind,within,key,makeVolume:(a,b)=>new BlockVolume(a,b),now:now()});
 },10);
 
 world.afterEvents.playerPlaceBlock.subscribe(({player,block})=>{
  const type=lampType(block),placed=frameColor(block.permutation);
+ pedestrianSpeaker.forget(key(block.dimension.id,loc(block)));
  if(placed!==undefined&&placed!=='none')block.setPermutation(changeFrame(BlockPermutation,block.permutation,'none'));
  if(monitoringDevices.has(type)){
    const k=key(block.dimension.id,loc(block));invalidateLamp(k);monitorMissing(k);return;
@@ -556,8 +637,11 @@ world.afterEvents.playerPlaceBlock.subscribe(({player,block})=>{
  if(isCabinetType(type)){const c=boxes.get(id);if(c)removeBox(id,c);save(id,fresh(d,p,player.id));}
  else {forgetLampPower(id);invalidateLamp(id);const target=bindings.get(id),c=boxes.get(target);if(c){const affectsCycle=!(isWarningBeacon(c.lamps[id]?.type)||isRailSignal(c.lamps[id]?.type));unbind(c,id,true);c.rev++;if(affectsCycle)stopAndRestart(c);save(target,c);refresh(c);}rest(block);}
 });
-world.afterEvents.playerBreakBlock.subscribe(({block,brokenBlockPermutation})=>{
- const type=frameKind(brokenBlockPermutation.type.id);if(monitoringDevices.has(type)){
+world.afterEvents.playerBreakBlock.subscribe(({player,block,brokenBlockPermutation})=>{
+ const type=frameKind(brokenBlockPermutation.type.id);
+ if(acceptsSpeaker(type)&&pedestrianSpeaker.forget(key(block.dimension.id,loc(block)))&&String(player?.getGameMode?.()??'').toLowerCase()==='survival')
+  try{block.dimension.spawnItem(new ItemStack(SPEAKER_ITEM,1),block.location);}catch{}
+ if(monitoringDevices.has(type)){
    const k=key(block.dimension.id,loc(block));invalidateLamp(k);monitorMissing(k);return;
   }poleNeighbourChange(block,type,resolveSlope);try{refreshCabinetOnSlope(block.above());}catch{};if(!isCabinetType(type)&&type!==CLOSE_MOUNT&&!isLamp(type))return;
  closeMount.removed(block.dimension.id,loc(block),brokenBlockPermutation);
@@ -571,7 +655,12 @@ world.afterEvents.playerBreakBlock.subscribe(({block,brokenBlockPermutation})=>{
 });
 world.afterEvents.playerLeave.subscribe(({playerId})=>{for(const edit of edits)if(edit.player===playerId)edit.invalid=true;sessions.delete(playerId);doorSessions.get(playerId)?.();trafficForms.delete(playerId);trafficDoors.delete(playerId);ui.delete(playerId)});
 world.beforeEvents.playerInteractWithBlock.subscribe(e=>{
- if(!ready)return;
+ // Cabinet interactions consume the native before-event, even during startup,
+ // while holding a placeable block/item, or on a held repeat. Never undo a
+ // real placement afterwards and never synthesize a hand swing.
+ const cabinetTarget=isCabinetType(e.block.typeId);
+ if(cabinetTarget)e.cancel=true;
+ if(!ready||cabinetTarget&&!e.isFirstEvent)return;
  let b=e.block,p=loc(b),type=lampType(b);const d=b.dimension.id,player=e.player;
  const link=e.itemStack?.typeId===LINKER;
  if(isPortable(type)&&link){
@@ -598,7 +687,13 @@ world.beforeEvents.playerInteractWithBlock.subscribe(e=>{
  }
  const lamp=isLamp(type),sneak=player.isSneaking;
  const frameItem=e.itemStack?.typeId;
- if(frameColors.has(frameItem)){
+ if(!cabinetTarget&&frameItem===SPEAKER_ITEM){
+  e.cancel=true;if(!e.isFirstEvent)return;
+  const slot=player.selectedSlotIndex;
+  system.run(()=>{try{installSpeakerItem(player,{d,p,type},slot);}catch(err){unexpected(player,err);}});
+  return;
+ }
+ if(!cabinetTarget&&frameColors.has(frameItem)){
   e.cancel=true;if(!e.isFirstEvent)return;
   const slot=player.selectedSlotIndex;
   system.run(()=>{try{installFrameItem(player,{d,p,type},slot,frameItem);}catch(err){unexpected(player,err);}});
@@ -635,9 +730,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe(e=>{
      if(!link){
       let touch=false;
       try{touch=String(player.inputInfo.lastInputModeUsed).toLowerCase()==='touch';}catch{}
-      if(cabinetDoor.toggle(target,{playerId:player.id,touch})){
-       try{player.playAnimation('animation.ct.cabinet_hand',{blendOutTime:0.05});}catch{}
-      }
+      cabinetDoor.toggle(target,{playerId:player.id,touch});
       return;
      }
      if(!cabinetDoor.isOpen(target)){msg(player,tr('cabinetOpenFirst'));return;}
@@ -767,12 +860,33 @@ class Menu {
 }
 const compactType=(l)=>tr({
  'ct:motor':'uiMotor','ct:bicycle':'uiBike','ct:pedestrian':'uiWalk',
- 'ct:lane_double':'dualLane','ct:motor_bus':'uiBus','ct:countdown':'uiCountdown','ct:countdown_single':'uiCountdownSingle','ct:lane_indicator':'uiLaneIndicator','ct:warning_beacon':'uiWarningBeacon','ct:rail_crossing':'uiRailCrossing','ct:tram_signal':'uiTramSignal'
+ 'ct:lane_double':'dualLane','ct:motor_bus':'uiBus','ct:countdown':'uiCountdown','ct:countdown_single':'uiCountdownSingle','ct:led_guide':'ledGuide','ct:lane_indicator':'uiLaneIndicator','ct:warning_beacon':'uiWarningBeacon','ct:rail_crossing':'uiRailCrossing','ct:tram_signal':'uiTramSignal'
  }[isMotorSignal(l.type)?'ct:motor':signalKind(l.type)]??'uiMotor');
 const bike=l=>signalKind(l?.type)==='ct:bicycle';
 const bikeDirs=['straight','left','right'];
 const lampArrow=l=>bike(l)?(l.bicycleDirection??'straight'):getSignalDirection(l)??(isBus(l.type)?l.busArrow??'round':undefined);
 const arrowDirs=l=>bike(l)?bikeDirs:DIRECTIONS;
+// Bus movement is a fallback for independently timed bus signals, not an
+// ordinary lamp-face style. Linked buses derive the movement from their source.
+function movementPicker(m,l,value,c){
+ if(!value)return null;
+ if(isBus(l.type)&&c&&busSources(c,l).length)return null;
+ return m.select(tr(isBus(l.type)?'busIndependentDirection':'editDirection'),arrowDirs(l).map(v=>[v,tr('dir_'+v)]),value);
+}
+function sameLiveFacing(c,a,b){
+ const side=a&&facing(c,a);
+ return !!side&&!!b&&facing(c,b)===side;
+}
+function busFollowCandidates(c,k,direction){
+ const source=c.lamps[k];
+ if(!source||!isBus(source.type))return [];
+ return Object.entries(c.lamps).filter(([id,l])=>id!==k&&getSignalDirection(l)===direction&&sameLiveFacing(c,source,l));
+}
+function timerFollowCandidates(c,k,d,follow){
+ const source=c.lamps[k];
+ return Object.entries(c.lamps).filter(([id,l])=>id!==k&&sameLiveFacing(c,source,l)&&(follow?
+  id!==d.target&&isTurn(l)&&sameLampGroup(c,d.target,id):isSignal(l.type)&&!isLaneIndicator(l.type)));
+}
 const lampKind=l=>bike(l)?tr('bikeArrow',tr('dir_'+lampArrow(l))):getSignalDirection(l)?tr('dir_'+getSignalDirection(l)):compactType(l);
 const compactLamp=l=>l.number?tr('numberKind',l.number,lampKind(l)):raw(lampKind(l),' ',coord(l.p));
 const simpleLamp=l=>l?compactLamp(l):tr('unset');
@@ -922,6 +1036,46 @@ function removeFrameItem(player,target){
  }catch(err){target.setPermutation(old);throw err;}
  msg(player,tr(drop?'frameDropped':'frameReturned'));
 }
+function installSpeakerItem(player,{d,p,type},slot){
+ const mode=String(player.getGameMode?.()??'').toLowerCase();
+ if(mode!=='creative'&&mode!=='survival')return;
+ if(!traffic.canUse(player)){msg(player,tr('trafficDenied'));return;}
+ const target=blockAt(d,p),k=key(d,p);
+ if(lampType(target)!==type||!acceptsSpeaker(type)){msg(player,tr('speakerIncompatible'));return;}
+ if(pedestrianSpeaker.has(k)){msg(player,tr('speakerAlreadyInstalled'));return;}
+ const owner=bindings.get(k);if(owner&&!liveBox(player,owner))throw fail('notOwner');
+ const inv=player.getComponent('minecraft:inventory')?.container,item=inv?.getItem(slot);
+ if(player.selectedSlotIndex!==slot||item?.typeId!==SPEAKER_ITEM||item.amount<1)return;
+ if(!pedestrianSpeaker.install(d,p,target))throw fail('stale');
+ try{
+  if(mode==='survival'){
+   if(item.amount===1)inv.setItem(slot,undefined);
+   else{const next=item.clone();next.amount--;inv.setItem(slot,next);}
+  }
+ }catch(err){pedestrianSpeaker.forget(k);throw err;}
+ pedestrianSpeaker.update(k,target,readOptic(target,'ct:aspect')??'dark');
+ try{target.dimension.playSound('armor.equip_leather',target.location);}catch{}
+ msg(player,tr('speakerInstalled'));
+}
+function removeSpeakerItem(player,target){
+ const mode=String(player.getGameMode?.()??'').toLowerCase();
+ if(mode!=='creative'&&mode!=='survival')return;
+ if(!traffic.canUse(player)){msg(player,tr('trafficDenied'));return;}
+ const d=target.dimension.id,p=loc(target),k=key(d,p),owner=bindings.get(k);
+ if(owner&&!liveBox(player,owner))throw fail('notOwner');
+ if(!acceptsSpeaker(lampType(target))||!pedestrianSpeaker.has(k))throw fail('stale');
+ const inv=player.getComponent('minecraft:inventory')?.container;if(!inv)throw fail('stale');
+ if(!pedestrianSpeaker.forget(k))throw fail('stale');
+ let drop;
+ try{
+  drop=inv.addItem(new ItemStack(SPEAKER_ITEM,1));
+  if(drop)player.dimension.spawnItem(drop,player.location);
+ }catch(err){
+  if(pedestrianSpeaker.install(d,p,target))pedestrianSpeaker.update(k,target,readOptic(target,'ct:aspect')??'dark');
+  throw err;
+ }
+ msg(player,tr(drop?'speakerDropped':'speakerReturned'));
+}
 function cabinetLampToggle(m,player,id,c,k,l,on=hasPower(k,l.type)) {
  if(trafficDoors.get(player.id)?.cabinetId!==id)return undefined;
  return m.toggle(tr('lampPower'),on);
@@ -963,6 +1117,7 @@ async function directLamp(player,k,ref){
  const l=c?.lamps[k]??placedLamp(d,p,type,b),current=b.permutation.getState('minecraft:cardinal_direction');
  const arrow=lampArrow(l),mounted=closeMount.isMounted(d,p);
  const fitted=b.permutation.getState(COUNTDOWN_FITTED),color=frameColor(b.permutation);
+ const hasSpeaker=acceptsSpeaker(type)&&pedestrianSpeaker.has(k);
  const checked=(token)=>{
   const target=blockAt(d,p);
   if(token.invalid||lampType(target)!==type||bindings.get(k)!==id||
@@ -976,17 +1131,26 @@ async function directLamp(player,k,ref){
   const menu=new Menu(player,compactLamp(l)).text(tr('location',coord(p)));
   if(c)menu.text(tr('lampHere',l.number,coord(c.p)));
   
-  const direction=arrow?menu.select(tr('editDirection'),arrowDirs(l).map(v=>[v,tr('dir_'+v)]),arrow):()=>arrow;
+  const direction=movementPicker(menu,l,arrow,c);
+  if(isBus(l.type)&&c)menu.action('busOptions',tr('busSetup'));
   if(mounted)menu.text(tr('mountFrontOnly')).action('detach',tr('mountDetach'));
   if(color!==undefined&&color!=='none')menu.action('frame',tr('removeWhiteFrame'));
+  if(hasSpeaker)menu.action('speaker',tr('removeSpeaker'));
   if(hasRemovableCounter(type)&&typeof fitted==='boolean')
    menu.action('digitHardware',tr(l.countdownRemoved?'restoreYellowCounter':'removeYellowCounter'));
-  const action=await menu.action('uiSave').show();
+  const action=await (isBus(l.type)&&!direction?menu.back():menu.action('uiSave')).show();
   if(action==='back')return;
   let target=checked(token);
+  if(action==='busOptions'&&c&&isBus(l.type)){
+   return await editLampOptions(player,id,c,k,l,rev,true);
+  }
   if(action==='frame'){
    if(frameColor(target.permutation)!==color)throw fail('stale');
    removeFrameItem(player,target);return;
+  }
+  if(action==='speaker'){
+   if(!acceptsSpeaker(lampType(target))||!pedestrianSpeaker.has(k))throw fail('stale');
+   removeSpeakerItem(player,target);return;
   }
   if(action==='detach'){
    if(!await confirm(player,tr('mountDetach'),tr('mountDetachHint')))return;
@@ -1002,8 +1166,8 @@ async function directLamp(player,k,ref){
    if(c)change(id,c,rev,box=>{updateCounterHardware(box.lamps[k],removed);},false);
    else target.setPermutation(target.permutation.withState(COUNTDOWN_FITTED,!removed));
   }else if(action==='uiSave'){
-   const value=direction();
-   if(!arrow||value===arrow)return;
+   const value=direction?.();
+   if(!arrow||!value||value===arrow)return;
    if(c)change(id,c,rev,box=>applyArrow(box.lamps[k],value));
    else setLooseArrow(target,value);
   }else return;
@@ -1031,7 +1195,7 @@ async function groupPrompt(player,id,k,session){
   const group=c.lamps[k].group;
   const rows=pending?[...pending].map(([key,l])=>[key,{...placedLamp(l.d,l.p,l.type),number:l.number}]):
    Object.entries(c.lamps).filter(([key,l])=>key===k||(group?l.group===group:!l.group&&side&&facing(c,l)===side));
-  const editable=rows.filter(([,l])=>lampArrow(l));
+  const editable=rows.filter(([,l])=>lampArrow(l)&&(!isBus(l.type)||pending||!busSources(c,l).length));
   if(!editable.length&&!pending)return directLamp(player,k,{d:c.d,...c.lamps[k]});
   const draft=new Map(session?.arrows);
   let page=0;
@@ -1040,7 +1204,7 @@ async function groupPrompt(player,id,k,session){
    const pages=Math.max(1,Math.ceil(editable.length/PAGE_SIZE));
    if(pages>1)m.text(tr('pageOf',page+1,pages));
    const picks=editable.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE).map(([key,l])=>[
-    key,lampArrow(l),m.select(compactLamp(l),arrowDirs(l).map(v=>[v,tr('dir_'+v)]),draft.get(key)??lampArrow(l))
+    key,lampArrow(l),m.select(isBus(l.type)?raw(compactLamp(l),' · ',tr('busIndependentDirection')):compactLamp(l),arrowDirs(l).map(v=>[v,tr('dir_'+v)]),draft.get(key)??lampArrow(l))
    ]);
    if(page)m.action('previousPage');
    if(page+1<pages)m.action('nextPage');
@@ -1322,11 +1486,23 @@ async function waveMenu(player,id,c,rev){
    const offset=asString(n.offset);
    row.field(tr('waveOffset',value-1),offset);
    row.separate();
+   if(b)row.action('wavePeerPreview');
    if(pick>0)row.action('waveUp');
    if(pick+1<list.length)row.action('waveDown');
    if(n.id!==id)row.action('waveRemove');
    const action=await row.action('uiApplyDraft').back().show();
    if(action==='back')continue;
+   if(action==='wavePeerPreview'){
+    const snap=snapshots.get(n.id);
+    const guard=()=>{
+     waveHost(player,id,c,rev);
+     const live=waveSnapshot(player,c,n.id);
+     if(!live||live.box!==snap?.box||live.rev!==snap.rev||live.type!==snap.type)throw fail('stale');
+    };
+    guard();
+    await openJunctionPreview(player,n.id,b,snap.rev,guard);
+    continue;
+   }
    if(action==='waveRemove'){snapshots.delete(n.id);list.splice(pick,1);continue;}
    const delay=waveNumber(offset.getData());
    if(!(delay>=0&&delay<value)){msg(player,tr('waveInvalid'));continue;}
@@ -1379,7 +1555,8 @@ async function openBox(player,id){
  }catch(e){if(e!==CLOSED)throw e;}
 }
 // The preview never calls change(), refresh(), or setPermutation().
-async function openJunctionPreview(player,id,c,rev){
+async function openJunctionPreview(player,id,c,rev,guard=()=>{}){
+ guard();
  const first=observed(c);
  const faces=first?.faces??readFaces(c);
  const lamps=Object.fromEntries(Object.entries(c.lamps).filter(([k])=>bindings.get(k)===id).map(([k,l])=>[k,{...l,mountFacing:faces[k]}]));
@@ -1408,6 +1585,7 @@ async function openJunctionPreview(player,id,c,rev){
  };
  let cursor=-1;
  while(true){
+  guard();
   const current=liveBox(player,id);
   if(current!==c||current.rev!==rev)throw fail('stale');
   const step=steps[cursor],m=new Menu(player,tr('junctionPreview'));
@@ -1438,6 +1616,7 @@ async function openJunctionPreview(player,id,c,rev){
   const timer=system.runInterval(()=>{
    if(!m.form.isShowing())return;
    try{
+    guard();
     const latest=liveBox(player,id);
     if(latest!==c||latest.rev!==rev){m.form.close();return;}
     if(step)return;
@@ -1561,6 +1740,7 @@ function lampSchedule(c,k,l){
  if(l.type===TRAM_SIGNAL)return tr('tramMode_'+tramMode(l));
  if(isWarningBeacon(l.type))return tr('beaconState',tr(l.beaconEnabled?'uiEnabled':'uiDisabled'),tr('beaconMode_'+beaconMode(l)));
  if(isLaneIndicator(l.type))return laneMode(l)==='window'?tr('laneWindowRange',formatLaneTime(l.laneStart??360),formatLaneTime(l.laneEnd??1320)):tr('laneControlValue',tr('laneMode_'+laneMode(l)));
+ if(isLedGuide(l.type))return tr(l.target?'lampDependency':'ledGuideNoTarget');
  if(isTimer(l.type))return tr('lampDependency');
  if(isBus(l.type)&&busSources(c,l).length)return tr('lampDependency');
  return tr(c.phases.some(p=>p.lamps.includes(k))?'lampScheduled':'lampUnscheduled');
@@ -1568,10 +1748,49 @@ function lampSchedule(c,k,l){
 
 async function noBoxCountdownMenu(player,ref){
  const m=new Menu(player,compactType(ref))
-  .text(tr('timerMenuUnbound'));
+  .text(tr(isLedGuide(ref.type)?'ledGuideUnbound':'timerMenuUnbound'));
  await m.show();
 }
 
+function ledGuideFollowCandidates(c,k){
+ const own=c.lamps[k];
+ return Object.entries(c.lamps).filter(([id,v])=>id!==k&&bindings.get(id)===bindings.get(k)&&sameLiveFacing(c,own,v)&&['straight','right'].includes(getSignalDirection(v)));
+}
+async function editLedGuide(player,id,c,k,l,rev,fromLamp){
+ let target=l.target,on=hasPower(k,l.type);
+ const detached=()=>liveBox(player,id)!==c||c.rev!==rev||bindings.get(k)!==id||!loaded(c.d,l.p,l.type);
+ for(;;){
+  if(detached())throw fail('stale');
+  const m=new Menu(player,tr('ledGuide')).text(tr('location',coord(l.p)));
+  m.text(tr('ledGuideHint')).action('target',tr('uiPrimaryTarget',target?simpleLamp(c.lamps[target]):tr('ledGuideNoTarget')));
+  m.action('unlink');
+  const power=cabinetLampToggle(m,player,id,c,k,l,on);
+  m.action('uiSave');if(!fromLamp)m.back(tr('back'),false);
+  const cmd=await m.show();
+  if(cmd==='back')return;
+  if(detached())throw fail('stale');
+  if(power)on=power.getData();
+  if(cmd==='unlink'){
+   if(await confirm(player,tr('unlink'),tr('unlinkHint',compactLamp(l)))){
+    if(detached())throw fail('stale');
+    change(id,c,rev,b=>detach(b,k,true),false);bindings.delete(k);reset(k,c.d,l.p);return;
+   }continue;
+  }
+  if(cmd==='uiSave'){
+   if(target&&target!==l.target&&!ledGuideFollowCandidates(c,k).some(([id])=>id===target))throw fail('stale');
+   if(target===l.target&&(!power||on===hasPower(k,l.type)))return;
+   commitLampEdit(player,id,c,rev,k,l,power,b=>{const s=b.lamps[k];if(target)s.target=target;else delete s.target;delete s.targetNext;},false);
+   return;
+  }
+  if(cmd==='target'){
+   const choices=ledGuideFollowCandidates(c,k);
+   const picked=await choose(player,tr('ledGuideTarget'),choices.map(([id,v])=>[id,faceLabel(c,v)]),{actions:[['none',tr('none')]]});
+   if(picked==='back')continue;
+   if(detached()||(picked!=='none'&&!ledGuideFollowCandidates(c,k).some(([id])=>id===picked)))throw fail('stale');
+   target=picked==='none'?undefined:picked;
+  }
+ }
+}
 async function editCountdownBoard(player,id,c,k,l,rev,fromLamp){
  const d={target:l.target,targetNext:l.targetNext};
  const initial=countdownSwitchState(l)===true;
@@ -1606,6 +1825,8 @@ async function editCountdownBoard(player,id,c,k,l,rev,fromLamp){
   if(cmd==='uiSave'){
    if(d.target&&(!c.lamps[d.target]||bindings.get(d.target)!==id))throw fail('stale');
    if(d.targetNext&&(bindings.get(d.targetNext)!==id||!validHandoff(c,d)))throw fail('stale');
+   if(d.target&&d.target!==l.target&&!timerFollowCandidates(c,k,d,false).some(([id])=>id===d.target))throw fail('stale');
+   if(d.targetNext&&d.targetNext!==l.targetNext&&!timerFollowCandidates(c,k,d,true).some(([id])=>id===d.targetNext))throw fail('stale');
    if(enabled===initial&&d.target===l.target&&d.targetNext===l.targetNext&&(!power||on===hasPower(k,l.type)))return;
    commitLampEdit(player,id,c,rev,k,l,power,b=>{
     const s=b.lamps[k];
@@ -1617,12 +1838,12 @@ async function editCountdownBoard(player,id,c,k,l,rev,fromLamp){
   if(cmd!=='target'&&cmd!=='targetNext')continue;
   const follow=cmd==='targetNext',group=explicitGroup(c,d.target);
   if(follow&&!group&&!d.targetNext){msg(player,tr('groupMainFirst'));continue;}
-  const rows=Object.entries(c.lamps).filter(([key,v])=>bindings.get(key)===id&&(follow?
-   key!==d.target&&isTurn(v)&&sameLampGroup(c,d.target,key):isSignal(v.type)&&!isLaneIndicator(v.type)));
+  const rows=timerFollowCandidates(c,k,d,follow).filter(([key])=>bindings.get(key)===id);
   const picked=await choose(player,tr(follow?'pickNext':'pickMain'),rows.map(([key,v])=>[key,faceLabel(c,v)]),
    {hint:follow&&group?tr('onlySide',groupTitle(c,group)):undefined,actions:[['none',tr(follow?'none':'timerMenuAuto')]]});
   if(picked==='back')continue;
   if(detached())throw fail('stale');
+  if(picked!=='none'&&!timerFollowCandidates(c,k,d,follow).some(([id])=>id===picked))throw fail('stale');
   d[cmd]=picked==='none'?undefined:picked;
   if(!follow&&d.targetNext&&(!d.target||!validHandoff(c,d))){
    delete d.targetNext;msg(player,tr('handoffCleared'));
@@ -1696,6 +1917,7 @@ async function editDualLane(player,id,c,k,l,rev){
 async function editLampOptions(player,id,c,k,l,rev,fromLamp=false){
  if(l.type===DUAL){if(!fromLamp)return editDualLane(player,id,c,k,l,rev);return;}
 
+ if(isLedGuide(l.type))return editLedGuide(player,id,c,k,l,rev,fromLamp);
  if(isTimer(l.type))return editCountdownBoard(player,id,c,k,l,rev,fromLamp);
  return editSignalSettings(player,id,c,k,l,rev,specialSignalPage(l.type),fromLamp);
 }
@@ -1724,7 +1946,9 @@ async function editSignalSettings(player,id,c,k,l,rev,special,fromLamp){
     m.action('digitHardware',tr(d.countdownRemoved?'restoreYellowCounter':'removeYellowCounter'));
    }
   }
-  const pickDirection=d.direction?m.select(tr('editDirection'),arrowDirs(l).map(v=>[v,tr('dir_'+v)]),d.direction):null;
+  const draftBox=bus&&group?{...c,lookup:undefined,groups:{...c.groups,[l.group]:{...group,auto}}}:c;
+  const draftLamp=bus?{...l,busFollow:d.busFollow}:l;
+  const pickDirection=movementPicker(m,draftLamp,d.direction,draftBox);
   const pickBeacon=beacon?m.select(tr('beaconModeTitle'),['standard','game'].map(v=>[v,tr('beaconMode_'+v)]),beaconProfile):null;
   const pickTram=tram?m.select(tr('tramMovement'),TRAM_MOVEMENTS.map(v=>[v,tr('tramMode_'+v)]),tramDraft):null;
   const pickLane=lane?m.select(tr('laneControl'),['closed','open','window'].map(v=>[v,tr('laneMode_'+v)]),laneDraft):null;
@@ -1785,8 +2009,7 @@ async function editSignalSettings(player,id,c,k,l,rev,special,fromLamp){
   else if(r==='target'||r==='targetNext'){
    const follow=r==='targetNext',group=explicitGroup(c,d.target);
    if(follow&&!group&&!d.targetNext){msg(player,tr('groupMainFirst'));continue;}
-   const rows=Object.entries(c.lamps).filter(([id,v])=>follow?
-    id!==d.target&&isTurn(v)&&sameLampGroup(c,d.target,id):isSignal(v.type)&&!isLaneIndicator(v.type));
+   const rows=timerFollowCandidates(c,k,d,follow);
    const picked=await choose(player,tr(follow?'pickNext':'pickMain'),rows.map(([id,l])=>[id,faceLabel(c,l)]),
     {hint:follow&&group?tr('onlySide',groupTitle(c,group)):undefined,actions:[['none',tr('none')]]});
    if(picked==='back')continue;
@@ -1799,6 +2022,9 @@ async function editSignalSettings(player,id,c,k,l,rev,special,fromLamp){
    const targetChanged=d.target!==l.target||d.targetNext!==l.targetNext;
    if(timer&&targetChanged&&d.targetNext&&!validHandoff(c,d))throw fail('stale');
    const busChanged=bus&&JSON.stringify(d.busFollow)!==JSON.stringify(l.busFollow??{});
+   if(busChanged)for(const [dir,target] of Object.entries(d.busFollow)){
+    if(target!==l.busFollow?.[dir]&&!busFollowCandidates(c,k,dir).some(([id])=>id===target))throw fail('stale');
+   }
    const directionChanged=!!d.direction&&d.direction!==lampArrow(l);
    const laneChanged=lane&&(laneDraft!==laneMode(l)||laneDraft==='window'&&(laneStart!==l.laneStart||laneEnd!==l.laneEnd));
    const beaconChanged=beacon&&(beaconEnabled!==!!l.beaconEnabled||beaconProfile!==beaconMode(l));
@@ -1835,10 +2061,10 @@ async function editBusDraft(player,c,k,d){
  while(true){
   const s=await choose(player,tr('busSetup'),DIRECTIONS.map(v=>[v,tr('uiBusRow',tr(keys[v]),d.busFollow[v]?tr('uiAssigned'):tr('unset'))]));
   if(s==='back')return;
-  const available=Object.entries(c.lamps).filter(([id,l])=>id!==k&&getSignalDirection(l)===s);
+  const available=busFollowCandidates(c,k,s);
   const picked=await choose(player,tr(keys[s]),available.map(([id,l])=>[id,compactLamp(l)]),{actions:[['none',tr('none')]]});
   if(picked==='none')delete d.busFollow[s];
-  else if(picked!=='back')d.busFollow[s]=picked;
+  else if(picked!=='back'){if(!busFollowCandidates(c,k,s).some(([id])=>id===picked))throw fail('stale');d.busFollow[s]=picked;}
  }
 }
 const asString=s=>new ObservableString(String(s),writable);
@@ -1913,7 +2139,14 @@ function stepName(c,p){
  return tr('noLights');
 }
 function summary(c,p,i){
- return tr('stepLine',i+1,stepName(c,p),p.green);
+ const kinds=new Map();
+ for(const key of p.lamps){
+  const l=c.lamps[key];if(!l)continue;
+  const kind=lampKind(l);const identity=JSON.stringify(kind);
+  if(!kinds.has(identity))kinds.set(identity,kind);
+ }
+ const items=[...kinds.values()];
+ return raw(shortPhase(p,i),' · ',...(items.length?items.flatMap((kind,j)=>j?['、',kind]:[kind]):[tr('noLights')]));
 }
 async function pickLights(player,c,state,candidates){
  const {selected}=state,pages=Math.ceil(candidates.length/PAGE_SIZE);

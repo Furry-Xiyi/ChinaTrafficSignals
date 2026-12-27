@@ -24,8 +24,7 @@ function mountedSpec(type){
 }
 const STORE='ct:close_mount/', VOID='ct:close_mount_digit_reset/';
 const faceVectors={north:[0,-1],east:[1,0],south:[0,1],west:[-1,0]};
-const poles=new Set(['ct:pole','ct:pole_base','ct:pole_cap','ct:pole_slope_foot']);
-const crossbars=new Set(['ct:arm','ct:arm_joint','ct:arm_end']);
+const poles=new Set(['ct:pole','ct:pole_slope_foot']);
 const str=(p)=>p.x+','+p.y+','+p.z;
 const key=(d,p)=>d+'|'+str(p);
 const loc=b=>({x:b.x,y:b.y,z:b.z});
@@ -38,9 +37,9 @@ export function mountCells(p,face){
 export const rodAxis=(value)=>{
  const type=typeof value==='string'?value:value?.typeId;
  const profile=readShape(value?.permutation,'ct:pole_profile');
- if((poles.has(type)||crossbars.has(type)||type==='ct:pole_slope_foot')&&profile)
+ if(poles.has(type)&&profile)
   return profile==='arm'?'crossbar':'upright';
- return poles.has(type)?'upright':crossbars.has(type)?'crossbar':null;
+ return poles.has(type)?'upright':null;
 };
 export const isMountSignal=type=>!!mountedSpec(frameKind(type)).native;
 export const mountPose=(index,count)=>count===2?(index?'pair_right':'pair_left'):(index?'single_right':'single_left');
@@ -271,8 +270,8 @@ export function createCloseMount({world,BlockPermutation,readBlock,occupied=()=>
   const i=owner.lamps.findIndex(l=>l&&str(l.p)===str(p));
   if(i>=0){free(holder,owner,i,at(d,p));reconcile(holder,owner);if(mounts.has(holder))save(holder,owner);}
  }
- function load(){
-  for(const prop of world.getDynamicPropertyIds())if(prop.startsWith(VOID)){try{retire(prop.slice(VOID.length),JSON.parse(world.getDynamicProperty(prop)));}catch{}}
+ function load(ids=world.getDynamicPropertyIds()){
+  for(const prop of ids)if(prop.startsWith(VOID)){try{retire(prop.slice(VOID.length),JSON.parse(world.getDynamicProperty(prop)));}catch{}}
   else if(prop.startsWith(STORE)){
    try{
     const r=JSON.parse(world.getDynamicProperty(prop)),id=prop.slice(STORE.length),cells=mountCells(r.p,r.face);

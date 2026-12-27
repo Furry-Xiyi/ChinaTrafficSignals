@@ -1,4 +1,6 @@
+import {uprightCorrection} from './upright-clearance.js';
 import {lampType} from './signal-frames.js';
+import {onVisualLoad,indexVisualDimension} from './visual-index.js';
 export const DIGIT_ENTITY='ct:digit_display';
 export const COUNTDOWN_FITTED='ct:countdown_fitted';
 const OWNER='ct:digit_owner', READY='ct:digit_ready';
@@ -65,7 +67,7 @@ export function createDigitDisplay(world,system,digitPose,rotations={north:0,eas
    const face=perm.getState('minecraft:cardinal_direction');
    const pose=digitPose(HEAD_TO_LEGACY[type]??type,perm.getState('ct:mount_slot'));
    if(Number.isInteger(pose)&&pose>=0&&Object.hasOwn(offsets,face)){
-    const spacing=perm.getState('ct:arm_back_fit')==='upright'||perm.getState('ct:upright_fit')===true ? .080 : .005;
+    const spacing=perm.getState('ct:arm_back_fit')==='upright'||perm.getState('ct:upright_fit')===true ? .1475+uprightCorrection(b.typeId) : .010;
     value={face,pose,spacing,raised:Object.hasOwn(HEAD_TO_LEGACY,type),
      pedestrian:['ct:pedestrian','ct:mounted_pedestrian','ct:mount_digit_pedestrian'].includes(type),
      single:type==='ct:countdown_single'};
@@ -84,6 +86,7 @@ export function createDigitDisplay(world,system,digitPose,rotations={north:0,eas
  function firstIndex(d){
   if(!watches||indexedDims.has(d.id))return;
   try{
+   if(indexVisualDimension(world,d)){indexedDims.add(d.id);return;}
    const residents=d.getEntities({type:DIGIT_ENTITY});
    indexedDims.add(d.id);
    for(const entity of residents)onLoad({entity});
@@ -180,7 +183,7 @@ export function createDigitDisplay(world,system,digitPose,rotations={north:0,eas
    discardOrphan(saved);
   }catch{remove(entity);}
  }
- world.afterEvents.entityLoad?.subscribe(onLoad); // EntityLoadAfterEventSignal takes only a callback; onLoad filters type before native calls.
+ onVisualLoad(world,onLoad); // EntityLoadAfterEventSignal takes only a callback; onLoad filters type before native calls.
  // World load can precede already-loaded saved entities and hot reload may
  // not replay every entityLoad event. Sweep just this type once per dimension.
  world.afterEvents.worldLoad?.subscribe(()=>{

@@ -2,6 +2,7 @@ import {readShape,updateShape,shape,setBus,busSymbol} from './shapes.js';
 
 import {asphaltProfile,seatDepth} from './slope-kit/mount.js';
 import {decodeWalk} from './walk-slope/slope-styles.js';
+import {immutableProfileMemo,profileID} from './slope-kit/cache.js';
 export const SEAT='ct:slope_seat', POLE='ct:pole', FOOT='ct:pole_slope_foot';
 export const CABINET='ct:controller';
 // Vanilla Bedrock flattened ids and legacy slab families use different half states.
@@ -16,11 +17,12 @@ export function slabProfile(b){
  const top=state?.getState('top_slot_bit')??state?.getState('minecraft:top_slot_bit');
  if(top===true||top===false||top===0||top===1)return {layers:top?8:4,direction:0,steps:0};
 }
-export function groundProfile(b){
+function decodeGroundProfile(b){
  const w=decodeWalk(b);if(!w)return asphaltProfile(b)??slabProfile(b);
  const {dir=0,rise=0,mask=0,span=0,segment=0}=w.grade;
  return {layers:w.layer,direction:dir,steps:rise,span,segment,mask};
 }
+export const groundProfile=immutableProfileMemo(decodeGroundProfile,profileID);
 const corners=(x,z)=>[[.5-x,.5-z],[.5+x,.5-z],[.5-x,.5+z],[.5+x,.5+z]];
 const polePt=corners(.234375,.234375);
 export function fitCabinet(b,p){
@@ -36,7 +38,7 @@ export function fitCabinet(b,p){
  return depth===current?p:p.withState(SEAT,depth);
 }
 export function fitPole(p,id,{links,profile},support,resolve){
- if(id!==POLE&&id!==FOOT&&id!=='ct:pole_base')return;
+ if(id!==POLE&&id!==FOOT)return;
  if(id===FOOT&&!support)return p;
  const base=profile==='base'||profile==='base_top';
  const facing=p.getState('minecraft:cardinal_direction')??'north';
@@ -56,7 +58,7 @@ const LARGE_CABINET='ct:controller_large';
 const SMALL_CABINET='ct:controller_small';
 const CABINET_MOUNT='ct:cabinet_pole_mount';
 export const isCabinetType=type=>type===CABINET||type===LARGE_CABINET||type===SMALL_CABINET;
-const poleCabinetSupports=new Set([POLE,FOOT,'ct:pole_base','ct:pole_cap']);
+const poleCabinetSupports=new Set([POLE,FOOT]);
 const rearFace={north:[0,0,1],south:[0,0,-1],east:[-1,0,0],west:[1,0,0]};
 export function fitSmallCabinet(b,p){
  if(p?.type?.id!==SMALL_CABINET)return p;

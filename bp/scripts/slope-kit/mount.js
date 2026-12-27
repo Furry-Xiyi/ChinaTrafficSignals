@@ -20,13 +20,20 @@ export function asphaltProfile(block){
  if(kind==='span'&&int(direction,1,4)&&int(span,2,6)&&int(segment,0,span-1))return {layers,direction,steps:1,span,segment};
  if(kind==='fold'&&FOLD_MASKS.includes(mask)&&int(steps,1,12-layers))return {layers,steps,mask};
 }
+const sampleMemo=new Map();
 export function sampleSupport(mount,support,decode=asphaltProfile,footprint=[[.5,.5]]){
  if(!isSlopeMount(mount)||!support||!Number.isFinite(support.y))return;
  const profile=decode(support);if(!profile)return;
- const surface=slopeSurface({...profile,y:0});
- const levels=footprint.map(([x,z])=>surfaceY(surface,x,z));
+ const key=JSON.stringify([profile.layers??8,profile.direction??0,profile.steps??1,profile.span??0,profile.segment??0,profile.mask??0,footprint]);
+ let row=sampleMemo.get(key);
+ if(!row){
+  const surface=slopeSurface({...profile,y:0});
+  const levels=footprint.map(([x,z])=>surfaceY(surface,x,z));
+  row={low:Math.min(...levels)-1,high:Math.max(...levels)-1,point:surfaceY(surface,.5,.5)-1};
+  if(sampleMemo.size>=512)sampleMemo.delete(sampleMemo.keys().next().value);sampleMemo.set(key,row);
+ }
  // Offsets from the block's lower grid face, not the entire world Y.
- return {low:Math.min(...levels)-1,high:Math.max(...levels)-1,point:surfaceY(surface,.5,.5)-1,profile};
+ return {...row,profile};
 }
 export function seatDepth(mount,support,decode,footprint){
  // Seat slightly into the uphill side if the quantized height lies between grid steps.

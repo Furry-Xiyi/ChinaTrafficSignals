@@ -2,13 +2,12 @@ import {readShape,updateShape,shape,setBus,busSymbol} from './shapes.js';
 const P='minecraft:cardinal_direction', SIDE='ct:monitor_attachment', M='ct:monitor_mount_type';
 const beamKits=new Set(["ct:fill_single_camera", "ct:fill_dual_camera", "ct:fill_single_camera_ir", "ct:fill_dual_camera_ir"]);
 export const MONITOR_DEVICE_IDS=Object.freeze(['ct:capture_camera','ct:ptz_dome','ct:camera_fill_light','ct:dual_capture_camera','ct:traffic_flow_radar','ct:camera_ir_illuminator',...beamKits]);
-const known=new Set(MONITOR_DEVICE_IDS), poles=new Set(['ct:pole','ct:pole_base','ct:pole_cap','ct:pole_slope_foot','ct:arm','ct:arm_end','ct:arm_joint']);
+const known=new Set(MONITOR_DEVICE_IDS), poles=new Set(['ct:pole','ct:pole_slope_foot']);
 const rear={north:[0,0,1],south:[0,0,-1],east:[-1,0,0],west:[1,0,0]};
-const armFallback=new Set(['ct:arm','ct:arm_end','ct:arm_joint']);
 const st=(p,k)=>readShape(p,k);
 function pick(block,x,y,z){try{return block.offset({x,y,z});}catch{return undefined;}}
 function type(b){return b?.typeId;}
-function isBeam(b){const profile=st(b?.permutation,'ct:pole_profile');return poles.has(type(b))&&(profile==='arm'||(profile==null&&armFallback.has(type(b))));}
+function isBeam(b){const profile=st(b?.permutation,'ct:pole_profile');return poles.has(type(b))&&profile==='arm';}
 function wall(b){try{return !!b&&!known.has(type(b))&&(typeof b.isSolid==='boolean'?b.isSolid:!b.isAir&&!b.isLiquid&&b.typeId!=='minecraft:air');}catch{return false;}}
 export function monitorMount(block,p) {
  const d=st(p,P)??'north';const attach=st(p,SIDE)??'side';

@@ -21,9 +21,9 @@ export function fitArmLamp(block,p=block?.permutation){
   const face=p.getState(FACE),r=rear(block,face);
   if(!r)return p;
   const profile=state(r,'ct:pole_profile');
-  const upright=r&&['ct:pole','ct:pole_base','ct:pole_cap','ct:pole_slope_foot'].includes(r.typeId)&&profile!=null&&profile!=='arm';
+  const upright=r&&['ct:pole','ct:pole_slope_foot'].includes(r.typeId)&&profile!=null&&profile!=='arm';
   let fit=upright&&block.typeId!=='ct:close_mount'?'upright':armBackFit(r,face);
-  if(["ct:countdown", "ct:countdown_single", "ct:lane_indicator", "ct:rail_crossing", "ct:trim_lane_indicator", "ct:trim_rail_crossing", "ct:trim_warning_beacon", "ct:warning_beacon"].includes(block.typeId)&&fit!=='upright')fit='normal';
+  if(["ct:countdown", "ct:countdown_single", "ct:led_guide", "ct:lane_indicator", "ct:rail_crossing", "ct:trim_lane_indicator", "ct:trim_rail_crossing", "ct:trim_warning_beacon", "ct:warning_beacon"].includes(block.typeId)&&fit!=='upright')fit='normal';
   return fit!==old?p.withState(FIT,fit):p;
  }catch{return p;}
 }

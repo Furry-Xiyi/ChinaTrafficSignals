@@ -11,7 +11,7 @@ export function railAspect(l,tick,hold){
  return tramMode(l);
 }
 
-export const names={warning_beacon:'\u9ec4\u95ea\u8b66\u793a\u706f',lane_indicator:'\u8f66\u9053\u4fe1\u53f7\u706f',motor:'机动车信号灯',motor_round:'机动车圆灯',motor_straight:'机动车直行灯',motor_left:'机动车左转灯',motor_right:'机动车右转灯',motor_uturn:'机动车掉头灯',motor_bus:'公交专用灯',bicycle:'非机动车灯',pedestrian:'人行灯',countdown_single:'单数码管倒计时牌',countdown:'独立读秒灯'};
+export const names={led_guide:'交通LED提示屏',warning_beacon:'\u9ec4\u95ea\u8b66\u793a\u706f',lane_indicator:'\u8f66\u9053\u4fe1\u53f7\u706f',motor:'机动车信号灯',motor_round:'机动车圆灯',motor_straight:'机动车直行灯',motor_left:'机动车左转灯',motor_right:'机动车右转灯',motor_uturn:'机动车掉头灯',motor_bus:'公交专用灯',bicycle:'非机动车灯',pedestrian:'人行灯',countdown_single:'单数码管倒计时牌',countdown:'独立读秒灯'};
 export const WARNING_BEACON='ct:warning_beacon';
 export const isWarningBeacon=type=>type===WARNING_BEACON;
 export const beaconMode=l=>l?.beaconMode==='game'?'game':'standard';
@@ -63,7 +63,9 @@ export const isLamp=(type)=>{
 };
 export const TIMER='ct:countdown';
 export const SINGLE_TIMER='ct:countdown_single';
-export const isTimer=type=>type===TIMER||type===SINGLE_TIMER;
+export const LED_GUIDE='ct:led_guide';
+export const isLedGuide=type=>type===LED_GUIDE;
+export const isTimer=type=>type===TIMER||type===SINGLE_TIMER||isLedGuide(type);
 export const isBus=(type)=>signalKind(type)==='ct:motor_bus';
 export const DIRECTIONS=['round','straight','left','right','uturn'];
 export const isMotorSignal=(type)=>typeof type==='string'&&(/^ct:motor(?:_(?:round|straight|left|right|uturn))?$/.test(signalKind(type)));
@@ -103,7 +105,7 @@ export const isSignal=(type)=>isLamp(type)&&!isTimer(type)&&!isWarningBeacon(typ
 export const canShowCountdown=(type)=>isSignal(type)&&!isLaneIndicator(type)&&signalKind(type)!=='ct:motor_bus';
 // Legacy dedicated displays were always on. Store false only when explicitly muted.
 export const hasRemovableCounter=(type)=>isMotorSignal(type)||signalKind(type)==='ct:bicycle';
-export const countdownSwitchState=(l)=>isTimer(l.type)?l.countdown!==false:canShowCountdown(l.type)&&!(hasRemovableCounter(l.type)&&l.countdownRemoved===true)?Boolean(l.countdown):null;
+export const countdownSwitchState=(l)=>isLedGuide(l.type)?null:isTimer(l.type)?l.countdown!==false:canShowCountdown(l.type)&&!(hasRemovableCounter(l.type)&&l.countdownRemoved===true)?Boolean(l.countdown):null;
 export function updateCounterHardware(l,removed){
  if(!hasRemovableCounter(l.type))return false;
  if(removed){l.countdownRemoved=true;l.countdown=false;}
@@ -189,6 +191,26 @@ export function remaining(c,f,id){
  const seconds=Math.ceil(ticks/20);
  return seconds>=1&&seconds<=99?{color,seconds}:null;
 }
+// Only matching loaded installation directions and explicitly selected motor movement.
+export function ledGuideCanFollow(guide,source){
+ return !!guide?.mountFacing&&guide.mountFacing===source?.mountFacing&&['straight','right'].includes(getSignalDirection(source));
+}
+export function ledGuideTarget(c,guide){
+ const id=guide?.target;
+ return id&&ledGuideCanFollow(guide,c.lamps[id])?id:undefined;
+}
+export function ledGuideOutput(c,f,guide){
+ const id=ledGuideTarget(c,guide);
+ if(c.powerOff||!id)return {aspect:'dark',number:null};
+ const source=c.lamps[id],glyph=getSignalDirection(source);
+ const raw=lampAspect(f,id,source.type);
+ return {aspect:raw==='green_flash_off'?'dark':raw,number:null,glyph};
+}
+export function ledGuideVisual(c,f,id,value){
+ if(value.aspect!=='green'||getSignalDirection(c.lamps[id])!=='right')return value;
+ const takeover=Object.values(c.lamps).some(l=>isLedGuide(l.type)&&ledGuideTarget(c,l)===id&&ledGuideOutput(c,f,l).aspect==='green');
+ return takeover?{...value,aspect:'dark'}:value;
+}
 export function display(c,f,id,l){
  if(c.powerOff){if(isBus(l.type)){const d=busDisplay(c,{phase:null,segment:'red'},id,l);return {...d,aspect:'dark'};}return {aspect:'dark',number:null,glyph:'round'};}
  if(isRailSignal(l.type))return {aspect:railAspect(l,c.beaconTick,c.beaconHold),number:null};
@@ -204,11 +226,14 @@ export function display(c,f,id,l){
   const glyph=sources.length===1&&sources[0]!=='round'?sources[0]:'round';
   return {...shown,glyph:glyph+(shown.glyph.match(/_(r|u|ru)$/)?.[0]??'')};
  }
+ if(isLedGuide(l.type))return ledGuideOutput(c,f,l);
  if(isTimer(l.type)){
   if(!countdownSwitchState(l))return {aspect:'dark',number:null};
   const ref=countdownTarget(c,f,l);
   const s=remaining(c,f,ref);
   if(l.type===SINGLE_TIMER&&s?.seconds>9)return {aspect:'dark',number:null};
+  // Normal amber is a yellow numeric countdown. Only explicit warningDisplay
+  // selects the yellow_flash_rows texture and does not emit a numeral.
   if(s&&(s.color==='green'||signalKind(c.lamps[ref]?.type)!=='ct:pedestrian'))return {aspect:s.color,number:s.seconds};
   return {aspect:'dark',number:null};
  }
@@ -241,10 +266,10 @@ export function countdownTarget(c,f,l){
 }
 
 
-export const isPolePart = id => ['ct:pole','ct:pole_base','ct:pole_cap','ct:arm','ct:arm_joint','ct:arm_end','ct:pole_slope_foot'].includes(id);
+export const isPolePart = id => ['ct:pole','ct:pole_slope_foot'].includes(id);
 export function poleProfile(up,down,grounded,attached,id){
  if(up||down||grounded)return up?(down?'shaft':'base'):(down?'top':'base_top');
- return attached||id==='ct:arm'||id==='ct:arm_end'?'arm':'base_top';
+ return attached?'arm':'base_top';
 }
 
 export function groupRows(c){
@@ -272,7 +297,7 @@ export function joinSignalGroup(c,anchor,additions){
   if(c.lamps[id])continue;
   const l={...data,group:g};
   if(canShowCountdown(l.type))l.countdown=countdownSwitchState(l)!==null&&countdownSwitchState(a)===true;
-  if(isTimer(l.type)&&isSignal(a.type))l.target=anchor;
+  if(isTimer(l.type)&&isSignal(a.type)&&(!isLedGuide(l.type)||ledGuideCanFollow(l,a)))l.target=anchor;
   const kind=signalKind(l.type), ak=signalKind(a.type);
   const motor=isMotorSignal(l.type)&&isMotorSignal(a.type);
   if(motor&&universalMotorType(l.type)===l.type&&getSignalDirection(l)==='round')l.direction=getSignalDirection(a);

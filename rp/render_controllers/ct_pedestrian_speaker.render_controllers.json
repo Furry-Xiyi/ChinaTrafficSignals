@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","render_controllers":{"controller.render.ct.pedestrian_speaker":{"arrays":{"geometries":{"Array.poses":["Geometry.pose0","Geometry.pose1","Geometry.pose2","Geometry.pose3","Geometry.pose4"]}},"geometry":"Array.poses[query.property('ct:ped_speaker_pose')]","materials":[{"*":"Material.default"}],"textures":["Texture.default"]}}}
