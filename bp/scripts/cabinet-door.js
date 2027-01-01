@@ -5,7 +5,8 @@ import {sameEmptyChange} from './slope-kit/cache.js';
 export const CABINET_STEP='ct:door_step', CABINET_LAST_STEP=12;
 export const CABINET_TRAVEL_TICKS=7;
 const VISUAL='ct:cabinet_door_visual', MOVING_CLOSE=13,MOVING_OPEN=14,SETTLE_TICKS=2,HANDOFF_TICKS=5;
-const yaw={north:0,east:90,south:180,west:-90};
+// Facing is a discrete copy of the static block transformation; the actor itself stays at yaw zero.
+const facing={north:0,east:1,south:2,west:3};
 const endAngle=b=>b.typeId==='ct:controller_large'?81:87;
 const angle=(b,n)=>n===CABINET_LAST_STEP?endAngle(b):0;
 // Hidden states carry the committed ORIGIN collision, not the destination.
@@ -17,7 +18,7 @@ const currentAngle=(v,t)=>v.from+(v.to-v.from)*ease(unit((t-v.start)/v.ticks));
 const visualErrors=new Set();
 function reportVisualError(error){const message=String(error);if(!visualErrors.has(message)){visualErrors.add(message);console.warn('[ChinaTraffic] cabinet door visual: '+message);}}
 const removeVisual=e=>{try{if(e?.visual?.actor?.isValid)e.visual.actor.remove();}catch{}if(e)e.visual=undefined;};
-export function createCabinetDoor({system,world,controllerType,controllerTypes=controllerType?[controllerType]:['ct:controller','ct:controller_large','ct:controller_small'],onSupport=()=>{}}){
+export function createCabinetDoor({system,world,controllerType,controllerTypes=controllerType?[controllerType]:['ct:controller','ct:controller_large','ct:controller_small'],onSupport=()=>{},onStateChange=()=>{}}){
  const moving=new Map(), handoffs=new Map(), taps=new Map(), types=new Set(controllerTypes);
  const key=(d,p)=>d+'|'+p.x+','+p.y+','+p.z;
  const find=e=>{try{return world.getDimension(e.d).getBlock(e.p);}catch{return undefined;}};
@@ -29,7 +30,7 @@ export function createCabinetDoor({system,world,controllerType,controllerTypes=c
   }catch{return undefined;}
  }
  function set(b,n){
-  try{b.setPermutation(b.permutation.withState(CABINET_STEP,n));return true;}catch{return false;}
+  try{b.setPermutation(b.permutation.withState(CABINET_STEP,n));onStateChange(b);return true;}catch{return false;}
  }
  function playDoor(b,action){
   const variant=b.typeId==='ct:controller_large'?'large':b.typeId==='ct:controller_small'?'small':'standard';
@@ -38,7 +39,7 @@ export function createCabinetDoor({system,world,controllerType,controllerTypes=c
  }
  function anchor(b){
   const perm=b.permutation,face=perm.getState('minecraft:cardinal_direction');
-  if(!Number.isFinite(yaw[face]))return;
+  if(!Number.isInteger(facing[face]))return;
   const seat=perm.getState('ct:slope_seat')??0,variant=b.typeId==='ct:controller_large'?1:b.typeId==='ct:controller_small'?(perm.getState('ct:cabinet_pole_mount')?3:2):0;
   return {face,seat,variant,signature:face+','+seat+','+variant};
  }
@@ -50,8 +51,9 @@ export function createCabinetDoor({system,world,controllerType,controllerTypes=c
    const from=angle(b,n),to=angle(b,e.want),ticks=duration(from,to,b);
    const h=handoffs.get(e.key);
    if(h){handoffs.delete(e.key);if(h.visual?.actor?.isValid&&h.visual.signature===a.signature)actor=h.visual.actor;else removeVisual(h);}
-   if(!actor)actor=b.dimension.spawnEntity(VISUAL,{x:b.x+.5,y:b.y-a.seat/8,z:b.z+.5},{initialRotation:yaw[a.face]});
+   if(!actor)actor=b.dimension.spawnEntity(VISUAL,{x:b.x+.5,y:b.y-a.seat/8,z:b.z+.5},{initialRotation:0});
    actor.setProperty('ct:door_variant',a.variant);
+   actor.setProperty('ct:door_facing',facing[a.face]);
    actor.setProperty('ct:door_from',from);
    actor.setProperty('ct:door_target',to);
    actor.setProperty('ct:door_duration',ticks/20);
@@ -161,7 +163,7 @@ export function createCabinetDoor({system,world,controllerType,controllerTypes=c
   if(step!==0&&step!==CABINET_LAST_STEP)set(b,step>=CABINET_LAST_STEP/2?CABINET_LAST_STEP:0);
  }
  function register(registry){
-  const refresh=block=>{onSupport(block);reconcile(block);};
+  const refresh=block=>{onSupport(block);reconcile(block);onStateChange(block);};
   registry.registerCustomComponent('ct:cabinet_door',{
    onPlace:({block})=>deferMount(block),
    onNeighborChanged(e){

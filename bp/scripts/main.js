@@ -1,4 +1,4 @@
-import {portableUI,isPortable} from './portable-ui.js';
+import {portableUI,isPortable,lampLifecycleComponent} from './portable-ui.js';
 import {phasePlan,phaseFrame,phaseDisplay,invalidatePhasePlan} from './phase-work.js';
 import {DUAL,normalizeDual,saveDual,confirmDual,resetDual,outputDual,paintDual} from './dual-lane.js';
 import {frameKind,lampType,frameItems,frameColors,frameColor,acceptsFrame,changeFrame,framed} from './signal-frames.js';
@@ -18,6 +18,7 @@ import { isRailSignal, RAIL_CROSSING, TRAM_SIGNAL, TRAM_MOVEMENTS, tramMode, isL
 import { recognizeAddition } from './junction-recognition.js';
 import { groupedPreviewRows, rehearsalSteps, groupedPreviewText, sampleJunctionView } from './junction-preview.js';
 import { createCabinetDoor } from './cabinet-door.js';
+import {createCabinetUpper} from './cabinet-upper.js';
 import { CLOSE_MOUNT,createCloseMount,isMountedSignal } from './close-mount.js';
 import {poleComponent,poleNeighbourChange} from './pole-links.js';
 import {fitArmLamp,armLampComponent} from './arm-fit.js';
@@ -29,7 +30,8 @@ import {installOptics,paintOptic,readOptic,opticalView,hasOptic,clearOptic,regis
 installOptics(world,system,BlockPermutation);
 import {fitCabinet,fitSmallCabinet,isCabinetType,refreshCabinetSupport,refreshCabinetOnSlope} from './slope-mount.js';
 const resolveSlope=(id,states)=>BlockPermutation.resolve(id,states);
-const cabinetDoor=createCabinetDoor({system,world,onSupport:refreshCabinetSupport});
+const cabinetUpper=createCabinetUpper({system,resolve:resolveSlope,fitPlacement:fitCabinet});
+const cabinetDoor=createCabinetDoor({system,world,onSupport:refreshCabinetSupport,onStateChange:cabinetUpper.sync});
 
 const trafficForms=new Map(),trafficDoors=new Map();
 const traffic=createTrafficAccess({world,isOperator:p=>{
@@ -42,6 +44,7 @@ system.beforeEvents.startup.subscribe(({blockComponentRegistry,itemComponentRegi
  registerTrafficCommand(customCommandRegistry,{admin:CommandPermissionLevel.Admin,paramType:CustomCommandParamType,
   status:CustomCommandStatus,originEntity:CustomCommandSource.Entity,system,access:traffic,report:trafficResult,translate:tr});
  cabinetDoor.register(blockComponentRegistry);
+ cabinetUpper.register(blockComponentRegistry);
  registerMonitorMount(blockComponentRegistry,system);
  blockComponentRegistry.registerCustomComponent('ct:arm_fit',armLampComponent());
  const closeChanged=e=>{
@@ -63,7 +66,7 @@ system.beforeEvents.startup.subscribe(({blockComponentRegistry,itemComponentRegi
   e.permutationToPlace=fitArmLamp(e.block,fitSmallCabinet(e.block,fitCabinet(e.block,e.permutationToPlace)));
  }});
  blockComponentRegistry.registerCustomComponent('ct:automatic_pole',poleComponent(system,resolveSlope));
- blockComponentRegistry.registerCustomComponent('ct:lamp_idle',{onPlace:({block})=>{if(ready)tickLooseLamp(block);},onTick:({block})=>tickLooseLamp(block)});
+ blockComponentRegistry.registerCustomComponent('ct:lamp_idle',lampLifecycleComponent({onPlace:({block})=>{if(ready)tickLooseLamp(block);},onTick:({block})=>tickLooseLamp(block)}));
 });
 
 const LINKER='ct:linker', STORE='ct:box/', VOID='ct:reset/';
@@ -617,7 +620,7 @@ world.afterEvents.playerBreakBlock.subscribe(({player,block,brokenBlockPermutati
  closeMount.removed(block.dimension.id,loc(block),brokenBlockPermutation);
  if(type===CLOSE_MOUNT)return;
  const id=key(block.dimension.id,loc(block));
- if(isCabinetType(type)){cabinetDoor.forget(block.dimension.id,loc(block));const c=boxes.get(id);if(c)removeBox(id,c);return;}
+ if(isCabinetType(type)){if(type==='ct:controller_large')cabinetUpper.remove(block);cabinetDoor.forget(block.dimension.id,loc(block));const c=boxes.get(id);if(c)removeBox(id,c);return;}
  forgetLampPower(id);
  invalidateLamp(id);
  const controller=bindings.get(id),c=boxes.get(controller);

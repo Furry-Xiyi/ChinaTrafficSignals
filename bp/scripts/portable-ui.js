@@ -1,13 +1,13 @@
 import {world,system,BlockPermutation,BlockTypes} from '@minecraft/server';
 import {createPointProxy} from './point-proxy.js';
-import {PORTABLE_POINT_COLORS} from './portable-point-colors.js';
+import {portablePointColor} from './portable-point-colors.js';
 const points=createPointProxy((id,states)=>BlockPermutation.resolve(id,states),()=>system.currentTick);
 const BASE='ct:portable_signal', HEAD='ct:portable_head';
 const directions=['south','east','north','west'];
 export const isPortable=t=>t===BASE||t===HEAD;
 const read=(b,k)=>b.permutation.getState('ct:pt_'+k);
 const OPTIC='ct:portable_optics';
-const CONFIG='ct:pt_config', AUTO=27;
+const CONFIG='ct:pt_config', AUTO=27, OFF=28, FLASH=29, OFF_FLASH=30;
 function neighbor(b,dy){
  try{return b.offset({x:0,y:dy,z:0})}catch{return undefined}
 }
@@ -48,12 +48,16 @@ function opticAt(b,create=false){
 }
 const STORE='ct:portable_config/';
 const DEFAULT_TIMING=Object.freeze([15,7,3,2,15,7,3,2]);
-const cache=new Map(), records=new Map(), storedIds=new Set();
+const cache=new Map(), records=new Map(), storedIds=new Set(), flashing=new Set();
 const idOf=b=>b.dimension.id+'|'+b.x+','+b.y+','+b.z;
 const validNumber=n=>Number.isInteger(n)&&n>=1&&n<=180;
 export function timingNumber(s){return /^\d{1,3}$/.test(String(s).trim())&&validNumber(Number(s))?Number(s):null;}
 const validTiming=t=>Array.isArray(t)&&t.length===8&&t.every(validNumber);
-const validConfig=n=>Number.isInteger(n)&&n>=0&&n<=AUTO;
+const validConfig=n=>Number.isInteger(n)&&n>=0&&n<=OFF_FLASH;
+const isPowered=cfg=>cfg!==OFF&&cfg!==OFF_FLASH;
+const isFlashing=cfg=>cfg===FLASH||cfg===OFF_FLASH;
+const configFor=(power,flash)=>power?(flash?FLASH:AUTO):(flash?OFF_FLASH:OFF);
+const restartEpoch=(m,timing)=>Math.floor(world.getAbsoluteTime()/20)+1+Math.max(...[0,1].filter(axis=>activeAxis(m,axis)).map(axis=>timing[axis*4+3]),1);
 const entityConfig=e=>{try{const n=e?.getProperty(CONFIG);return validConfig(n)?n:AUTO;}catch{return AUTO;}};
 function decodeRecord(raw){
  try{const r=JSON.parse(raw);if(validConfig(r.cfg)&&validTiming(r.timing)&&Number.isSafeInteger(r.epoch)&&r.epoch>=0&&Number.isSafeInteger(r.rev)&&r.rev>=0)return r;}catch{}
@@ -62,10 +66,11 @@ function decodeRecord(raw){
 function record(b,e){
  const id=idOf(b);if(records.has(id))return records.get(id);
  const old=decodeRecord(world.getDynamicProperty(STORE+id));
- if(old){records.set(id,old);storedIds.add(id);return old;}
- const cfg=entityConfig(e),r={cfg,timing:[...DEFAULT_TIMING],epoch:0,rev:0};
- // Preserve legacy manual settings before the old optical actor can disappear.
- if(cfg!==AUTO){world.setDynamicProperty(STORE+id,JSON.stringify(r));storedIds.add(id);}
+ const cfg=old?.cfg??entityConfig(e),r=old??{cfg,timing:[...DEFAULT_TIMING],epoch:0,rev:0};
+ // Legacy manual colors are retired: restart safely with all-red while
+ // preserving the previous directional configuration and timing values.
+ if(cfg<AUTO){const h=neighbor(b,1),m=h?.typeId===HEAD?modes(b,h):[0,0,0,0];const migrated={...r,cfg:AUTO,epoch:restartEpoch(m,r.timing),rev:r.rev+1};saveRecord(b,migrated);return migrated;}
+ if(old){storedIds.add(id);}else if(cfg!==AUTO){saveRecord(b,r);}
  records.set(id,r);return r;
 }
 function saveRecord(b,r){
@@ -73,7 +78,6 @@ function saveRecord(b,r){
  world.setDynamicProperty(STORE+id,JSON.stringify(r));records.set(id,r);storedIds.add(id);
 }
 function clearRecord(b){const id=idOf(b);records.delete(id);storedIds.delete(id);world.setDynamicProperty(STORE+id,undefined);}
-function manual(n){const step=Math.floor(n/3);return [step,n%3+(step%3===2?3:0)];}
 const sides=(m,axis)=>[m[axis],m[axis+2]];
 export const activeAxis=(m,axis)=>sides(m,axis).some(v=>v!==4);
 export const leftAxis=(m,axis)=>sides(m,axis).some(v=>v===1||v===2);
@@ -101,20 +105,26 @@ export function cycle(m,ticks,timing=DEFAULT_TIMING,epoch=0){
  for(const [duration,n,r] of seq){if(t<duration)return [n,r];t-=duration}
  return [17,0];
 }
+// Existing automatic-timing callers retain their API; manual colors are retired.
 export function applyPortable(b,h,m,n,right,automatic=n>=9,timing=undefined){
+ return automatic===true&&applyPortableControls(b,h,m,true,false,timing);
+}
+export function portableOutput(m,ticks,timing=DEFAULT_TIMING,epoch=0,cfg=AUTO){
+ // The extra indexes match no visible emissive bones.
+ if(!isPowered(cfg))return [18,10];
+ if(isFlashing(cfg))return Math.floor(ticks/10)%2===0?[4,1]:[18,10];
+ return cycle(m,ticks,timing,epoch);
+}
+export function applyPortableControls(b,h,m,power,flash,timing=undefined){
  if(b?.typeId!==BASE||h?.typeId!==HEAD||m.length!==4||m.some(i=>!Number.isInteger(i)||i<0||i>=upper.length))return false;
+ if(typeof power!=='boolean'||typeof flash!=='boolean')return false;
  const e=opticAt(b);if(!e)return false;
- if(!automatic&&(!Number.isInteger(n)||n<0||n>8||!Number.isInteger(right)||right<0||right>5))return false;
- const c=automatic?AUTO:n*3+right%3;
- if(!validConfig(c))return false;
- const old=record(b,e),nextTiming=timing??old.timing;
+ const c=configFor(power,flash),old=record(b,e),nextTiming=timing??old.timing;
  if(!validTiming(nextTiming))return false;
  const sameModes=modes(b,h).join()===m.join(),sameTiming=old.timing.join()===nextTiming.join();
  if(c===old.cfg&&sameModes&&sameTiming)return true;
- // Restart an edited automatic cycle with a verified all-red gap; unchanged
- // forms and unloaded/reloaded chunks retain their existing absolute epoch.
- const gap=activeAxis(m,0)?nextTiming[3]:nextTiming[7];
- const epoch=automatic?Math.floor(world.getAbsoluteTime()/20)+1+gap:old.epoch;
+ // Restoring power, leaving yellow flashing or timing edits start all-red.
+ const epoch=c===AUTO?restartEpoch(m,nextTiming):old.epoch;
  update(h,states(m,i=>upper[i]));
  update(b,states(m,i=>lower[i]));
  saveRecord(b,{cfg:c,timing:[...nextTiming],epoch,rev:old.rev+1});
@@ -124,15 +134,16 @@ export function applyPortable(b,h,m,n,right,automatic=n>=9,timing=undefined){
 }
 // Base is the only phase writer. Entities have no AI/collision/physics.
 // Native block tick remains load-aware and recreates only missing optics.
-function forget(b){const k=idOf(b);cache.delete(k);clearRecord(b);points.clearOwner(b.dimension.id+"|"+b.x+","+(b.y+1)+","+b.z);const e=opticAt(b);if(e)try{e.remove();}catch{}}
+function forget(b){const k=idOf(b);flashing.delete(k);cache.delete(k);clearRecord(b);points.clearOwner(b.dimension.id+"|"+b.x+","+(b.y+1)+","+b.z);const e=opticAt(b);if(e)try{e.remove();}catch{}}
 function ensure(b,h){
  const k=idOf(b);let e=cache.get(k);
  try{if(!e?.isValid||e.dimension.id!==b.dimension.id||Math.hypot(e.location.x-b.x-.5,e.location.y-b.y,e.location.z-b.z-.5)>.1)e=undefined;}catch{e=undefined;}
- if(!e){e=opticAt(b,true);if(!e){cache.delete(k);points.sync(h,{},"portable");return;}cache.set(k,e);}
+ if(!e){e=opticAt(b,true);if(!e){flashing.delete(k);cache.delete(k);points.sync(h,{},"portable");return;}cache.set(k,e);}
  const m=modes(b,h);if(m.includes(-1)){points.sync(h,{},"portable");return;}
- const rec=record(b,e),c=rec.cfg,[n,r]=c===AUTO?cycle(m,world.getAbsoluteTime(),rec.timing,rec.epoch):manual(c);
+ const rec=record(b,e),c=rec.cfg,[n,r]=portableOutput(m,world.getAbsoluteTime(),rec.timing,rec.epoch,c);
+ if(c===FLASH)flashing.add(k);else flashing.delete(k);
  if(e.getProperty(CONFIG)!==c)e.setProperty(CONFIG,c);
- const wanted={};for(const [i,dir] of directions.entries()){const color=PORTABLE_POINT_COLORS[dir]?.[m[i]*180+n*10+r];if(color)wanted[dir]=color;}points.sync(h,wanted,"portable");
+ const wanted={};for(const [i,dir] of directions.entries()){const color=portablePointColor(dir,m[i],n,r);if(color)wanted[dir]=color;}points.sync(h,wanted,"portable");
  for(const [key,v] of [...directions.map((d,i)=>['ct:pt_'+d,m[i]]),['ct:pt_phase',n],['ct:pt_right',r]]){
   try{if(e.getProperty(key)!==v)e.setProperty(key,v);}catch{}
  }
@@ -176,7 +187,19 @@ export function portableComponent(){
   }
  };
 }
-system.beforeEvents.startup.subscribe(({blockComponentRegistry})=>blockComponentRegistry.registerCustomComponent('ct:portable_pair',portableComponent()));
+// Shared lamp lifecycle: the required main pack owns callbacks and saved data.
+ // The optional portable pack uses this same component, so a main-only world
+ // never registers a component for blocks it does not contain.
+export function lampLifecycleComponent(ordinary){
+ const portable=portableComponent();
+ return {
+  beforeOnPlayerPlace(e){if(isPortable(e.permutationToPlace.type.id))portable.beforeOnPlayerPlace(e);},
+  onPlace(e){if(isPortable(e.block.typeId))portable.onPlace(e);else ordinary.onPlace(e);},
+  onBreak(e){if(isPortable(e.brokenBlockPermutation.type.id))portable.onBreak(e);},
+  onTick(e){if(isPortable(e.block.typeId))portable.onTick(e);else ordinary.onTick(e);},
+  onNeighborChanged(e){if(isPortable(e.block.typeId))portable.onNeighborChanged(e);}
+ };
+}
 // Native block ticks handle phase timing. Recover loaded saved optics once,
  // then audit only known entities. A command that removes both halves still
  // receives bounded orphan cleanup, even when no block tick remains.
@@ -227,10 +250,23 @@ system.runInterval(()=>{
  for(let n=0;n<16;n++){
   if(!auditIterator)auditIterator=cache.entries();
   const row=auditIterator.next();if(row.done){auditIterator=undefined;break;}
-  const [key,e]=row.value;try{if(!e.isValid){cache.delete(key);records.delete(key);continue;}admitPortable(e);if(!e.isValid)cache.delete(key);}catch{cache.delete(key);}
+  const [key,e]=row.value;try{if(!e.isValid){cache.delete(key);flashing.delete(key);records.delete(key);continue;}admitPortable(e);if(!e.isValid){cache.delete(key);flashing.delete(key);}}catch{cache.delete(key);flashing.delete(key);}
  }
  let count=0;for(const [id,e]of pendingOptics){if(count++>=8)break;pendingOptics.delete(id);admitPortable(e);}
 },5);
+// A single absolute-world clock drives every active flashing device.
+// Native block ticks recover newly loaded devices without a global scan.
+let flashHalf=-1;
+system.runInterval(()=>{
+ if(!flashing.size){flashHalf=-1;return;}
+ const half=Math.floor(world.getAbsoluteTime()/10);if(half===flashHalf)return;flashHalf=half;
+ for(const id of flashing){
+  try{const e=cache.get(id);if(!e?.isValid){flashing.delete(id);continue;}
+   const p=e.location,b=e.dimension.getBlock({x:Math.floor(p.x),y:Math.floor(p.y+.01),z:Math.floor(p.z)}),h=b&&neighbor(b,1);
+   if(b?.typeId===BASE&&h?.typeId===HEAD)ensure(b,h);else flashing.delete(id);
+  }catch{flashing.delete(id);}
+ }
+},1);
 
 function showSummary(form,m,timing,label){
  const {period,axes}=timingSummary(m,timing);
@@ -266,18 +302,14 @@ export async function portableUI({player,b,Menu,tr,fail,traffic,asString}){
  const base=b.typeId===HEAD?neighbor(b,-1):b,h=neighbor(base,1);
  if(base?.typeId!==BASE||h?.typeId!==HEAD)throw fail('stale');
  const optic=opticAt(base);if(!optic)throw fail('stale');
- const m=modes(base,h), saved=record(base,optic), automatic=saved.cfg===AUTO;
- const [n,oldRight]=automatic?cycle(m,world.getAbsoluteTime(),saved.timing,saved.epoch):manual(saved.cfg);
+ const m=modes(base,h), saved=record(base,optic);
  const label=(k,...args)=>tr('pt_'+k,...args),choices=keys=>keys.map((key,i)=>[i,label(key)]);
  const form=new Menu(player,label('name')).text(label('hint'));
  const pick=directions.map((d,i)=>form.select(label(d),choices(['round','full','ls','sr','off']),m[i]));
- const auto=form.select(label('mode'),choices(['auto','manual']),automatic?0:1);
- const colors=choices(['red','yellow','green']);
- const left=form.select(label('left'),colors,automatic?0:Math.floor(n/3));
- const thru=form.select(label('through'),colors,automatic?0:n%3);
- const right=form.select(label('right'),colors,automatic?0:oldRight%3);
- form.section(label('timing_summary'));showSummary(form,m,saved.timing,label);
+ form.section(label('timing_summary'),false);showSummary(form,m,saved.timing,label);
  form.action('ptTiming',label('timing'));
+ const power=form.toggle(tr('masterPower'),isPowered(saved.cfg));
+ const flash=form.toggle(tr('flashMode'),isFlashing(saved.cfg));
  const action=await form.action('uiSave').show();
  if(!['uiSave','ptTiming'].includes(action))return;
  const next=pick.map(f=>f());
@@ -286,6 +318,5 @@ export async function portableUI({player,b,Menu,tr,fail,traffic,asString}){
  if(!traffic.canUse(player))throw fail('trafficDenied');
  if(base.typeId!==BASE||h.typeId!==HEAD||modes(base,h).join()!==m.join()||
   opticAt(base)?.id!==optic.id||record(base,optic).rev!==saved.rev)throw fail('stale');
- const [step,r]=auto()===0?cycle(next,world.getAbsoluteTime(),timing,saved.epoch):[left()*3+thru(),right()+(thru()===2?3:0)];
- if(!applyPortable(base,h,next,step,r,auto()===0,timing))throw fail('stale');
+ if(!applyPortableControls(base,h,next,power.getData(),flash.getData(),timing))throw fail('stale');
 }
