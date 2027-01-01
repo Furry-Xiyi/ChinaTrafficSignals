@@ -125,27 +125,6 @@ export function paintOptic(b,states,keep=true,before=b.permutation){
  }catch{}
  return result;
 }
-// Only the invisible VV source block changes ahead. Neither the visible
-// face, entity property, mounted shell, digit nor audible phase is touched.
-export function leadOpticPoints(b,states){
- try{
-  const z=entry(b),row=z&&active.get(z.id);if(!points||!row||row.type!==b.typeId)return;
-  const perm=b.permutation,mode=perm.getState(modeKey),face=perm.getState("minecraft:cardinal_direction");
-  if(mode!==row.mode||!OPPOSITE[face])return;
-  const fields={...row.fields};
-  for(const [k,v]of Object.entries(states)){if(z.d.dynamic.includes(k))fields[k]=v;
-   else if(z.d.static.includes(k)&&perm.getState(k)!==v)return;}
-  const next=lookupOptic(z.d,perm,fields);if(!next)return;
-  const [code,nextMode]=next;
-  // If a guide or new entity must be created, defer to the normal refresh.
-  if(nextMode&&(!row.entity?.isValid))return;
-  const before=pointWanted(b,row,face,mode,perm),wanted=pointWanted(b,{fields,code},face,nextMode,perm);
-  if(before[face]===wanted[face])return;
-  // Lifetime validation must continue to see the current parent mode until
-  // the normal refresh commits the new mode and the same point claim.
-  points.sync(b,wanted,"main",mode);
- }catch{}
-}
 export function installOptics(world,system,permutation){
  if(permutation)points=createPointProxy((id,states)=>permutation.resolve(id,states),()=>system.currentTick,(dim,base,face)=>{try{const e=dim.getEntities({type:"ct:portable_optics",location:{x:base.x+.5,y:base.y,z:base.z+.5},maxDistance:.2}).find(e=>e.isValid);if(!e)return null;const m=e.getProperty("ct:pt_"+face),n=e.getProperty("ct:pt_phase"),r=e.getProperty("ct:pt_right");return PORTABLE_POINT_COLORS[face]?.[m*180+n*10+r]??null;}catch{return null;}});
  if(installed)return;installed=true;opticWorld=world;

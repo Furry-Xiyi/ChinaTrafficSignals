@@ -1,4 +1,4 @@
-pack.name=惜忆城建 1 · 信号灯扩展（低状态版）  2026.1231.2 RP
+pack.name=惜忆城建 1 · 信号灯扩展（低状态版）  2027.0101.1 RP
 pack.description=双面双车道指示灯与移动式临时信号灯
 ct:light_extension=信号灯扩展
 tile.ct:portable_signal.name=移动式临时交通信号灯

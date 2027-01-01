@@ -25,7 +25,7 @@ import {ordinaryDeadline,canSkipOrdinary} from './refresh-deadline.js';
 import {COUNTDOWN_FITTED,createDigitDisplay} from './digit-display-runtime.js';
 import {digitPose} from './digit-display-poses.js';
 const digits=createDigitDisplay(world,system,digitPose);
-import {installOptics,paintOptic,readOptic,opticalView,hasOptic,clearOptic,registerPointProxy,leadOpticPoints} from './optic-runtime.js';
+import {installOptics,paintOptic,readOptic,opticalView,hasOptic,clearOptic,registerPointProxy} from './optic-runtime.js';
 installOptics(world,system,BlockPermutation);
 import {fitCabinet,fitSmallCabinet,isCabinetType,refreshCabinetSupport,refreshCabinetOnSlope} from './slope-mount.js';
 const resolveSlope=(id,states)=>BlockPermutation.resolve(id,states);
@@ -431,42 +431,6 @@ function removeBox(id,c){
   if(old?.wave){const next={...old,rev:old.rev+1};delete next.wave;save(host,next);}
  }
 }
-// VV point lights may arrive a little later than entity colours. Compensate
-// only at a predictable scheduled phase boundary; never move the phase clock.
-const VV_POINT_LEAD=5;
-let lastPhasePoll;
-function schedulePointLead(c,controller,tick,timed,plan,nextRefresh,snapshot){
- if(!Number.isInteger(lastPhasePoll)||!snapshot.ready||!c.running||c.powerOff||c.flashYellow||
-    powerHold.has(controller)||waves.has(controller)||!plan.valid||!snapshot.f.phase)return;
- const due=lastPhasePoll+Math.max(1,Math.ceil((nextRefresh-lastPhasePoll)/5))*5;
- const delay=due-VV_POINT_LEAD-tick;if(delay<0)return;
- const next=phaseFrame(timed,due,plan),future={...timed,lookup:{}},rows=[];
- const guideTargets=new Set(Object.values(plan.live).filter(l=>isLedGuide(l.type)).map(l=>ledGuideTarget(timed,l)));
- for(const [k,l] of Object.entries(plan.live)){
-  if(!isSignal(l.type)||isLaneIndicator(l.type)||guideTargets.has(k)||!hasPower(k,l.type))continue;
-  const memo=lampVisuals.get(k);if(!memo)continue;
-  const out=display(future,next,k,l);if(out.aspect===memo.aspect)continue;
-  const states=isBus(l.type)?(()=>{const view=out.glyph??'round',pair=/^(.*)_(r|u|ru)$/.exec(view);return busFields(pair?.[1]??view,pair?.[2]??'base',out.aspect);})():{'ct:aspect':out.aspect};
-  rows.push({k,l,memo,states});
- }
- if(!rows.length)return;
- const applyLead=()=>{
-  const n=now();
-  if(n!==due-VV_POINT_LEAD||boxes.get(controller)!==c||observed(c)!==snapshot||
-     phasePowerEpoch!==snapshot.powerEpoch||c.start!==snapshot.start||!c.running||
-     c.powerOff||c.flashYellow||powerHold.has(controller)||waves.has(controller)||
-     !isCabinetType(lampType(blockAt(c.d,c.p))))return;
-  for(const {k,l,memo,states} of rows){
-   if(bindings.get(k)!==controller||lampVisuals.get(k)!==memo||!hasPower(k,l.type))continue;
-   const b=blockAt(c.d,l.p);if(!b||lampType(b)!==l.type||b.typeId!==memo.rawType)continue;
-   if(b.permutation.getState('minecraft:cardinal_direction')!==snapshot.faces[k])continue;
-   leadOpticPoints(b,states);
-  }
- };
- // Five ticks equals the phase poll cadence: when already at the lead tick,
- // apply synchronously after the current refresh, never skip the boundary.
- if(delay===0)applyLead();else system.runTimeout(applyLead,delay);
-}
 function refresh(c,b=blockAt(c.d,c.p),periodic=false){
  let migrated=false;
  const tick=now();
@@ -551,7 +515,6 @@ function refresh(c,b=blockAt(c.d,c.p),periodic=false){
  const snapshot={rev:c.rev,f,faces,color,previewGlyphs,previewDuals,type:lampType(b),schedule,plan,nextRefresh,powerEpoch:phasePowerEpoch,start:c.start,running:c.running,off:c.powerOff,flash:c.flashYellow,
   ready:!!b&&!restoring&&loadedTargets.size===entries.length&&!destroyed.length};
  lampObservation.set(c,snapshot);
- schedulePointLead(c,controller,tick,timed,plan,nextRefresh,snapshot);
 }
 world.afterEvents.worldLoad.subscribe(()=>{
  const mountIds=[],speakerIds=[],other=[];
@@ -590,7 +553,6 @@ world.afterEvents.worldLoad.subscribe(()=>{
 });
 system.runInterval(()=>{
  if(!ready)return;
- lastPhasePoll=now();
  if(trafficForms.size||trafficDoors.size)sweepTrafficAccess();
  chunkPass=new Map();
  try {

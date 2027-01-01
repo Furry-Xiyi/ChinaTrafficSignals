@@ -14,6 +14,8 @@ const destination=n=>n===MOVING_OPEN?CABINET_LAST_STEP:0;
 const unit=x=>Math.min(1,Math.max(0,x));
 const ease=t=>t*t*(3-2*t);
 const currentAngle=(v,t)=>v.from+(v.to-v.from)*ease(unit((t-v.start)/v.ticks));
+const visualErrors=new Set();
+function reportVisualError(error){const message=String(error);if(!visualErrors.has(message)){visualErrors.add(message);console.warn('[ChinaTraffic] cabinet door visual: '+message);}}
 const removeVisual=e=>{try{if(e?.visual?.actor?.isValid)e.visual.actor.remove();}catch{}if(e)e.visual=undefined;};
 export function createCabinetDoor({system,world,controllerType,controllerTypes=controllerType?[controllerType]:['ct:controller','ct:controller_large','ct:controller_small'],onSupport=()=>{}}){
  const moving=new Map(), handoffs=new Map(), taps=new Map(), types=new Set(controllerTypes);
@@ -58,7 +60,8 @@ export function createCabinetDoor({system,world,controllerType,controllerTypes=c
    e.visual={actor,signature:a.signature,from,to,ticks,start:system.currentTick};
    if(n===0&&e.want>0)playDoor(b,'open');
    return true;
-  }catch{
+  }catch(error){
+   reportVisualError(error);
    try{if(actor?.isValid)actor.remove();}catch{}
    if(stepOf(b)>=MOVING_CLOSE)set(b,n);
    return false;
