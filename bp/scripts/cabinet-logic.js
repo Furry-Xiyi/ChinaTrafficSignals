@@ -1,4 +1,4 @@
-import {key,within,isLamp,isWarningBeacon,RAIL_CROSSING,TRAM_SIGNAL,withBusPriority,getSignalDirection} from './logic.js';
+import {key,within,isLamp,isWarningBeacon,isLaneIndicator,RAIL_CROSSING,TRAM_SIGNAL,withBusPriority,getSignalDirection} from './logic.js';
 
 export const SMALL='ct:controller_small', MEDIUM='ct:controller', LARGE='ct:controller_large';
 export const MAX_JUNCTIONS=10;
@@ -13,6 +13,7 @@ export function cabinetDeviceKind(type){
  if(isWarningBeacon(type))return 'beacon';
  if(type===RAIL_CROSSING)return 'crossing';
  if(type===TRAM_SIGNAL)return 'tram';
+ if(isLaneIndicator(type))return type==='ct:lane_double'?'dualLane':'lane';
  return monitoringDevices.get(type);
 }
 export function canBind(cabinet,type){

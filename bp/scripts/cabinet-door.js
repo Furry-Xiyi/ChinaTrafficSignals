@@ -5,8 +5,7 @@ import {sameEmptyChange} from './slope-kit/cache.js';
 export const CABINET_STEP='ct:door_step', CABINET_LAST_STEP=12;
 export const CABINET_TRAVEL_TICKS=7;
 const VISUAL='ct:cabinet_door_visual', MOVING_CLOSE=13,MOVING_OPEN=14,SETTLE_TICKS=2,HANDOFF_TICKS=5;
-// Facing is a discrete copy of the static block transformation; the actor itself stays at yaw zero.
-const facing={north:0,east:1,south:2,west:3};
+const yaw={north:0,east:90,south:180,west:-90};
 const endAngle=b=>b.typeId==='ct:controller_large'?81:87;
 const angle=(b,n)=>n===CABINET_LAST_STEP?endAngle(b):0;
 // Hidden states carry the committed ORIGIN collision, not the destination.
@@ -39,7 +38,7 @@ export function createCabinetDoor({system,world,controllerType,controllerTypes=c
  }
  function anchor(b){
   const perm=b.permutation,face=perm.getState('minecraft:cardinal_direction');
-  if(!Number.isInteger(facing[face]))return;
+  if(!Number.isFinite(yaw[face]))return;
   const seat=perm.getState('ct:slope_seat')??0,variant=b.typeId==='ct:controller_large'?1:b.typeId==='ct:controller_small'?(perm.getState('ct:cabinet_pole_mount')?3:2):0;
   return {face,seat,variant,signature:face+','+seat+','+variant};
  }
@@ -51,9 +50,8 @@ export function createCabinetDoor({system,world,controllerType,controllerTypes=c
    const from=angle(b,n),to=angle(b,e.want),ticks=duration(from,to,b);
    const h=handoffs.get(e.key);
    if(h){handoffs.delete(e.key);if(h.visual?.actor?.isValid&&h.visual.signature===a.signature)actor=h.visual.actor;else removeVisual(h);}
-   if(!actor)actor=b.dimension.spawnEntity(VISUAL,{x:b.x+.5,y:b.y-a.seat/8,z:b.z+.5},{initialRotation:0});
+   if(!actor)actor=b.dimension.spawnEntity(VISUAL,{x:b.x+.5,y:b.y-a.seat/8,z:b.z+.5},{initialRotation:yaw[a.face]});
    actor.setProperty('ct:door_variant',a.variant);
-   actor.setProperty('ct:door_facing',facing[a.face]);
    actor.setProperty('ct:door_from',from);
    actor.setProperty('ct:door_target',to);
    actor.setProperty('ct:door_duration',ticks/20);

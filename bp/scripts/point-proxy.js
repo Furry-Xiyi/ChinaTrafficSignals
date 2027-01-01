@@ -2,10 +2,13 @@ export const POINT_IDS=Object.freeze({red:'ct:signal_point_red',yellow:'ct:signa
 export const DIRS=Object.freeze({north:[0,-1],east:[1,0],south:[0,1],west:[-1,0]});
 export const OPPOSITE=Object.freeze({north:'south',south:'north',east:'west',west:'east'});
 const TYPES=new Set(Object.values(POINT_IDS)),SIDE='ct:point_side';
+export const POINT_LAYER='ct:point_layer';
+export const portablePointClaims=new Map();
+export function pointLayer(block){try{return block.permutation.getState(POINT_LAYER)??0}catch{return 0}}
 const loc=(b)=>({x:b.x,y:b.y,z:b.z}),idOf=(dim,p)=>dim.id+'|'+p.x+','+p.y+','+p.z;
 const add=(p,face,sign=1)=>({x:p.x+DIRS[face][0]*sign,y:p.y,z:p.z+DIRS[face][1]*sign});
 function get(dim,p){try{return dim.getBlock(p)}catch{return undefined}}
-function own(b,face){try{return !!b&&TYPES.has(b.typeId)&&b.permutation.getState(SIDE)===face}catch{return false}}
+function own(b,face,layer=0){try{return !!b&&TYPES.has(b.typeId)&&b.permutation.getState(SIDE)===face&&pointLayer(b)===layer}catch{return false}}
 // No terrain writes except exact air or our own verified one-cell claim.
 export function createPointProxy(resolve,now,portableColor){
  const owners=new Map();let writes=0;
@@ -21,10 +24,23 @@ export function createPointProxy(resolve,now,portableColor){
   if(!old.size)owners.delete(id);
  }
  function validate(block){try{if(!TYPES.has(block.typeId))return;const face=block.permutation.getState(SIDE);if(!DIRS[face])return;const dim=block.dimension,p=add(loc(block),face,-1),parent=get(dim,p);if(!parent)return;const id=idOf(dim,p);
-  // Portable scripts have a separate module instance; verify both dedicated
-  // halves. Their 10-tick update removes/changes claims on the next phase.
-  if(parent.typeId==='ct:portable_head'){const base=get(dim,{x:p.x,y:p.y-1,z:p.z});if(!base)return;if(base.typeId==='ct:portable_signal'){if(!portableColor)return;const expected=portableColor(dim,base,face);if(expected&&POINT_IDS[expected]===block.typeId)return;}}
-  else {const c=owners.get(id)?.get(face);if(c&&c.ownerType===parent.typeId&&POINT_IDS[c.color]===block.typeId&&parent.permutation.getState('ct:optic_mode')===c.mode)return;}
+  const layer=pointLayer(block);
+  // Each portable row owns an explicitly tagged projection. Top row can
+  // project above the upper support block, so derive the base by row index.
+  if(layer>=1&&layer<=3){
+   const base=get(dim,{x:p.x,y:p.y-layer,z:p.z}),head=get(dim,{x:p.x,y:p.y-layer+1,z:p.z});
+   if(!base||!head)return;
+   if(base.typeId==='ct:portable_signal'&&head.typeId==='ct:portable_head'){
+    const current=portablePointClaims.get(idOf(dim,loc(base)));
+    const expected=current?current.colors[layer-1][face]:portableColor?.(dim,base,face,layer);
+    if(expected===undefined||POINT_IDS[expected]===block.typeId)return;
+   }
+   if(own(block,face,layer)){block.setType('minecraft:air');writes++;}
+   return;
+  }
+  // Unlayered portable projections are from old builds; retire them.
+  // Ordinary owner validation stays unchanged.
+  if(parent.typeId!=='ct:portable_head'){const c=owners.get(id)?.get(face);if(c&&c.ownerType===parent.typeId&&POINT_IDS[c.color]===block.typeId&&parent.permutation.getState('ct:optic_mode')===c.mode)return;}
   if(own(block,face)){block.setType('minecraft:air');writes++;}
  }catch{}}
  return {sync,clearOwner,validate,debug:()=>({owners:owners.size,writes})};

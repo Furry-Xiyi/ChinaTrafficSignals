@@ -1346,7 +1346,7 @@ async function smallMenu(player,id,c,rev){
  const m=new Menu(player,tr('smallTitle')).text(cabinetSummary(c,id));
  if(lamps.length<MAX_LAMPS)m.separate().action('addTitle');
  if(lamps.length)m.action('removeTitle');
- for(const kind of ['beacon','crossing','tram']){
+ for(const kind of ['beacon','crossing','tram','lane','dualLane']){
   const count=lamps.filter(([,l])=>cabinetDeviceKind(l.type)===kind).length;
   if(!count)continue;
   m.section(tr('device_'+kind)).action(kind,tr('deviceEdit',count));
@@ -1712,6 +1712,7 @@ function lampSchedule(c,k,l){
  if(l.type===RAIL_CROSSING)return tr(l.railActive?'railActive':'railReleased');
  if(l.type===TRAM_SIGNAL)return tr('tramMode_'+tramMode(l));
  if(isWarningBeacon(l.type))return tr('beaconState',tr(l.beaconEnabled?'uiEnabled':'uiDisabled'),tr('beaconMode_'+beaconMode(l)));
+ if(l.type===DUAL){const d=normalizeDual(l);return raw(tr('dualState_'+d.a),' / ',tr('dualState_'+d.b),...(d.pending?[' · ',tr('dualClearing')]:[]));}
  if(isLaneIndicator(l.type))return laneMode(l)==='window'?tr('laneWindowRange',formatLaneTime(l.laneStart??360),formatLaneTime(l.laneEnd??1320)):tr('laneControlValue',tr('laneMode_'+laneMode(l)));
  if(isLedGuide(l.type))return tr(l.target?'lampDependency':'ledGuideNoTarget');
  if(isTimer(l.type))return tr('lampDependency');
@@ -1869,6 +1870,7 @@ async function editDualLane(player,id,c,k,l,rev){
  m.text(raw(tr('dualCurrent'),': ',tr('dualState_'+state.a),' / ',tr('dualState_'+state.b)));
  m.text(tr('dualPreviewHint'));
  if(state.pending)m.text(tr('dualClearing')).action('dualConfirm');
+ const power=cabinetLampToggle(m,player,id,c,k,l);
  m.action('dualPreview').action('uiSave').action('unlink').back();
  const r=await m.show();
  if(r==='dualPreview'){
@@ -1879,10 +1881,16 @@ async function editDualLane(player,id,c,k,l,rev){
  }
  if(r!=='uiSave'&&r!=='dualConfirm'&&r!=='unlink')return;
  if(!canOperateOpenCabinet(player,id)||liveBox(player,id)!==c||c.rev!==rev||bindings.get(k)!==id||!loaded(c.d,l.p,DUAL)||face!==facing(c,l)||lampType(actual)!==DUAL)throw fail('stale');
- if(r==='unlink')return editSignalSettings(player,id,c,k,l,rev,()=>({}),false);
- const next=change(id,c,rev,s=>{
+ if(r==='unlink'){
+  if(await confirm(player,tr('unlink'),tr('unlinkHint',compactLamp(l)))){
+   if(!canOperateOpenCabinet(player,id)||liveBox(player,id)!==c||c.rev!==rev||bindings.get(k)!==id||!loaded(c.d,l.p,DUAL)||face!==facing(c,l))throw fail('stale');
+   change(id,c,rev,b=>detach(b,k,true),false);bindings.delete(k);reset(k,c.d,l.p);
+  }
+  return;
+ }
+ const next=commitLampEdit(player,id,c,rev,k,l,power,s=>{
    const at=s.lamps[k];
-   if(r==='dualConfirm'){if(!state.pending||!hasPower(k,l.type)||c.powerOff||readOptic(actual,'ct:lane_a')!=='red'||readOptic(actual,'ct:lane_b')!=='red')throw fail('stale');at.dual=confirmDual(at);}
+   if(r==='dualConfirm'){if(!state.pending||!hasPower(k,l.type)||power?.getData()===false||c.powerOff||readOptic(actual,'ct:lane_a')!=='red'||readOptic(actual,'ct:lane_b')!=='red')throw fail('stale');at.dual=confirmDual(at);}
    else at.dual=saveDual(at,mode(),mode()===state.mode?a():'red',mode()===state.mode?b():'red',mode()===state.mode?want():'closed');
  },false);
  if(r==='uiSave'||next.lamps[k].dual.pending)return editDualLane(player,id,next,k,next.lamps[k],next.rev);

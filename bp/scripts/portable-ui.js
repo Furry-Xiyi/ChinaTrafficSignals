@@ -1,10 +1,12 @@
 import {world,system,BlockPermutation,BlockTypes} from '@minecraft/server';
-import {createPointProxy} from './point-proxy.js';
-import {portablePointColor} from './portable-point-colors.js';
-const points=createPointProxy((id,states)=>BlockPermutation.resolve(id,states),()=>system.currentTick);
+import {createPortablePoints} from './portable-points.js';
+import {MOTOR_GREEN_FLASH_TICKS,motorGreenFlashOff} from './logic.js';
+import {PORTABLE_TOP,portableTopHasClearance,syncPortableTop,removePortableTop,validatePortableTop} from './portable-top.js';
+const points=createPortablePoints((id,states)=>BlockPermutation.resolve(id,states),()=>system.currentTick);
 const BASE='ct:portable_signal', HEAD='ct:portable_head';
 const directions=['south','east','north','west'];
 export const isPortable=t=>t===BASE||t===HEAD;
+const isPortablePart=t=>isPortable(t)||t===PORTABLE_TOP;
 const read=(b,k)=>b.permutation.getState('ct:pt_'+k);
 const OPTIC='ct:portable_optics';
 const CONFIG='ct:pt_config', AUTO=27, OFF=28, FLASH=29, OFF_FLASH=30;
@@ -13,7 +15,7 @@ function neighbor(b,dy){
 }
 function clearAbove(b){
  const h=neighbor(b,1);
- if(!h?.isAir)return false;
+ if(!h?.isAir||!portableTopHasClearance(b))return false;
  for(const [x,z] of [[1,0],[-1,0],[0,1],[0,-1]]){
   let other;
   try{other=b.offset({x,y:0,z})}catch{}
@@ -48,7 +50,7 @@ function opticAt(b,create=false){
 }
 const STORE='ct:portable_config/';
 const DEFAULT_TIMING=Object.freeze([15,7,3,2,15,7,3,2]);
-const cache=new Map(), records=new Map(), storedIds=new Set(), flashing=new Set();
+const cache=new Map(), records=new Map(), storedIds=new Set(), flashing=new Map(), verified=new Map();
 const idOf=b=>b.dimension.id+'|'+b.x+','+b.y+','+b.z;
 const validNumber=n=>Number.isInteger(n)&&n>=1&&n<=180;
 export function timingNumber(s){return /^\d{1,3}$/.test(String(s).trim())&&validNumber(Number(s))?Number(s):null;}
@@ -98,22 +100,43 @@ export function timingSummary(m,timing=DEFAULT_TIMING){
   return {active,left,throughRed:active?period-timing[i]-timing[i+2]:null,leftRed:left?period-timing[i+1]-timing[i+2]:null};
  })};
 }
+// One phase clock supplies both phase indexes and the exact green clearance.
+// The flashing deadline is a half-second or phase boundary, never extra green time.
+function cycleFrame(m,ticks,timing=DEFAULT_TIMING,epoch=0){
+ const seq=portablePlan(m,timing),period=seq.reduce((s,a)=>s+a[0],0)*20,start=epoch*20;
+ if(!period)return {n:17,r:0,greenOff:false,next:Infinity};
+ if(ticks<start)return {n:17,r:0,greenOff:false,next:start};
+ let elapsed=(ticks-start)%period;
+ for(const [duration,n,r] of seq){
+  const length=duration*20;
+  if(elapsed<length){
+   const left=length-elapsed,end=ticks+left,green=n===9||n===11||n===13||n===15;
+   const greenOff=green&&motorGreenFlashOff(left);
+   const next=green?(left>MOTOR_GREEN_FLASH_TICKS?end-MOTOR_GREEN_FLASH_TICKS:Math.min(end,(Math.floor(ticks/10)+1)*10)):end;
+   return {n,r,greenOff,next};
+  }
+  elapsed-=length;
+ }
+ return {n:17,r:0,greenOff:false,next:Infinity};
+}
 export function cycle(m,ticks,timing=DEFAULT_TIMING,epoch=0){
- const seq=portablePlan(m,timing),period=seq.reduce((s,a)=>s+a[0],0),now=Math.floor(ticks/20);
- if(!period||now<epoch)return [17,0];
- let t=(now-epoch)%period;
- for(const [duration,n,r] of seq){if(t<duration)return [n,r];t-=duration}
- return [17,0];
+ const {n,r}=cycleFrame(m,ticks,timing,epoch);return [n,r];
 }
 // Existing automatic-timing callers retain their API; manual colors are retired.
 export function applyPortable(b,h,m,n,right,automatic=n>=9,timing=undefined){
  return automatic===true&&applyPortableControls(b,h,m,true,false,timing);
 }
+export function portableOpticalFrame(m,ticks,timing=DEFAULT_TIMING,epoch=0,cfg=AUTO){
+ // Power and yellow flashing don't run the green clearance.
+ if(!isPowered(cfg))return {n:18,r:10,greenOff:false,next:Infinity};
+ if(isFlashing(cfg)){
+  const bright=Math.floor(ticks/10)%2===0;
+  return {n:bright?4:18,r:bright?1:10,greenOff:false,next:(Math.floor(ticks/10)+1)*10};
+ }
+ return cycleFrame(m,ticks,timing,epoch);
+}
 export function portableOutput(m,ticks,timing=DEFAULT_TIMING,epoch=0,cfg=AUTO){
- // The extra indexes match no visible emissive bones.
- if(!isPowered(cfg))return [18,10];
- if(isFlashing(cfg))return Math.floor(ticks/10)%2===0?[4,1]:[18,10];
- return cycle(m,ticks,timing,epoch);
+ const {n,r}=portableOpticalFrame(m,ticks,timing,epoch,cfg);return [n,r];
 }
 export function applyPortableControls(b,h,m,power,flash,timing=undefined){
  if(b?.typeId!==BASE||h?.typeId!==HEAD||m.length!==4||m.some(i=>!Number.isInteger(i)||i<0||i>=upper.length))return false;
@@ -134,51 +157,74 @@ export function applyPortableControls(b,h,m,power,flash,timing=undefined){
 }
 // Base is the only phase writer. Entities have no AI/collision/physics.
 // Native block tick remains load-aware and recreates only missing optics.
-function forget(b){const k=idOf(b);flashing.delete(k);cache.delete(k);clearRecord(b);points.clearOwner(b.dimension.id+"|"+b.x+","+(b.y+1)+","+b.z);const e=opticAt(b);if(e)try{e.remove();}catch{}}
-function ensure(b,h){
- const k=idOf(b);let e=cache.get(k);
+function forget(b){const k=idOf(b);flashing.delete(k);cache.delete(k);verified.delete(k);clearRecord(b);points.clear(b);const e=opticAt(b);if(e)try{e.remove();}catch{}}
+function pairAt(id){
+ try{
+  const [dim,xyz]=id.split('|'),[x,y,z]=xyz.split(',').map(Number);
+  const d=world.getDimension(dim),b=d.getBlock({x,y,z}),h=b&&neighbor(b,1);
+  return b?.typeId===BASE&&h?.typeId===HEAD?[b,h]:undefined;
+ }catch{return undefined;}
+}
+function ensure(b,h,verify=false){
+ const k=idOf(b),now=system.currentTick;let e=cache.get(k);
  try{if(!e?.isValid||e.dimension.id!==b.dimension.id||Math.hypot(e.location.x-b.x-.5,e.location.y-b.y,e.location.z-b.z-.5)>.1)e=undefined;}catch{e=undefined;}
- if(!e){e=opticAt(b,true);if(!e){flashing.delete(k);cache.delete(k);points.sync(h,{},"portable");return;}cache.set(k,e);}
- const m=modes(b,h);if(m.includes(-1)){points.sync(h,{},"portable");return;}
- const rec=record(b,e),c=rec.cfg,[n,r]=portableOutput(m,world.getAbsoluteTime(),rec.timing,rec.epoch,c);
- if(c===FLASH)flashing.add(k);else flashing.delete(k);
+ // A cached Entity can remain valid briefly after it leaves the active
+ // entity index. Check at phase deadlines and bounded periodic maintenance.
+ if(e&&(verify||now-(verified.get(k)??-Infinity)>=40)){
+  const actual=opticAt(b);verified.set(k,now);
+  if(actual?.id!==e.id){
+   if(!actual)try{if(e.isValid)e.remove();}catch{}
+   e=actual;cache.delete(k);
+  }
+ }
+ if(!e){e=opticAt(b,true);if(!e){flashing.set(k,world.getAbsoluteTime()+10);cache.delete(k);verified.delete(k);points.update(b,null,18,10);return;}cache.set(k,e);verified.set(k,now);}
+ else cache.set(k,e);
+ const m=modes(b,h);if(m.includes(-1)){points.update(b,null,18,10);return;}
+ const rec=record(b,e),c=rec.cfg,{n,r,greenOff,next}=portableOpticalFrame(m,world.getAbsoluteTime(),rec.timing,rec.epoch,c);
+ if(Number.isFinite(next))flashing.set(k,next);else flashing.delete(k);
  if(e.getProperty(CONFIG)!==c)e.setProperty(CONFIG,c);
- const wanted={};for(const [i,dir] of directions.entries()){const color=portablePointColor(dir,m[i],n,r);if(color)wanted[dir]=color;}points.sync(h,wanted,"portable");
- for(const [key,v] of [...directions.map((d,i)=>['ct:pt_'+d,m[i]]),['ct:pt_phase',n],['ct:pt_right',r]]){
+ points.update(b,m,n,r,greenOff);
+ for(const [key,v] of [...directions.map((d,i)=>['ct:pt_'+d,m[i]]),['ct:pt_phase',n],['ct:pt_right',r],['ct:pt_green_off',greenOff]]){
   try{if(e.getProperty(key)!==v)e.setProperty(key,v);}catch{}
  }
 }
 function check(b){
+ if(b.typeId===PORTABLE_TOP){validatePortableTop(b);return;}
  const isHead=b.typeId===HEAD;
  if(!isHead&&b.typeId!==BASE)return;
  const other=neighbor(b,isHead?-1:1);
  if(!other)return;
  if(other.typeId!==(isHead?BASE:HEAD)){
   if(!isHead)forget(b);
+  removePortableTop(isHead?other:b);
   b.setType('minecraft:air');return;
  }
- if(!isHead)ensure(b,other);
+ if(!isHead){syncPortableTop(b,other);ensure(b,other);}
+ else syncPortableTop(other,b);
 }
 export function portableComponent(){
  return {
   beforeOnPlayerPlace(e){
-   if(e.permutationToPlace.type.id===HEAD||!clearAbove(e.block)){
+   if(e.permutationToPlace.type.id===HEAD||e.permutationToPlace.type.id===PORTABLE_TOP||!clearAbove(e.block)){
     e.cancel=true;
     if(e.player)system.run(()=>{try{e.player.onScreenDisplay.setActionBar({translate:'ct.ui.pt_space'})}catch{}});
    }
   },
   onPlace({block:b,previousBlock}){
+   if(b.typeId===PORTABLE_TOP){validatePortableTop(b);return;}
    if(b.typeId!==BASE||previousBlock?.type.id===BASE)return;
    const h=neighbor(b,1);
-   if(!h?.isAir){b.setType('minecraft:air');return;}
+   if(!h?.isAir||!portableTopHasClearance(b)){b.setType('minecraft:air');return;}
    clearRecord(b);
    h.setPermutation(BlockPermutation.resolve(HEAD));
+   syncPortableTop(b,h);
+   saveRecord(b,{cfg:OFF,timing:[...DEFAULT_TIMING],epoch:0,rev:0});
    ensure(b,h);
   },
   onBreak({block,brokenBlockPermutation,BlockTypes}){
    const id=brokenBlockPermutation.type.id;if(!isPortable(id))return;
    const other=neighbor(block,id===BASE?1:-1);
-   const base=id===BASE?block:other;if(base)forget(base);
+   const base=id===BASE?block:other;if(base){removePortableTop(base);forget(base);}
    if(other?.typeId===(id===BASE?HEAD:BASE))other.setType('minecraft:air');
   },
   onTick({block}){check(block);},
@@ -193,11 +239,11 @@ export function portableComponent(){
 export function lampLifecycleComponent(ordinary){
  const portable=portableComponent();
  return {
-  beforeOnPlayerPlace(e){if(isPortable(e.permutationToPlace.type.id))portable.beforeOnPlayerPlace(e);},
-  onPlace(e){if(isPortable(e.block.typeId))portable.onPlace(e);else ordinary.onPlace(e);},
-  onBreak(e){if(isPortable(e.brokenBlockPermutation.type.id))portable.onBreak(e);},
-  onTick(e){if(isPortable(e.block.typeId))portable.onTick(e);else ordinary.onTick(e);},
-  onNeighborChanged(e){if(isPortable(e.block.typeId))portable.onNeighborChanged(e);}
+  beforeOnPlayerPlace(e){if(isPortablePart(e.permutationToPlace.type.id))portable.beforeOnPlayerPlace(e);},
+  onPlace(e){if(isPortablePart(e.block.typeId))portable.onPlace(e);else ordinary.onPlace(e);},
+  onBreak(e){if(isPortablePart(e.brokenBlockPermutation.type.id))portable.onBreak(e);},
+  onTick(e){if(isPortablePart(e.block.typeId))portable.onTick(e);else ordinary.onTick(e);},
+  onNeighborChanged(e){if(isPortablePart(e.block.typeId))portable.onNeighborChanged(e);}
  };
 }
 // Native block ticks handle phase timing. Recover loaded saved optics once,
@@ -211,7 +257,7 @@ function admitPortable(e){
   if(!b){pendingOptics.set(e.id,e);return;}
   const h=neighbor(b,1);if(!h){pendingOptics.set(e.id,e);return;}
   pendingOptics.delete(e.id);
-  if(b.typeId!==BASE||h.typeId!==HEAD){clearRecord(b);e.remove();return;}
+  if(b.typeId!==BASE||h.typeId!==HEAD){points.clear(b);clearRecord(b);e.remove();return;}
   const key=idOf(b),old=cache.get(key);if(old?.isValid&&old.id!==e.id){e.remove();return;}
   cache.set(key,e);
  }catch{}
@@ -239,7 +285,7 @@ system.runInterval(()=>{
   try{
    const [dim,xyz]=id.split('|'),[x,y,z]=xyz.split(',').map(Number);
    const d=world.getDimension(dim),b=d.getBlock({x,y,z}),h=d.getBlock({x,y:y+1,z});
-   if(b&&h&&(b.typeId!==BASE||h.typeId!==HEAD))clearRecord(b);
+   if(b&&h&&(b.typeId!==BASE||h.typeId!==HEAD)){points.clear(b);removePortableTop(b);clearRecord(b);}
   }catch{}
  }
 },100);
@@ -250,21 +296,27 @@ system.runInterval(()=>{
  for(let n=0;n<16;n++){
   if(!auditIterator)auditIterator=cache.entries();
   const row=auditIterator.next();if(row.done){auditIterator=undefined;break;}
-  const [key,e]=row.value;try{if(!e.isValid){cache.delete(key);flashing.delete(key);records.delete(key);continue;}admitPortable(e);if(!e.isValid){cache.delete(key);flashing.delete(key);}}catch{cache.delete(key);flashing.delete(key);}
+  const [key,e]=row.value;try{
+   if(e.isValid)admitPortable(e);
+   if(e.isValid)continue;
+  }catch{}
+  cache.delete(key);verified.delete(key);points.release(key);
+  const pair=pairAt(key);if(pair){ensure(...pair,true);}else{flashing.delete(key);records.delete(key);}
  }
  let count=0;for(const [id,e]of pendingOptics){if(count++>=8)break;pendingOptics.delete(id);admitPortable(e);}
 },5);
-// A single absolute-world clock drives every active flashing device.
-// Native block ticks recover newly loaded devices without a global scan.
+// A single absolute-world clock drives both yellow and terminal green flashes.
+// Native block ticks repair loaded devices; the half-tick queue reads blocks
+// only when their next phase/flash deadline is reached (steady phases do no work).
 let flashHalf=-1;
 system.runInterval(()=>{
  if(!flashing.size){flashHalf=-1;return;}
- const half=Math.floor(world.getAbsoluteTime()/10);if(half===flashHalf)return;flashHalf=half;
- for(const id of flashing){
-  try{const e=cache.get(id);if(!e?.isValid){flashing.delete(id);continue;}
-   const p=e.location,b=e.dimension.getBlock({x:Math.floor(p.x),y:Math.floor(p.y+.01),z:Math.floor(p.z)}),h=b&&neighbor(b,1);
-   if(b?.typeId===BASE&&h?.typeId===HEAD)ensure(b,h);else flashing.delete(id);
-  }catch{flashing.delete(id);}
+ const ticks=world.getAbsoluteTime(),half=Math.floor(ticks/10);if(half===flashHalf)return;flashHalf=half;
+ for(const [id,due] of flashing){
+  if(ticks<due)continue;
+  try{
+   const pair=pairAt(id);if(pair)ensure(...pair,true);else{flashing.delete(id);verified.delete(id);}
+  }catch{flashing.delete(id);verified.delete(id);}
  }
 },1);
 

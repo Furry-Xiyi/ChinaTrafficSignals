@@ -4,3 +4,14 @@ export function portablePointColor(face,mode,phase,right){
  if(!Number.isInteger(mode)||mode<0||mode>4||!Number.isInteger(phase)||phase<0||phase>17||!Number.isInteger(right)||right<0||right>9)return null;
  return PORTABLE_POINT_COLORS[face]?.[mode*180+phase*10+right]??null;
 }
+
+// Generated from the actual emissive bone visibility and LED atlas.
+// Rows are top, middle, bottom; each character is the actual displayed lamp color.
+const ROW_COLORS=Object.freeze({"south":[["r--r--r----rrrrrrr-","-y--y--y--y--------","---gggg----"],["rrryyygggrrgyrrrrr-","rygrygryggyrrrrrrr-","rygryggyrr-"],["rrryyygggrrgyrrrrr-","rygrygryggyrrrrrrr-","-----------"],["-------------------","rygrygryggyrrrrrrr-","rygryggyrr-"],["-------------------","-------------------","-----------"]],"east":[["r--r--r--rrrr--rrr-","-y--y--y------y----","---ggg--g--"],["rrryyygggrrrrrrgyr-","rygrygrygrrrrgyrrr-","rygrygrrgy-"],["rrryyygggrrrrrrgyr-","rygrygrygrrrrgyrrr-","-----------"],["-------------------","rygrygrygrrrrgyrrr-","rygrygrrgy-"],["-------------------","-------------------","-----------"]],"north":[["r--r--r----rrrrrrr-","-y--y--y--y--------","---gggg----"],["rrryyygggrrgyrrrrr-","rygrygryggyrrrrrrr-","rygryggyrr-"],["rrryyygggrrgyrrrrr-","rygrygryggyrrrrrrr-","-----------"],["-------------------","rygrygryggyrrrrrrr-","rygryggyrr-"],["-------------------","-------------------","-----------"]],"west":[["r--r--r--rrrr--rrr-","-y--y--y------y----","---ggg--g--"],["rrryyygggrrrrrrgyr-","rygrygrygrrrrgyrrr-","rygrygrrgy-"],["rrryyygggrrrrrrgyr-","rygrygrygrrrrgyrrr-","-----------"],["-------------------","rygrygrygrrrrgyrrr-","rygrygrrgy-"],["-------------------","-------------------","-----------"]]});
+const COLOR={r:'red',y:'yellow',g:'green'};
+export function portableRowColor(face,mode,phase,right,layer,greenOff=false){
+ if(!Number.isInteger(mode)||mode<0||mode>4||!Number.isInteger(phase)||phase<0||phase>18||!Number.isInteger(right)||right<0||right>10||!Number.isInteger(layer)||layer<1||layer>3)return null;
+ const row=ROW_COLORS[face]?.[mode]?.[3-layer];
+ const color=COLOR[row?.[layer===1?right:phase]]??null;
+ return greenOff&&color==='green'?null:color;
+}

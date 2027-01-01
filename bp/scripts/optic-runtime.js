@@ -4,7 +4,7 @@ import {onVisualLoad,indexVisualDimension} from './visual-index.js';
 import {POINT_COLORS} from './point-colors.js';
 import {createPointProxy,POINT_IDS,OPPOSITE} from './point-proxy.js';
 import {busState} from './shapes.js';
-import {portablePointColor} from './portable-point-colors.js';
+import {portableRowColor} from './portable-point-colors.js';
 let points;
 export function registerPointProxy(registry){registry.registerCustomComponent('ct:signal_point_lifetime',{onTick:({block})=>points?.validate(block)});}
 const OWNER='ct:optic_owner',READY='ct:optic_ready',CODE='ct:optic_code';
@@ -126,7 +126,7 @@ export function paintOptic(b,states,keep=true,before=b.permutation){
  return result;
 }
 export function installOptics(world,system,permutation){
- if(permutation)points=createPointProxy((id,states)=>permutation.resolve(id,states),()=>system.currentTick,(dim,base,face)=>{try{const e=dim.getEntities({type:"ct:portable_optics",location:{x:base.x+.5,y:base.y,z:base.z+.5},maxDistance:.2}).find(e=>e.isValid);if(!e)return null;const m=e.getProperty("ct:pt_"+face),n=e.getProperty("ct:pt_phase"),r=e.getProperty("ct:pt_right");return portablePointColor(face,m,n,r);}catch{return null;}});
+ if(permutation)points=createPointProxy((id,states)=>permutation.resolve(id,states),()=>system.currentTick,(dim,base,face,layer)=>{try{const e=dim.getEntities({type:"ct:portable_optics",location:{x:base.x+.5,y:base.y,z:base.z+.5},maxDistance:.2}).find(e=>e.isValid);if(!e)return undefined;const m=e.getProperty("ct:pt_"+face),n=e.getProperty("ct:pt_phase"),r=e.getProperty("ct:pt_right");return portableRowColor(face,m,n,r,layer,e.getProperty("ct:pt_green_off")===true);}catch{return undefined;}});
  if(installed)return;installed=true;opticWorld=world;
  const expiration=new Map();
  function retire(id,entity){

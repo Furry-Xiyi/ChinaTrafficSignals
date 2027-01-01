@@ -135,6 +135,9 @@ export function frame(c,t){
  return {segment:'red',phase:null,elapsed:0};
 }
 const PEDESTRIAN_FLASH_TICKS=10*20;
+export const MOTOR_GREEN_FLASH_TICKS=3*20;
+// The three-second motor clearance has equal 10-tick dark/light halves.
+export const motorGreenFlashOff=left=>left<=MOTOR_GREEN_FLASH_TICKS&&(MOTOR_GREEN_FLASH_TICKS-left)%20<10;
 export function lampAspect(f,id,type){
  if(isLaneIndicator(type))return 'red';
  if(!f.phase?.lamps.includes(id)||f.segment==='red')return 'red';
@@ -146,7 +149,7 @@ export function lampAspect(f,id,type){
  }
  if(f.segment==='green'){
   const left=f.phase.green*20-f.elapsed;
-  return left<=60&&(60-left)%20<10?'green_flash_off':'green';
+  return motorGreenFlashOff(left)?'green_flash_off':'green';
  }
  return 'yellow';
 }
