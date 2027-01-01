@@ -1,4 +1,4 @@
-pack.name=惜忆城建1：交通信号灯（低状态版）  2026.1227.17 RP
+pack.name=惜忆城建1：交通信号灯（低状态版）  2026.1231.2 RP
 pack.description=中国式方块信号灯、配时与读秒联动
 tile.ct:motor.name=机动车信号灯（竖版）
 tile.ct:motor_horizontal.name=机动车信号灯（横版）

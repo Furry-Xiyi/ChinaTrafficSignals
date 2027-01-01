@@ -1,4 +1,7 @@
-import {world,system,BlockPermutation} from '@minecraft/server';
+import {world,system,BlockPermutation,BlockTypes} from '@minecraft/server';
+import {createPointProxy} from './point-proxy.js';
+import {PORTABLE_POINT_COLORS} from './portable-point-colors.js';
+const points=createPointProxy((id,states)=>BlockPermutation.resolve(id,states),()=>system.currentTick);
 const BASE='ct:portable_signal', HEAD='ct:portable_head';
 const directions=['south','east','north','west'];
 export const isPortable=t=>t===BASE||t===HEAD;
@@ -36,45 +39,236 @@ function opticAt(b,create=false){
   const first=list.find(e=>e.isValid!==false);
   if(create){
    for(const e of list)if(e!==first)try{e.remove();}catch{}
-   if(!first){const e=b.dimension.spawnEntity(OPTIC,p);try{e.setRotation({x:0,y:0});}catch{}return e;}
+   // Entity render basis adds 180 degrees to the block model basis.
+   if(!first)return b.dimension.spawnEntity(OPTIC,p,{initialRotation:180});
+   try{first.setRotation({x:0,y:180});}catch{}
   }
   return first;
  }catch{return undefined;}
 }
-function config(e){const n=e?.getProperty(CONFIG);return Number.isInteger(n)&&n>=0&&n<=AUTO?n:AUTO;}
-function manual(n){const step=Math.floor(n/3);return [step,n%3+(step%3===2?3:0)];}
-export function applyPortable(b,h,m,n,right,automatic=n>=9){
- if(b?.typeId!==BASE||h?.typeId!==HEAD||m.length!==4||m.some(i=>!Number.isInteger(i)||i<0||i>=upper.length))return false;
- const e=opticAt(b);if(!e)return false;
- const c=automatic?AUTO:n*3+right%3;
- if(!Number.isInteger(c)||c<0||c>AUTO)return false;
- update(h,states(m,i=>upper[i]));
- update(b,states(m,i=>lower[i]));
- e.setProperty(CONFIG,c);
- return true;
+const STORE='ct:portable_config/';
+const DEFAULT_TIMING=Object.freeze([15,7,3,2,15,7,3,2]);
+const cache=new Map(), records=new Map(), storedIds=new Set();
+const idOf=b=>b.dimension.id+'|'+b.x+','+b.y+','+b.z;
+const validNumber=n=>Number.isInteger(n)&&n>=1&&n<=180;
+export function timingNumber(s){return /^\d{1,3}$/.test(String(s).trim())&&validNumber(Number(s))?Number(s):null;}
+const validTiming=t=>Array.isArray(t)&&t.length===8&&t.every(validNumber);
+const validConfig=n=>Number.isInteger(n)&&n>=0&&n<=AUTO;
+const entityConfig=e=>{try{const n=e?.getProperty(CONFIG);return validConfig(n)?n:AUTO;}catch{return AUTO;}};
+function decodeRecord(raw){
+ try{const r=JSON.parse(raw);if(validConfig(r.cfg)&&validTiming(r.timing)&&Number.isSafeInteger(r.epoch)&&r.epoch>=0&&Number.isSafeInteger(r.rev)&&r.rev>=0)return r;}catch{}
+ return undefined;
 }
-// Absolute world ticks preserve synchronization across unloaded chunks. Each stage has an all-red gap.
-export function cycle(m,ticks){
+function record(b,e){
+ const id=idOf(b);if(records.has(id))return records.get(id);
+ const old=decodeRecord(world.getDynamicProperty(STORE+id));
+ if(old){records.set(id,old);storedIds.add(id);return old;}
+ const cfg=entityConfig(e),r={cfg,timing:[...DEFAULT_TIMING],epoch:0,rev:0};
+ // Preserve legacy manual settings before the old optical actor can disappear.
+ if(cfg!==AUTO){world.setDynamicProperty(STORE+id,JSON.stringify(r));storedIds.add(id);}
+ records.set(id,r);return r;
+}
+function saveRecord(b,r){
+ const id=idOf(b);
+ world.setDynamicProperty(STORE+id,JSON.stringify(r));records.set(id,r);storedIds.add(id);
+}
+function clearRecord(b){const id=idOf(b);records.delete(id);storedIds.delete(id);world.setDynamicProperty(STORE+id,undefined);}
+function manual(n){const step=Math.floor(n/3);return [step,n%3+(step%3===2?3:0)];}
+const sides=(m,axis)=>[m[axis],m[axis+2]];
+export const activeAxis=(m,axis)=>sides(m,axis).some(v=>v!==4);
+export const leftAxis=(m,axis)=>sides(m,axis).some(v=>v===1||v===2);
+export function portablePlan(m,timing=DEFAULT_TIMING){
  const seq=[];
  for(let axis=0;axis<2;axis++){
-  const pair=[m[axis],m[axis+2]];
-  if(pair.every(v=>v===4))continue;
-  const n=9+axis*4,r=6+axis*2;
-  seq.push([15,n,r],[3,n+1,r+1],[2,17,0]);
-  if(pair.some(v=>v===1||v===2))seq.push([7,n+2,0],[3,n+3,0],[2,17,0]);
+  if(!activeAxis(m,axis))continue;
+  const i=axis*4,[green,left,yellow,red]=timing.slice(i,i+4),n=9+axis*4,r=6+axis*2;
+  seq.push([green,n,r],[yellow,n+1,r+1],[red,17,0]);
+  if(leftAxis(m,axis))seq.push([left,n+2,0],[yellow,n+3,0],[red,17,0]);
  }
- if(!seq.length)return [17,0];
- let t=Math.floor(ticks/20)%seq.reduce((s,a)=>s+a[0],0);
+ return seq;
+}
+export function timingSummary(m,timing=DEFAULT_TIMING){
+ const period=portablePlan(m,timing).reduce((s,a)=>s+a[0],0);
+ return {period,axes:[0,1].map(axis=>{
+  const i=axis*4,active=activeAxis(m,axis),left=leftAxis(m,axis);
+  return {active,left,throughRed:active?period-timing[i]-timing[i+2]:null,leftRed:left?period-timing[i+1]-timing[i+2]:null};
+ })};
+}
+export function cycle(m,ticks,timing=DEFAULT_TIMING,epoch=0){
+ const seq=portablePlan(m,timing),period=seq.reduce((s,a)=>s+a[0],0),now=Math.floor(ticks/20);
+ if(!period||now<epoch)return [17,0];
+ let t=(now-epoch)%period;
  for(const [duration,n,r] of seq){if(t<duration)return [n,r];t-=duration}
  return [17,0];
 }
-export async function portableUI({player,b,Menu,tr,fail,traffic}){
+export function applyPortable(b,h,m,n,right,automatic=n>=9,timing=undefined){
+ if(b?.typeId!==BASE||h?.typeId!==HEAD||m.length!==4||m.some(i=>!Number.isInteger(i)||i<0||i>=upper.length))return false;
+ const e=opticAt(b);if(!e)return false;
+ if(!automatic&&(!Number.isInteger(n)||n<0||n>8||!Number.isInteger(right)||right<0||right>5))return false;
+ const c=automatic?AUTO:n*3+right%3;
+ if(!validConfig(c))return false;
+ const old=record(b,e),nextTiming=timing??old.timing;
+ if(!validTiming(nextTiming))return false;
+ const sameModes=modes(b,h).join()===m.join(),sameTiming=old.timing.join()===nextTiming.join();
+ if(c===old.cfg&&sameModes&&sameTiming)return true;
+ // Restart an edited automatic cycle with a verified all-red gap; unchanged
+ // forms and unloaded/reloaded chunks retain their existing absolute epoch.
+ const gap=activeAxis(m,0)?nextTiming[3]:nextTiming[7];
+ const epoch=automatic?Math.floor(world.getAbsoluteTime()/20)+1+gap:old.epoch;
+ update(h,states(m,i=>upper[i]));
+ update(b,states(m,i=>lower[i]));
+ saveRecord(b,{cfg:c,timing:[...nextTiming],epoch,rev:old.rev+1});
+ if(e.getProperty(CONFIG)!==c)e.setProperty(CONFIG,c);
+ ensure(b,h);
+ return true;
+}
+// Base is the only phase writer. Entities have no AI/collision/physics.
+// Native block tick remains load-aware and recreates only missing optics.
+function forget(b){const k=idOf(b);cache.delete(k);clearRecord(b);points.clearOwner(b.dimension.id+"|"+b.x+","+(b.y+1)+","+b.z);const e=opticAt(b);if(e)try{e.remove();}catch{}}
+function ensure(b,h){
+ const k=idOf(b);let e=cache.get(k);
+ try{if(!e?.isValid||e.dimension.id!==b.dimension.id||Math.hypot(e.location.x-b.x-.5,e.location.y-b.y,e.location.z-b.z-.5)>.1)e=undefined;}catch{e=undefined;}
+ if(!e){e=opticAt(b,true);if(!e){cache.delete(k);points.sync(h,{},"portable");return;}cache.set(k,e);}
+ const m=modes(b,h);if(m.includes(-1)){points.sync(h,{},"portable");return;}
+ const rec=record(b,e),c=rec.cfg,[n,r]=c===AUTO?cycle(m,world.getAbsoluteTime(),rec.timing,rec.epoch):manual(c);
+ if(e.getProperty(CONFIG)!==c)e.setProperty(CONFIG,c);
+ const wanted={};for(const [i,dir] of directions.entries()){const color=PORTABLE_POINT_COLORS[dir]?.[m[i]*180+n*10+r];if(color)wanted[dir]=color;}points.sync(h,wanted,"portable");
+ for(const [key,v] of [...directions.map((d,i)=>['ct:pt_'+d,m[i]]),['ct:pt_phase',n],['ct:pt_right',r]]){
+  try{if(e.getProperty(key)!==v)e.setProperty(key,v);}catch{}
+ }
+}
+function check(b){
+ const isHead=b.typeId===HEAD;
+ if(!isHead&&b.typeId!==BASE)return;
+ const other=neighbor(b,isHead?-1:1);
+ if(!other)return;
+ if(other.typeId!==(isHead?BASE:HEAD)){
+  if(!isHead)forget(b);
+  b.setType('minecraft:air');return;
+ }
+ if(!isHead)ensure(b,other);
+}
+export function portableComponent(){
+ return {
+  beforeOnPlayerPlace(e){
+   if(e.permutationToPlace.type.id===HEAD||!clearAbove(e.block)){
+    e.cancel=true;
+    if(e.player)system.run(()=>{try{e.player.onScreenDisplay.setActionBar({translate:'ct.ui.pt_space'})}catch{}});
+   }
+  },
+  onPlace({block:b,previousBlock}){
+   if(b.typeId!==BASE||previousBlock?.type.id===BASE)return;
+   const h=neighbor(b,1);
+   if(!h?.isAir){b.setType('minecraft:air');return;}
+   clearRecord(b);
+   h.setPermutation(BlockPermutation.resolve(HEAD));
+   ensure(b,h);
+  },
+  onBreak({block,brokenBlockPermutation,BlockTypes}){
+   const id=brokenBlockPermutation.type.id;if(!isPortable(id))return;
+   const other=neighbor(block,id===BASE?1:-1);
+   const base=id===BASE?block:other;if(base)forget(base);
+   if(other?.typeId===(id===BASE?HEAD:BASE))other.setType('minecraft:air');
+  },
+  onTick({block}){check(block);},
+  onNeighborChanged({block}){
+   try{const d=block.dimension,p=block.location;system.run(()=>{try{const b=d.getBlock(p);if(b)check(b);}catch{}});}catch{}
+  }
+ };
+}
+system.beforeEvents.startup.subscribe(({blockComponentRegistry})=>blockComponentRegistry.registerCustomComponent('ct:portable_pair',portableComponent()));
+// Native block ticks handle phase timing. Recover loaded saved optics once,
+ // then audit only known entities. A command that removes both halves still
+ // receives bounded orphan cleanup, even when no block tick remains.
+const pendingOptics=new Map();
+function admitPortable(e){
+ try{
+  if(!e?.isValid||e.typeId!==OPTIC)return;
+  const d=e.dimension,p=e.location,b=d.getBlock({x:Math.floor(p.x),y:Math.floor(p.y+.01),z:Math.floor(p.z)});
+  if(!b){pendingOptics.set(e.id,e);return;}
+  const h=neighbor(b,1);if(!h){pendingOptics.set(e.id,e);return;}
+  pendingOptics.delete(e.id);
+  if(b.typeId!==BASE||h.typeId!==HEAD){clearRecord(b);e.remove();return;}
+  const key=idOf(b),old=cache.get(key);if(old?.isValid&&old.id!==e.id){e.remove();return;}
+  cache.set(key,e);
+ }catch{}
+}
+const watches=typeof world.afterEvents.entityLoad?.subscribe==='function';
+function recoverPortable(){
+ for(const name of ['overworld','nether','the_end'])try{
+  for(const e of world.getDimension(name).getEntities({type:OPTIC}))admitPortable(e);
+ }catch{}
+}
+world.afterEvents.worldLoad?.subscribe(()=>{
+ recoverPortable();
+ if(!BlockTypes.get(BASE))return;
+ for(const id of world.getDynamicPropertyIds())if(id.startsWith(STORE))storedIds.add(id.slice(STORE.length));
+});
+// Clean records for command-removed devices, even when their optical proxy
+// was independently killed. Do not touch unavailable/unloaded blocks.
+let recordAudit;
+system.runInterval(()=>{
+ if(!BlockTypes.get(BASE))return;
+ for(let count=0;count<8;count++){
+  if(!recordAudit)recordAudit=storedIds.values();
+  const row=recordAudit.next();if(row.done){recordAudit=undefined;break;}
+  const id=row.value;
+  try{
+   const [dim,xyz]=id.split('|'),[x,y,z]=xyz.split(',').map(Number);
+   const d=world.getDimension(dim),b=d.getBlock({x,y,z}),h=d.getBlock({x,y:y+1,z});
+   if(b&&h&&(b.typeId!==BASE||h.typeId!==HEAD))clearRecord(b);
+  }catch{}
+ }
+},100);
+if(watches)world.afterEvents.entityLoad.subscribe(({entity})=>{if(entity.typeId===OPTIC)system.run(()=>admitPortable(entity));});
+let auditIterator;
+system.runInterval(()=>{
+ if(!watches&&system.currentTick%80<5)recoverPortable();
+ for(let n=0;n<16;n++){
+  if(!auditIterator)auditIterator=cache.entries();
+  const row=auditIterator.next();if(row.done){auditIterator=undefined;break;}
+  const [key,e]=row.value;try{if(!e.isValid){cache.delete(key);records.delete(key);continue;}admitPortable(e);if(!e.isValid)cache.delete(key);}catch{cache.delete(key);}
+ }
+ let count=0;for(const [id,e]of pendingOptics){if(count++>=8)break;pendingOptics.delete(id);admitPortable(e);}
+},5);
+
+function showSummary(form,m,timing,label){
+ const {period,axes}=timingSummary(m,timing);
+ form.text(label('cycle',period));
+ for(let axis=0;axis<2;axis++){
+  const a=axes[axis];if(!a.active)continue;
+  const side=label(axis?'axis_ew':'axis_ns');
+  form.text(label('through_red',side,a.throughRed));
+  if(a.left)form.text(label('left_red',side,a.leftRed));
+ }
+}
+async function editPortableTiming(player,Menu,label,m,timing,asString,fail){
+ const form=new Menu(player,label('timing')).text(label('timing_hint'));
+ const values=[...timing],fields=[];
+ for(let axis=0;axis<2;axis++){
+  if(!activeAxis(m,axis))continue;
+  form.section(label(axis?'axis_ew':'axis_ns'));
+  for(const [k,name] of [[0,'through_green'],[1,'left_green'],[2,'yellow_time'],[3,'all_red_time']]){
+   if(k===1&&!leftAxis(m,axis))continue;
+   const i=axis*4+k,v=asString(values[i]);form.field(label(name),v);fields.push([i,v]);
+  }
+ }
+ form.section(label('timing_summary'));
+ showSummary(form,m,values,label);
+ if(await form.action('uiSave').show()!=='uiSave')return;
+ for(const [i,v] of fields){const n=timingNumber(v.getData());if(n===null)throw fail('pt_invalid');values[i]=n;}
+ const confirm=new Menu(player,label('timing_summary')).text(label('timing_confirm'));
+ showSummary(confirm,m,values,label);
+ if(await confirm.action('uiSave').show()!=='uiSave')return;
+ return values;
+}
+export async function portableUI({player,b,Menu,tr,fail,traffic,asString}){
  const base=b.typeId===HEAD?neighbor(b,-1):b,h=neighbor(base,1);
  if(base?.typeId!==BASE||h?.typeId!==HEAD)throw fail('stale');
  const optic=opticAt(base);if(!optic)throw fail('stale');
- const m=modes(base,h), saved=config(optic), automatic=saved===AUTO;
- const [n,oldRight]=automatic?cycle(m,world.getAbsoluteTime()):manual(saved);
- const label=k=>tr('pt_'+k), choices=keys=>keys.map((key,i)=>[i,label(key)]);
+ const m=modes(base,h), saved=record(base,optic), automatic=saved.cfg===AUTO;
+ const [n,oldRight]=automatic?cycle(m,world.getAbsoluteTime(),saved.timing,saved.epoch):manual(saved.cfg);
+ const label=(k,...args)=>tr('pt_'+k,...args),choices=keys=>keys.map((key,i)=>[i,label(key)]);
  const form=new Menu(player,label('name')).text(label('hint'));
  const pick=directions.map((d,i)=>form.select(label(d),choices(['round','full','ls','sr','off']),m[i]));
  const auto=form.select(label('mode'),choices(['auto','manual']),automatic?0:1);
@@ -82,11 +276,16 @@ export async function portableUI({player,b,Menu,tr,fail,traffic}){
  const left=form.select(label('left'),colors,automatic?0:Math.floor(n/3));
  const thru=form.select(label('through'),colors,automatic?0:n%3);
  const right=form.select(label('right'),colors,automatic?0:oldRight%3);
- if(await form.action('uiSave').show()!=='uiSave')return;
+ form.section(label('timing_summary'));showSummary(form,m,saved.timing,label);
+ form.action('ptTiming',label('timing'));
+ const action=await form.action('uiSave').show();
+ if(!['uiSave','ptTiming'].includes(action))return;
+ const next=pick.map(f=>f());
+ let timing=saved.timing;
+ if(action==='ptTiming'){timing=await editPortableTiming(player,Menu,label,next,timing,asString,fail);if(!timing)return;}
  if(!traffic.canUse(player))throw fail('trafficDenied');
  if(base.typeId!==BASE||h.typeId!==HEAD||modes(base,h).join()!==m.join()||
-  opticAt(base)?.id!==optic.id||config(optic)!==saved)throw fail('stale');
- const next=pick.map(f=>f());
- const [step,r]=auto()===0?cycle(next,world.getAbsoluteTime()):[left()*3+thru(),right()+(thru()===2?3:0)];
- if(!applyPortable(base,h,next,step,r,auto()===0))throw fail('stale');
+  opticAt(base)?.id!==optic.id||record(base,optic).rev!==saved.rev)throw fail('stale');
+ const [step,r]=auto()===0?cycle(next,world.getAbsoluteTime(),timing,saved.epoch):[left()*3+thru(),right()+(thru()===2?3:0)];
+ if(!applyPortable(base,h,next,step,r,auto()===0,timing))throw fail('stale');
 }

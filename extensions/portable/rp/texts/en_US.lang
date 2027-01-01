@@ -1,4 +1,4 @@
-pack.name=Xiyi City 1 · Signals Extension (Low-State Edition)  2026.1227.17 RP
+pack.name=Xiyi City 1 · Signals Extension (Low-State Edition)  2026.1231.2 RP
 pack.description=Double-sided lane control signal and portable traffic signal
 ct:light_extension=Signals Extension
 tile.ct:portable_signal.name=Portable traffic signal
@@ -25,3 +25,18 @@ ct.ui.pt_yellow=Amber
 ct.ui.pt_hint=Automatic operation alternates N/S and E/W with protected left turns. Manual colors apply to all faces. Omitted arrows stay dark.
 ct.ui.pt_space=Keep the block above clear and leave one space between adjacent units.
 tile.ct:lane_double.name=Double-sided lane control signal
+
+ct.ui.pt_timing=Independent automatic timing
+ct.ui.pt_axis_ns=North–south
+ct.ui.pt_axis_ew=East–west
+ct.ui.pt_timing_hint=Set whole-second durations (1–180 s) for the selected signal faces. Red is derived from the other safe phases; manual mode is unchanged.
+ct.ui.pt_through_green=Through green (seconds)
+ct.ui.pt_left_green=Protected left green (seconds)
+ct.ui.pt_yellow_time=Yellow (seconds)
+ct.ui.pt_all_red_time=All-red clearance (seconds)
+ct.ui.pt_timing_summary=Automatic timing summary
+ct.ui.pt_cycle=Complete cycle: %s s
+ct.ui.pt_through_red=%s through / circular red: %s s
+ct.ui.pt_left_red=%s protected-left red: %s s
+ct.ui.pt_timing_confirm=Save independent timing for this signal. Automatic operation restarts after an all-red clearance.
+ct.ui.pt_invalid=Enter whole seconds between 1 and 180.

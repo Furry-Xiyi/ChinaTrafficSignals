@@ -9,7 +9,9 @@ import "./xiyicity-manual/manual.js";
 import {monitoringDevices,monitorState,SMALL,MEDIUM,LARGE,MAX_JUNCTIONS,cabinetDeviceKind,canBind,createWaves,period,waveSchedule,validRoster,validateWave} from './cabinet-logic.js';
 
 import { world, system, ItemStack, BlockTypes, BlockPermutation, BlockVolume, CommandPermissionLevel, PlayerPermissionLevel, CustomCommandParamType, CustomCommandStatus, CustomCommandSource } from '@minecraft/server';
-import {tickBoundFlames} from './bound-flames.js';
+import {tickBoundFlames,flameCandidateChanged} from './bound-flames.js';
+import {installFlameCleanup,removeFlameViewer,removeFlameAt} from './bound-flame-emitters.js';
+installFlameCleanup(world,system);
 import { createTrafficAccess, registerTrafficCommand } from './traffic-access.js';
 import { CustomForm, ObservableString, ObservableNumber, ObservableBoolean, ObservableUIRawMessage, DataDrivenScreenClosedReason } from '@minecraft/server-ui';
 import { isRailSignal, RAIL_CROSSING, TRAM_SIGNAL, TRAM_MOVEMENTS, tramMode, isLamp, isSignal, signalKind, isBus, isMotorSignal, universalMotorType, getSignalDirection, isLaneIndicator, isWarningBeacon, beaconMode, laneMode, laneIsOpen, parseLaneClock, removeLanePhaseMembers, DIRECTIONS, busSources, canShowCountdown, countdownSwitchState, isLedGuide, ledGuideTarget, hasRemovableCounter, updateCounterHardware, isTimer, display, MAX_LAMPS, MAX_PHASES, fresh, frame, coord, within, duration, detach, key, emptyPhase, warningDisplay, isTurn, insertGroupSequence, followingTurns, explicitGroup, sameLampGroup, groupedMotorLamps, ensureGroup, withBusPriority, poweredSchedule, suggestPlan, signalTimingIndices } from './logic.js';
@@ -66,6 +68,10 @@ system.beforeEvents.startup.subscribe(({blockComponentRegistry,itemComponentRegi
 
 const LINKER='ct:linker', STORE='ct:box/', VOID='ct:reset/';
 const boxes=new Map(), bindings=new Map(), sessions=new Map(), resets=new Map(), ui=new Set(), doorSessions=new Map(), powerHold=new Map();
+function endFlameSelection(id){
+ if(sessions.delete(id))removeFlameViewer(id,new Map(world.getAllPlayers().map(p=>[p.id,p])));
+}
+
 const waves=createWaves(boxes);
 const LAMP_OFF='ct:lamp_off/', BUS_IDLE_ARROW='ct:lamp_bus_arrow/';
 const lampOff=new Map(), busIdleArrow=new Map();
@@ -409,14 +415,14 @@ async function reviewMonitors(player,s,pick=choose){
    if(result==='commit')commitMonitors(player,s);
    return;
   }
- }finally{if(!keep&&sessions.get(player.id)===s)sessions.delete(player.id);}
+ }finally{if(!keep&&sessions.get(player.id)===s)endFlameSelection(player.id);}
 }
 
 function removeBox(id,c){
  monitorDue.delete(id);
  for(const [k,r] of Object.entries(c.devices??{}))if(monitorOwners.get(k)===id)clearMonitor(k,c.d,r);
  powerHold.delete(id);
- for(const [who,s] of sessions)if(s.id===id)sessions.delete(who);
+ for(const [who,s] of sessions)if(s.id===id)endFlameSelection(who);
  for(const k of Object.keys(c.lamps))unbind(c,k);
  boxes.delete(id);world.setDynamicProperty(STORE+id,undefined);
  // Break the old association even if the same owner rebuilds on this block.
@@ -626,6 +632,7 @@ system.runInterval(()=>{
 },10);
 
 world.afterEvents.playerPlaceBlock.subscribe(({player,block})=>{
+ {const d=block.dimension.id,p=loc(block),id=key(d,p);flameCandidateChanged(d,id,p,block.typeId);removeFlameAt(d,id,()=>new Map(world.getAllPlayers().map(p=>[p.id,p])));}
  const type=lampType(block),placed=frameColor(block.permutation);
  pedestrianSpeaker.forget(key(block.dimension.id,loc(block)));
  if(placed!==undefined&&placed!=='none')block.setPermutation(changeFrame(BlockPermutation,block.permutation,'none'));
@@ -638,6 +645,7 @@ world.afterEvents.playerPlaceBlock.subscribe(({player,block})=>{
  else {forgetLampPower(id);invalidateLamp(id);const target=bindings.get(id),c=boxes.get(target);if(c){const affectsCycle=!(isWarningBeacon(c.lamps[id]?.type)||isRailSignal(c.lamps[id]?.type));unbind(c,id,true);c.rev++;if(affectsCycle)stopAndRestart(c);save(target,c);refresh(c);}rest(block);}
 });
 world.afterEvents.playerBreakBlock.subscribe(({player,block,brokenBlockPermutation})=>{
+ {const d=block.dimension.id,p=loc(block),id=key(d,p);flameCandidateChanged(d,id,p,undefined);removeFlameAt(d,id,()=>new Map(world.getAllPlayers().map(p=>[p.id,p])));}
  const type=frameKind(brokenBlockPermutation.type.id);
  if(acceptsSpeaker(type)&&pedestrianSpeaker.forget(key(block.dimension.id,loc(block)))&&String(player?.getGameMode?.()??'').toLowerCase()==='survival')
   try{block.dimension.spawnItem(new ItemStack(SPEAKER_ITEM,1),block.location);}catch{}
@@ -653,7 +661,7 @@ world.afterEvents.playerBreakBlock.subscribe(({player,block,brokenBlockPermutati
  const controller=bindings.get(id),c=boxes.get(controller);
  if(c){const affectsCycle=!(isWarningBeacon(c.lamps[id]?.type)||isRailSignal(c.lamps[id]?.type));unbind(c,id,true);c.rev++;if(affectsCycle)stopAndRestart(c);save(controller,c);refresh(c);}
 });
-world.afterEvents.playerLeave.subscribe(({playerId})=>{for(const edit of edits)if(edit.player===playerId)edit.invalid=true;sessions.delete(playerId);doorSessions.get(playerId)?.();trafficForms.delete(playerId);trafficDoors.delete(playerId);ui.delete(playerId)});
+world.afterEvents.playerLeave.subscribe(({playerId})=>{{const online=new Map(world.getAllPlayers().map(p=>[p.id,p]));online.delete(playerId);removeFlameViewer(playerId,online);}for(const edit of edits)if(edit.player===playerId)edit.invalid=true;sessions.delete(playerId);doorSessions.get(playerId)?.();trafficForms.delete(playerId);trafficDoors.delete(playerId);ui.delete(playerId)});
 world.beforeEvents.playerInteractWithBlock.subscribe(e=>{
  // Cabinet interactions consume the native before-event, even during startup,
  // while holding a placeable block/item, or on a held repeat. Never undo a
@@ -668,7 +676,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe(e=>{
   if(e.isFirstEvent)system.run(()=>{
    if(ui.has(player.id))return;
    if(!traffic.canUse(player)){msg(player,tr('trafficDenied'));return;}
-   launchLamp(player,()=>portableUI({player,b,Menu,tr,fail,traffic}));
+   launchLamp(player,()=>portableUI({player,b,Menu,tr,fail,traffic,asString}));
   });
   return;
  }
@@ -747,12 +755,12 @@ world.beforeEvents.playerInteractWithBlock.subscribe(e=>{
     launchLamp(player,()=>editBeaconAppearance(player,id,d,p));return;
    }
    if(link&&sneak&&session){
-    sessions.delete(player.id);msg(player,tr('cleared'));return;
+    endFlameSelection(player.id);msg(player,tr('cleared'));return;
    }
    if(session){
     const c=liveBox(player,session.id);
     if(!c||session.invalid||session.box!==c||session.rev!==c.rev){
-     sessions.delete(player.id);throw fail('lostDraft');
+     endFlameSelection(player.id);throw fail('lostDraft');
     }
     if(session.monitor){
      if(!lamp&&id===session.id)launchCabinet(player,b,()=>reviewMonitors(player,session));
@@ -788,7 +796,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe(e=>{
  });
 });
 
-// Screens have one native close button, then a single column of controls.
+// Stable server-ui 2.2–2.4 exposes native closeButton(), not constructor options.
 // Explicit Back unwinds one screen; the native X abandons all uncommitted edits.
 const CLOSED=Symbol('closed');
 function canOperateOpenCabinet(player,id){const c=liveBox(player,id);return !!c&&cabinetDoor.isOpen(blockAt(c.d,c.p));}
@@ -807,7 +815,7 @@ const PAGE_SIZE=6;
 const writable={clientWritable:true};
 class Menu {
  /* Xiyi DDUI sections */
- constructor(player,title){this.player=player;this.form=new CustomForm(player,title,{topCloseButtonVisible:true});this.selected=undefined;this.count=0;this.lastKind=undefined;this.pendingRule=false;this.lastAction=undefined;}
+ constructor(player,title){this.player=player;this.form=new CustomForm(player,title).closeButton();this.selected=undefined;this.count=0;this.lastKind=undefined;this.pendingRule=false;this.lastAction=undefined;}
  add(kind){
   if(this.pendingRule&&this.lastKind&&this.lastKind!=='header'&&this.lastKind!=='toggle'&&kind!=='toggle')this.form.divider?.();
   this.pendingRule=false;this.lastKind=kind;
@@ -1231,7 +1239,7 @@ async function groupPrompt(player,id,k,session){
   }
   if(draft.size)change(id,c,rev,b=>{for(const [key,v] of draft)applyArrow(b.lamps[key],v);});
  }finally{
-  if(session&&!session.reviewed&&sessions.get(player.id)===session)sessions.delete(player.id);
+  if(session&&!session.reviewed&&sessions.get(player.id)===session)endFlameSelection(player.id);
  }
 }
 async function offerTurns(player,id,c,changed){
@@ -1356,7 +1364,7 @@ async function reviewLinks(player,s){
    }
    refresh(next);msg(player,tr(remove?'removedDone':'addedDone',items.size));break;
   }
- }finally{if(!keep&&sessions.get(player.id)===s)sessions.delete(player.id);}
+ }finally{if(!keep&&sessions.get(player.id)===s)endFlameSelection(player.id);}
  if(!remove){
   const current=boxes.get(id);
   if(previewRecognized){
@@ -2354,7 +2362,7 @@ function sweepTrafficAccess(){
  }
  for(const [id,{player,cabinetId}] of trafficDoors){
   const c=boxes.get(cabinetId);
-  if(!c||!traffic.canOpen(player,c.owner)){doorSessions.get(id)?.();sessions.delete(id);for(const e of edits)if(e.player===id)e.invalid=true;}
+  if(!c||!traffic.canOpen(player,c.owner)){doorSessions.get(id)?.();endFlameSelection(id);for(const e of edits)if(e.player===id)e.invalid=true;}
  }
 }
 function queueTrafficPanel(p){

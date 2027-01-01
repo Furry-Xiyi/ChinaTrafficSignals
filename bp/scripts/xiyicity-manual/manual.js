@@ -16,7 +16,7 @@ function separate(ui){
  gap(ui);
 }
 async function select(player,title,body){
- const ui=new CustomForm(player,title,{topCloseButtonVisible:true});
+ const ui=new CustomForm(player,title).closeButton();
  let next;
  gap(ui);
  body(ui,(label,value)=>ui.button(label,()=>{next=value;ui.close();}));

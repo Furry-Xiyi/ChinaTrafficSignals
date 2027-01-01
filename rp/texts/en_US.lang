@@ -1,4 +1,4 @@
-pack.name=Xiyi City Building 1: Chinese Standard Traffic Signals (Low-State Edition)  2026.1227.17 RP
+pack.name=Xiyi City Building 1: Chinese Standard Traffic Signals (Low-State Edition)  2026.1231.2 RP
 pack.description=Chinese-style block signals, phase timing, and synchronized countdowns
 tile.ct:motor.name=Vehicle signal (Vertical)
 tile.ct:motor_horizontal.name=Vehicle signal (Horizontal)

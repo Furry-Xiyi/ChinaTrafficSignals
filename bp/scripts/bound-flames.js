@@ -1,32 +1,10 @@
 import {uprightCorrection} from './upright-clearance.js';
 import {POSES,MONITOR_POSES} from './bound-flame-data.js';
-const LINKER='ct:linker', EFFECT='ct:green_bound_flame';
+import {wantFlame,syncFlames} from './bound-flame-emitters.js';
+const LINKER='ct:linker';
 const RANGE=32, LIMIT=12;
-const SELECTED='ct:yellow_selection_flame', AVAILABLE='ct:red_selection_flame';
+let activeScans=new Set();
 const scanCache=new WeakMap(), lampTypes=Object.keys(POSES), monitorTypes=Object.keys(MONITOR_POSES), CELL=16;
-// Player.spawnParticle returns void; no private emitter deletion API exists.
-// Renew finite steady emitters only before expiry, not every 10-tick snapshot.
-// Expired entries are pruned on every pass so exiting context cannot renew.
-const leases=new Map(), BOUND_TICKS=50, SELECTION_TICKS=20;
-function beginLeases(player,now){
- const dimension=player.dimension.id;
- let row=leases.get(player.id);
- if(!row||row.dimension!==dimension){
-  row={dimension,entries:new Map(),seen:new Set()};leases.set(player.id,row);
- }
- row.seen.clear();
- return row;
-}
-function showFlame(player,row,effect,spot,now){
- const signature=effect+':'+spot.x+','+spot.y+','+spot.z;
- row.seen.add(signature);
- const due=row.entries.get(signature);
- if(due!==undefined&&now<due)return;
- player.spawnParticle(effect,spot);
- row.entries.set(signature,now+(effect===EFFECT?BOUND_TICKS:SELECTION_TICKS));
-}
-function endLeases(row,now){for(const [id,due] of row.entries)if(due<=now&&!row.seen.has(id))row.entries.delete(id);}
-
 
 export function position(raw,b,p) {
  const device=MONITOR_POSES[raw];
@@ -47,6 +25,18 @@ export function position(raw,b,p) {
  }
  return {x:p.x+.5+x,y:p.y+y,z:p.z+.5+z};
 }
+// Normal placement/removal updates the existing bounded candidate index directly.
+ // Only initial discovery, player movement and a slow reconciliation for external
+ // commands/explosions perform volume scans. Bound lamps never volume-scan.
+export function flameCandidateChanged(d,id,p,raw){
+ for(const cache of activeScans){
+  if(cache.dimension!==d)continue;
+  const tile=cache.tiles.find(t=>p.x>=t.a.x&&p.x<=t.b.x&&p.y>=t.a.y&&p.y<=t.b.y&&p.z>=t.a.z&&p.z<=t.b.z);
+  if(!tile)continue;
+  if(raw&&Object.hasOwn(cache.monitor?MONITOR_POSES:POSES,raw))tile.rows.set(id,{x:p.x,y:p.y,z:p.z});
+  else tile.rows.delete(id);
+ }
+}
 const distance=(a,b)=>(a.x-b.x-.5)**2+(a.y-b.y-.5)**2+(a.z-b.z-.5)**2;
 function createScan(origin,dimension,tick){
  const center={x:Math.floor(origin.x),y:Math.floor(origin.y),z:Math.floor(origin.z)};
@@ -63,7 +53,7 @@ function createScan(origin,dimension,tick){
  tiles.sort((a,b)=>a.d-b.d);
  return {center,tiles,cursor:0,again:tick};
 }
-export function tickSelectionFlames({player,session,bindings,monitorOwners,readBlock,lampType,canBind,within,key,makeVolume,now,budget,lease}){
+export function tickSelectionFlames({player,session,bindings,monitorOwners,readBlock,lampType,canBind,within,key,makeVolume,now,budget,wanted,scanPass=new Set()}){
  const dim=player.dimension, origin=player.location,d=dim.id;
  const box=session.box,monitor=session.monitor===true;
  const owners=monitor?monitorOwners:bindings,includeTypes=monitor?monitorTypes:lampTypes;
@@ -74,6 +64,7 @@ export function tickSelectionFlames({player,session,bindings,monitorOwners,readB
  if(!cache||cache.monitor!==monitor||cache.dimension!==d||Math.max(...['x','y','z'].map(k=>Math.abs(origin[k]-cache.center[k])))>=8){
   cache=createScan(origin,dim,now);cache.monitor=monitor;cache.dimension=d;scanCache.set(session,cache);
  }
+ scanPass.add(cache);
  if(cache.cursor>=cache.tiles.length&&now>=cache.again){cache.cursor=0;}
  for(let i=0;i<4&&budget.remaining>0&&cache.cursor<cache.tiles.length;i++){
   budget.remaining--;const tile=cache.tiles[cache.cursor++];
@@ -83,7 +74,7 @@ export function tickSelectionFlames({player,session,bindings,monitorOwners,readB
    for(const loc of v.getBlockLocationIterator())rows.set(key(d,loc),{x:loc.x,y:loc.y,z:loc.z});
    tile.rows=rows;
   }catch{}
-  if(cache.cursor===cache.tiles.length)cache.again=now+40;
+  if(cache.cursor===cache.tiles.length)cache.again=now+400;
  }
  const selected=session.items, seen=new Set(), rows=[];
  // Selected lamps take precedence even before their tile is scanned.
@@ -104,20 +95,20 @@ export function tickSelectionFlames({player,session,bindings,monitorOwners,readB
    if(priority===0&&selected.get(id)?.type!==type)continue;
    const spot=position(block.typeId,block,pos);
    if(!spot)continue;
-   showFlame(player,lease,priority===0?SELECTED:AVAILABLE,spot,now);shown++;
+   wantFlame(wanted,player,id,priority===0?'yellow':'red',spot);shown++;
   }catch{}
  }
 }
 export function tickBoundFlames({world,traffic,boxes,bindings,monitorOwners,readBlock,lampType,sessions,canBind,within,key,makeVolume,now=0}) {
- const dims=new Map(),budget={remaining:8},active=new Set(),online=new Set();
+ const dims=new Map(),budget={remaining:8},wanted=new Map(),online=new Map(),scanPass=new Set();
  for(const p of world.getAllPlayers()){
-  online.add(p.id);
+  online.set(p.id,p);
   try{
    const s=sessions?.get(p.id), selection=s&&!s.remove&&!s.invalid&&boxes.get(s.id)===s.box&&s.rev===s.box.rev&&s.box.d===p.dimension.id&&traffic.canOpen(p,s.box.owner);
    if(!selection&&!traffic.isAdministrator(p))continue;
+   if(typeof p.setPropertyOverrideForEntity!=='function')continue;
    if(p.getComponent('minecraft:equippable')?.getEquipment('Mainhand')?.typeId!==LINKER)continue;
-   const lease=beginLeases(p,now);active.add(p.id);
-   if(selection){tickSelectionFlames({player:p,session:s,bindings,monitorOwners,readBlock,lampType,canBind,within,key,makeVolume,now,budget,lease});endLeases(lease,now);continue;}
+   if(selection){tickSelectionFlames({player:p,session:s,bindings,monitorOwners,readBlock,lampType,canBind,within,key,makeVolume,now,budget,wanted,scanPass});continue;}
    const dimension=p.dimension.id, origin=p.location;
    if(!dims.has(dimension)){
     dims.set(dimension,[]);
@@ -148,12 +139,12 @@ export function tickBoundFlames({world,traffic,boxes,bindings,monitorOwners,read
      if(!b||lampType(b)!==l.type)continue;
      const spot=position(b.typeId,b,l.p);
      if(!spot)continue;
-     showFlame(p,lease,EFFECT,spot,now);
+     wantFlame(wanted,p,key(dimension,l.p),'green',spot);
      shown++;
     }catch{}
    }
-   endLeases(lease,now);
   }catch{}
  }
- for(const [id,row] of leases){if(!online.has(id)){leases.delete(id);continue;}if(!active.has(id)){row.seen.clear();endLeases(row,now);if(!row.entries.size)leases.delete(id);}}
+ activeScans=scanPass;
+ syncFlames(wanted,online);
 }

@@ -5,9 +5,9 @@
     "description": "pack.description",
     "uuid": "769269c6-6955-56de-86f9-ad17bf797dba",
     "version": [
-      2026,
-      1227,
-      17
+      2027,
+      101,
+      1
     ],
     "min_engine_version": [
       1,
@@ -20,9 +20,9 @@
       "type": "data",
       "uuid": "def596ea-04c6-5a32-8c3b-be2ffed0427c",
       "version": [
-        2026,
-        1227,
-        17
+        2027,
+        101,
+        1
       ]
     },
     {
@@ -30,9 +30,9 @@
       "language": "javascript",
       "uuid": "212ece91-5bfd-53c3-8d69-8feb88914faf",
       "version": [
-        2026,
-        1227,
-        17
+        2027,
+        101,
+        1
       ],
       "entry": "scripts/main.js"
     }
@@ -41,9 +41,9 @@
     {
       "uuid": "026f4da8-bdff-53ab-87d6-7be13606f16a",
       "version": [
-        2026,
-        1227,
-        17
+        2027,
+        101,
+        1
       ]
     },
     {
@@ -52,7 +52,7 @@
     },
     {
       "module_name": "@minecraft/server-ui",
-      "version": "2.2.0"
+      "version": "2.4.0"
     }
   ]
 }
